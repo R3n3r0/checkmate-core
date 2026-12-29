@@ -1,0 +1,29 @@
+# Il contesto di build è il repository: fuori ciò che non serve all'immagine
+# o che non deve finirci (segreti, database, chiavi locali).
+.git
+.github
+.idea
+.claude
+.DS_Store
+**/node_modules
+# La console si ricompila nello stage "ui" e sostituisce web/dist.
+web/dist
+# Artefatti locali: l'immagine compila host e plugin da sé.
+bin
+plugins/bin
+plugins/installed
+plugins/deps
+plugins/keys
+*.db
+*.key
+# Nessun file di ambiente nel contesto di build: .env e ogni .env.*, anche
+# annidati (es. test/.env con DB_PASSWORD=password), non devono finire nel
+# layer di build. Si mantiene la sola eccezione .env.example (template senza
+# segreti), utile come riferimento nel contesto.
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+docker-compose*.yml
+Dockerfile

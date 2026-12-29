@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # vet e test di tutto il modulo, più il fork di filter-gorm (modulo a parte).
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test ./...
+      - name: build per Windows
+        run: GOOS=windows go build ./...
+      - name: test di third_party/filter-gorm
+        working-directory: third_party/filter-gorm
+        run: go test ./...
+
+  # I test del sandbox (chroot, namespace, seccomp, cgroup) girano solo da
+  # root su Linux: altrove vengono saltati.
+  sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      # Un cgroup v2 vuoto sotto la radice per TestCgroupPidsMax. Se il runner
+      # non lo permette, TEST_CGROUP_PARENT resta vuota e il test si salta.
+      - name: cgroup per i plugin
+        continue-on-error: true
+        run: |
+          set -eu
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          grep -qw pids /sys/fs/cgroup/cgroup.subtree_control || echo +pids | sudo tee /sys/fs/cgroup/cgroup.subtree_control
+          sudo mkdir -p /sys/fs/cgroup/checkmate-ci
+          test -z "$(cat /sys/fs/cgroup/checkmate-ci/cgroup.procs)"
+          echo "TEST_CGROUP_PARENT=/sys/fs/cgroup/checkmate-ci" >> "$GITHUB_ENV"
+      - name: test del sandbox da root
+        run: sudo -E env PATH="$PATH" go test -count=1 ./pluginhost/
+
+  # Con l'ultima patch di Go: le vulnerabilità della libreria standard si
+  # correggono aggiornando il toolchain, non il codice.
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          check-latest: true
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  # La console in web/ui: il job fa qualcosa solo se la cartella esiste.
+  # hashFiles non è disponibile nell'if a livello di job, quindi il controllo
+  # sta sui singoli step, dopo il checkout.
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: hashFiles('web/ui/package.json') != ''
+        with:
+          node-version: 22
+      - name: npm ci e build
+        if: hashFiles('web/ui/package.json') != ''
+        working-directory: web/ui
+        run: npm ci && npm run build
+
+  # L'immagine Docker (senza push) e i suoi test d'integrazione: tutti i plugin
+  # caricati nel sandbox, un workflow con nmap e nuclei contro un nginx, e il
+  # round trip di backup e ripristino fra SQLite, Postgres e MySQL.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build dell'immagine
+        run: docker build -t checkmate:ci .
+      - name: dimensione dell'immagine
+        run: docker image ls checkmate:ci
+      - name: smoke test
+        run: CHECKMATE_IMAGE=checkmate:ci ./scripts/docker-smoke.sh
+      - name: round trip di backup e ripristino
+        run: CHECKMATE_IMAGE=checkmate:ci ./scripts/docker-backup-roundtrip.sh

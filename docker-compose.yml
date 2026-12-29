@@ -1,0 +1,161 @@
+# checkmate con docker compose (docs/DOCKER.md).
+#
+#   cp .env.example .env            # e imposta almeno API_TOKEN, ADMIN_TOKEN, ALLOWED_HOSTS
+#   docker compose up -d            # SQLite nel volume checkmate-data
+#
+# Con Postgres o MySQL: in .env DB_TYPE=POSTGRES (o MYSQL), DB_HOST=postgres
+# (o mysql), DB_NAME=checkmate, DB_PASSWORD, poi
+#
+#   docker compose --profile postgres up -d
+#   docker compose --profile mysql up -d
+#
+# Il profilo "test" aggiunge il bersaglio locale usato da scripts/docker-smoke.sh.
+
+name: checkmate
+
+x-db-env: &db-env
+  DB_TYPE: ${DB_TYPE:-SQLITE}
+  DB_HOST: ${DB_HOST:-}
+  DB_PORT: ${DB_PORT:-}
+  DB_USER: ${DB_USER:-checkmate}
+  DB_NAME: ${DB_NAME:-/data/checkmate.db}
+  # Nella rete di compose il database non presenta un certificato.
+  DB_SSLMODE: ${DB_SSLMODE:-disable}
+  DB_TLS: ${DB_TLS:-false}
+
+services:
+  checkmate:
+    image: ${CHECKMATE_IMAGE:-checkmate:latest}
+    build:
+      context: .
+      args:
+        # WEB_SCREENSHOT=1 in .env (o nell'ambiente) aggiunge Chromium al
+        # rootfs di web-screenshot, circa 300 MB (docs/DOCKER.md).
+        WEB_SCREENSHOT: ${WEB_SCREENSHOT:-0}
+    # L'immagine si costruisce da qui se manca, e non si cerca mai su un
+    # registry: un "checkmate:latest" di qualcun altro non deve arrivare qui.
+    pull_policy: never
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *db-env
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    ports:
+      - "${CHECKMATE_BIND:-127.0.0.1}:${CHECKMATE_PORT:-8080}:8080"
+    volumes:
+      - checkmate-data:/data
+      # Database e cache di trivy (container-scan): sopravvive agli
+      # aggiornamenti dell'immagine. Il primo avvio lo inizializza con quanto
+      # c'è nell'immagine (il database, se costruita con TRIVY_DB=1).
+      - trivy-cache:/opt/checkmate/deps/container-scan/var/lib/trivy
+    # Privilegi minimi del sandbox dei plugin (docs/DOCKER.md, "Privilegi"):
+    # niente --privileged. Il server è root nel container ma con solo queste
+    # capability; i plugin girano come nobody, senza capability.
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_ADMIN   # namespace mount/PID/IPC/UTS, mount di /proc nel rootfs, cgroup scrivibile
+      - SYS_CHROOT  # chroot nel rootfs del plugin
+      - SETUID      # passaggio a PLUGIN_UID (nobody)
+      - SETGID      # passaggio a PLUGIN_GID e gruppi supplementari vuoti
+      - KILL        # terminare i plugin, che girano con un altro uid
+      # Solo se un amministratore concede una capability a un plugin
+      # (PUT /api/plugins/:id/capabilities, docs/plugin-dev/05-sandbox.md):
+      # il server può dare al plugin solo ciò che ha.
+      # - NET_BIND_SERVICE  # porte sotto la 1024 (es. NBNS sulla 137)
+      # - NET_RAW           # socket raw (ICMP, ARP)
+      # Solo con PLUGIN_NETNS=on (network namespace per esecuzione,
+      # docs/DESIGN-SANDBOX-RETE.md): serve all'HOST per portare su lo nel netns
+      # del plugin. Non allarga la superficie oltre SYS_ADMIN, che il container
+      # ha già ed è strettamente più potente; va comunque documentato. Senza,
+      # l'entrypoint declassa PLUGIN_NETNS a off con un log.
+      # - NET_ADMIN         # lo up / veth / nft nel netns del plugin
+    security_opt:
+      - no-new-privileges:true
+      # Il profilo AppArmor docker-default vieta mount: senza, il trampolino
+      # non monta /proc e il plugin non parte. Il seccomp di default di docker
+      # resta attivo (con CAP_SYS_ADMIN ammette unshare, mount e clone3), e
+      # ogni plugin ha in più il proprio filtro seccomp.
+      - apparmor:unconfined
+    # Il cgroup del container visto come radice e delegato: l'entrypoint ci
+    # crea host/ e plugins/ e abilita il controller pids (PLUGIN_MAX_PIDS).
+    cgroup: private
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+      mysql:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/docker-healthcheck.sh"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    # Rotazione dei log del container: senza, il json-file cresce illimitato
+    # fino a riempire il disco (docs/MESSA-IN-PRODUZIONE.md, Osservabilità).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    # Tetti di risorse del container (docs/MESSA-IN-PRODUZIONE.md, §6). I limiti
+    # dei plugin sono per-plugin e larghi (PLUGIN_MEMORY_MB=2048) e con
+    # FLOW_MAX_PARALLEL=4 quattro nodi pesanti in parallelo possono mandare in
+    # OOM l'host e i servizi co-locati (compreso il DB). Restano COMMENTATI
+    # perché un tetto troppo basso ferma nuclei/trivy (vedi i default dei plugin
+    # in docs/DOCKER.md): scegli i valori in base alla RAM/CPU dell'host e al
+    # numero di nodi in parallelo, poi decommenta. Valori di partenza ragionevoli
+    # per un host dedicato con FLOW_MAX_PARALLEL=4:
+    #   mem_limit: 10g        # >= PLUGIN_MEMORY_MB * FLOW_MAX_PARALLEL + server
+    #   cpus: "4.0"
+    #   pids_limit: 4096      # copre i processi del server e i cgroup dei plugin
+
+  postgres:
+    image: postgres:17.12-alpine
+    profiles: [postgres]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-checkmate}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-}
+      # Il nome è fisso: DB_NAME di default è il file SQLite.
+      POSTGRES_DB: checkmate
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mysql:
+    image: mysql:8.4.11
+    profiles: [mysql]
+    restart: unless-stopped
+    environment:
+      MYSQL_USER: ${DB_USER:-checkmate}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-}
+      MYSQL_DATABASE: checkmate
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Bersaglio locale per scripts/docker-smoke.sh: un nginx raggiungibile dai
+  # plugin come http://web nella rete di compose.
+  web:
+    image: nginx:1.31.6-alpine
+    profiles: [test]
+
+volumes:
+  checkmate-data:
+  trivy-cache:
+  postgres-data:
+  mysql-data:

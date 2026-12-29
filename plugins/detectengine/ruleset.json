@@ -1,0 +1,277 @@
+[
+  {
+    "id": "exposed-git-head",
+    "kind": "http-exposure",
+    "titolo": "File .git/HEAD esposto",
+    "dettaglio": "Il contenuto di .git/HEAD e' raggiungibile: l'intero repository potrebbe essere scaricabile. Bloccare l'accesso a /.git/.",
+    "gravita": "high",
+    "riferimenti": ["https://owasp.org/www-community/attacks/Source_code_disclosure"],
+    "stato": [200],
+    "parole": ["ref:"],
+    "match": [
+      {"dove": "corpo", "regex": "(?m)^ref: refs/[^\\s]{1,200}\\s*$"}
+    ]
+  },
+  {
+    "id": "exposed-dotenv",
+    "kind": "http-exposure",
+    "titolo": "File .env esposto",
+    "dettaglio": "La risposta contiene assegnazioni d'ambiente con chiavi sensibili: un file .env potrebbe essere servito pubblicamente.",
+    "gravita": "critical",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/538.html"],
+    "stato": [200],
+    "parole": ["secret", "password", "token", "api_key", "apikey"],
+    "match": [
+      {"dove": "corpo", "regex": "(?im)^\\s*(?:export\\s+)?[A-Z0-9_]*(?:SECRET|PASSWORD|API_?KEY|TOKEN|PRIVATE_?KEY)[A-Z0-9_]*\\s*="}
+    ]
+  },
+  {
+    "id": "directory-listing",
+    "kind": "http-exposure",
+    "titolo": "Elenco di directory abilitato",
+    "dettaglio": "Il server mostra l'indice automatico di una directory: espone la struttura dei file. Disabilitare l'autoindex.",
+    "gravita": "low",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/548.html"],
+    "stato": [200],
+    "parole": ["index of"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)<title>\\s*Index of /"}
+    ]
+  },
+  {
+    "id": "php-info",
+    "kind": "http-exposure",
+    "titolo": "Pagina phpinfo() esposta",
+    "dettaglio": "La risposta e' un phpinfo(): rivela versione di PHP, moduli, percorsi e configurazione. Rimuoverla dagli ambienti pubblici.",
+    "gravita": "medium",
+    "riferimenti": ["https://owasp.org/www-project-web-security-testing-guide/"],
+    "stato": [200],
+    "parole": ["phpinfo"],
+    "match": [
+      {"dove": "corpo", "parole": ["<title>phpinfo()"]},
+      {"dove": "corpo", "regex": "PHP Version ([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)", "versione": true}
+    ]
+  },
+  {
+    "id": "server-version-header",
+    "kind": "tech-exposure",
+    "titolo": "Versione del server nell'header Server",
+    "dettaglio": "L'header Server dichiara prodotto e versione: utile a un attaccante per cercare exploit noti. Ridurre il dettaglio della banner.",
+    "gravita": "info",
+    "match": [
+      {"dove": "header", "header": "Server", "regex": "(?i)(?:apache|nginx|openresty|iis)/([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)", "versione": true}
+    ]
+  },
+  {
+    "id": "x-powered-by-header",
+    "kind": "tech-exposure",
+    "titolo": "Tecnologia e versione nell'header X-Powered-By",
+    "dettaglio": "L'header X-Powered-By dichiara il framework e la sua versione (es. PHP, ASP.NET): informazione utile a un attaccante. Rimuovere l'header.",
+    "gravita": "info",
+    "match": [
+      {"dove": "header", "header": "X-Powered-By", "regex": "([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)", "versione": true}
+    ]
+  },
+  {
+    "id": "aspnet-version-header",
+    "kind": "tech-exposure",
+    "titolo": "Versione di ASP.NET nell'header X-AspNet-Version",
+    "dettaglio": "L'header X-AspNet-Version espone la versione del runtime ASP.NET: facilita la ricerca di exploit noti. Disabilitarlo in configurazione.",
+    "gravita": "info",
+    "match": [
+      {"dove": "header", "header": "X-AspNet-Version", "regex": "([0-9]+\\.[0-9]+(?:\\.[0-9]+){0,2})", "versione": true}
+    ]
+  },
+  {
+    "id": "wordpress-generator",
+    "kind": "tech-exposure",
+    "titolo": "Versione di WordPress nel meta generator",
+    "dettaglio": "Il tag meta generator dichiara la versione di WordPress: utile a cercare vulnerabilita' note per quella release. Rimuovere il meta generator.",
+    "gravita": "info",
+    "stato": [200],
+    "parole": ["generator"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)<meta[^>]*name=[\"']generator[\"'][^>]*content=[\"']WordPress ([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)", "versione": true}
+    ]
+  },
+  {
+    "id": "laravel-debug-page",
+    "kind": "http-exposure",
+    "titolo": "Pagina di debug esposta (Whoops/Laravel)",
+    "dettaglio": "La risposta e' una pagina di errore con stack trace (Whoops, tipica di Laravel/Symfony in debug): rivela percorsi, codice e configurazione. Disattivare il debug in produzione.",
+    "gravita": "medium",
+    "riferimenti": ["https://owasp.org/www-community/Improper_Error_Handling"],
+    "stato": [500],
+    "parole": ["whoops"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)Whoops[,\\s]*(?:looks like )?something went wrong"}
+    ]
+  },
+  {
+    "id": "exposed-private-key",
+    "kind": "http-exposure",
+    "titolo": "Chiave privata esposta",
+    "dettaglio": "La risposta contiene una chiave privata in formato PEM: compromette TLS, SSH o la firma. Rimuovere subito il file e ruotare la chiave.",
+    "gravita": "critical",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/312.html"],
+    "stato": [200],
+    "parole": ["private key"],
+    "match": [
+      {"dove": "corpo", "regex": "-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----"}
+    ]
+  },
+  {
+    "id": "exposed-sql-dump",
+    "kind": "http-exposure",
+    "titolo": "Dump SQL esposto",
+    "dettaglio": "La risposta e' un dump di database (istruzioni CREATE TABLE e dati): espone schema e contenuti. Rimuovere il file dal percorso pubblico.",
+    "gravita": "high",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/538.html"],
+    "stato": [200],
+    "parole": ["create table"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)CREATE TABLE"},
+      {"dove": "corpo", "regex": "(?i)(?:INSERT INTO|DROP TABLE|MySQL dump|PostgreSQL database dump)"}
+    ]
+  },
+  {
+    "id": "php-error-exposed",
+    "kind": "http-exposure",
+    "titolo": "Errore PHP con percorsi esposto",
+    "dettaglio": "La risposta mostra un errore PHP (Warning/Fatal error) con percorsi di file e numeri di riga: rivela struttura e configurazione. Disattivare display_errors in produzione.",
+    "gravita": "low",
+    "riferimenti": ["https://owasp.org/www-community/Improper_Error_Handling"],
+    "stato": [200, 500],
+    "parole": ["fatal error", "warning", "parse error"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)<b>(?:Warning|Fatal error|Parse error)</b>"}
+    ]
+  },
+  {
+    "id": "exposed-htpasswd",
+    "kind": "http-exposure",
+    "titolo": "File .htpasswd esposto",
+    "dettaglio": "La risposta contiene hash di password in stile Apache htpasswd: permette attacchi offline sulle credenziali. Bloccare l'accesso al file.",
+    "gravita": "high",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/538.html"],
+    "stato": [200],
+    "parole": ["$apr1$", "$2y$", "$2a$"],
+    "match": [
+      {"dove": "corpo", "regex": "(?m)^[\\w.-]{1,64}:\\$(?:apr1|2[aby]|1|5|6)\\$"}
+    ]
+  },
+  {
+    "id": "exposed-wp-config",
+    "kind": "http-exposure",
+    "titolo": "File wp-config.php esposto",
+    "dettaglio": "La risposta contiene le credenziali del database di WordPress (define DB_PASSWORD): wp-config.php viene servito come testo. Bloccarne l'accesso e ruotare le credenziali.",
+    "gravita": "critical",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/538.html"],
+    "stato": [200],
+    "parole": ["db_password"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)define\\(\\s*['\"]DB_PASSWORD['\"]"}
+    ]
+  },
+  {
+    "id": "exposed-aws-credentials",
+    "kind": "http-exposure",
+    "titolo": "Credenziali AWS esposte",
+    "dettaglio": "La risposta contiene una chiave segreta AWS (aws_secret_access_key): un file di credenziali potrebbe essere servito pubblicamente. Rimuoverlo subito e ruotare la chiave.",
+    "gravita": "critical",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/312.html"],
+    "stato": [200],
+    "parole": ["aws_secret_access_key"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)aws_secret_access_key\\s*="}
+    ]
+  },
+  {
+    "id": "django-debug-page",
+    "kind": "http-exposure",
+    "titolo": "Pagina di debug esposta (Django)",
+    "dettaglio": "La risposta e' una pagina d'errore di Django con DEBUG attivo: rivela traceback, percorsi, impostazioni e variabili d'ambiente. Impostare DEBUG = False in produzione.",
+    "gravita": "medium",
+    "riferimenti": ["https://owasp.org/www-community/Improper_Error_Handling"],
+    "stato": [500],
+    "parole": ["django"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)seeing this error because you have"}
+    ]
+  },
+  {
+    "id": "symfony-profiler-exposed",
+    "kind": "http-exposure",
+    "titolo": "Profiler di Symfony esposto",
+    "dettaglio": "La risposta porta l'header X-Debug-Token-Link: la web debug toolbar / profiler di Symfony e' attiva ed espone dettagli interni dell'applicazione. Disattivare il profiler in produzione.",
+    "gravita": "medium",
+    "riferimenti": ["https://owasp.org/www-community/Improper_Error_Handling"],
+    "match": [
+      {"dove": "header", "header": "X-Debug-Token-Link", "regex": "."}
+    ]
+  },
+  {
+    "id": "exposed-ds-store",
+    "kind": "http-exposure",
+    "titolo": "File .DS_Store esposto",
+    "dettaglio": "La risposta e' un file .DS_Store di macOS: rivela i nomi dei file della directory, utile a mappare contenuti nascosti. Bloccare l'accesso ai file .DS_Store.",
+    "gravita": "low",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/538.html"],
+    "stato": [200],
+    "parole": ["bud1"],
+    "match": [
+      {"dove": "corpo", "regex": "\\x00\\x00\\x00\\x01Bud1"}
+    ]
+  },
+  {
+    "id": "cors-wildcard-credentials",
+    "kind": "misconfig",
+    "titolo": "CORS permissivo con credenziali",
+    "dettaglio": "La risposta combina Access-Control-Allow-Origin: * e Access-Control-Allow-Credentials: true: configurazione CORS non valida e pericolosa che segnala policy troppo aperte. Restringere le origini ammesse.",
+    "gravita": "low",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/942.html"],
+    "match": [
+      {"dove": "header", "header": "Access-Control-Allow-Origin", "regex": "^\\*$"},
+      {"dove": "header", "header": "Access-Control-Allow-Credentials", "regex": "(?i)^true$"}
+    ]
+  },
+  {
+    "id": "actuator-heapdump",
+    "kind": "http-exposure",
+    "titolo": "Heap dump di Spring Boot esposto",
+    "dettaglio": "La risposta e' un heap dump Java (HPROF): contiene l'intera memoria dell'applicazione, comprese credenziali e token in chiaro. Disabilitare l'endpoint /actuator/heapdump o proteggerlo.",
+    "gravita": "high",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/215.html"],
+    "stato": [200],
+    "parole": ["java profile"],
+    "match": [
+      {"dove": "corpo", "regex": "^JAVA PROFILE 1\\.0"}
+    ]
+  },
+  {
+    "id": "spring-actuator-env",
+    "kind": "http-exposure",
+    "titolo": "Endpoint /actuator/env di Spring Boot esposto",
+    "dettaglio": "La risposta e' l'ambiente di Spring Boot Actuator (propertySources): espone configurazione e, spesso, segreti e variabili d'ambiente. Proteggere gli endpoint actuator.",
+    "gravita": "high",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/538.html"],
+    "stato": [200],
+    "parole": ["propertysources"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)\"propertySources\"\\s*:"}
+    ]
+  },
+  {
+    "id": "exposed-npmrc",
+    "kind": "http-exposure",
+    "titolo": "File .npmrc con token esposto",
+    "dettaglio": "La risposta contiene un token d'autenticazione npm (_authToken): un file .npmrc e' servito pubblicamente e permette di pubblicare o scaricare pacchetti privati. Rimuoverlo e ruotare il token.",
+    "gravita": "high",
+    "riferimenti": ["https://cwe.mitre.org/data/definitions/538.html"],
+    "stato": [200],
+    "parole": ["_authtoken"],
+    "match": [
+      {"dove": "corpo", "regex": "(?i)_authToken\\s*=\\s*\\S"}
+    ]
+  }
+]

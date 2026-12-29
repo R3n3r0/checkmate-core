@@ -1,0 +1,107 @@
+{
+  "frameworks": {
+    "iso27001": {
+      "name": "ISO/IEC 27001:2022, Allegato A",
+      "controls": [
+        {"id": "A.5.7", "title": "Raccolta e analisi delle informazioni sulle minacce"},
+        {"id": "A.5.9", "title": "Inventario delle informazioni e degli asset"},
+        {"id": "A.5.14", "title": "Protezione dei trasferimenti di informazioni"},
+        {"id": "A.5.15", "title": "Controllo degli accessi"},
+        {"id": "A.5.18", "title": "Diritti di accesso"},
+        {"id": "A.5.19", "title": "Sicurezza delle informazioni nei rapporti con i fornitori"},
+        {"id": "A.5.21", "title": "Sicurezza delle informazioni nella filiera ICT"},
+        {"id": "A.5.17", "title": "Gestione delle informazioni di autenticazione"},
+        {"id": "A.5.26", "title": "Risposta agli incidenti di sicurezza delle informazioni"},
+        {"id": "A.5.32", "title": "Diritti di proprietà intellettuale"},
+        {"id": "A.8.1", "title": "Dispositivi endpoint degli utenti"},
+        {"id": "A.8.2", "title": "Diritti di accesso privilegiati"},
+        {"id": "A.8.3", "title": "Limitazione dell'accesso alle informazioni"},
+        {"id": "A.8.4", "title": "Protezione del codice sorgente"},
+        {"id": "A.8.5", "title": "Autenticazione sicura"},
+        {"id": "A.8.7", "title": "Difesa dal malware"},
+        {"id": "A.8.8", "title": "Gestione delle vulnerabilità tecniche"},
+        {"id": "A.8.9", "title": "Gestione delle configurazioni"},
+        {"id": "A.8.12", "title": "Prevenzione delle fughe di dati"},
+        {"id": "A.8.16", "title": "Monitoraggio"},
+        {"id": "A.8.17", "title": "Sincronizzazione degli orologi"},
+        {"id": "A.8.19", "title": "Software sui sistemi in esercizio"},
+        {"id": "A.8.20", "title": "Sicurezza delle reti"},
+        {"id": "A.8.21", "title": "Sicurezza dei servizi di rete"},
+        {"id": "A.8.22", "title": "Separazione delle reti"},
+        {"id": "A.8.24", "title": "Uso della crittografia"},
+        {"id": "A.8.26", "title": "Requisiti di sicurezza delle applicazioni"},
+        {"id": "A.8.31", "title": "Separazione degli ambienti di sviluppo, test e produzione"},
+        {"id": "A.8.32", "title": "Gestione dei cambiamenti"}
+      ]
+    },
+    "nis2": {
+      "name": "NIS2 (Direttiva UE 2022/2555), art. 21(2)",
+      "controls": [
+        {"id": "21(2)(a)", "title": "Analisi dei rischi e sicurezza dei sistemi informativi"},
+        {"id": "21(2)(b)", "title": "Gestione degli incidenti"},
+        {"id": "21(2)(c)", "title": "Continuità operativa, backup e gestione delle crisi"},
+        {"id": "21(2)(d)", "title": "Sicurezza della catena di approvvigionamento"},
+        {"id": "21(2)(e)", "title": "Sicurezza di acquisizione, sviluppo e manutenzione, gestione delle vulnerabilità"},
+        {"id": "21(2)(f)", "title": "Valutazione dell'efficacia delle misure", "evidence": "runs"},
+        {"id": "21(2)(g)", "title": "Igiene informatica di base e formazione"},
+        {"id": "21(2)(h)", "title": "Crittografia e cifratura"},
+        {"id": "21(2)(i)", "title": "Controllo degli accessi e gestione degli asset"},
+        {"id": "21(2)(j)", "title": "Autenticazione a più fattori e comunicazioni protette"}
+      ]
+    },
+    "dora": {
+      "name": "DORA (Regolamento UE 2022/2554), art. 8-10 e 24-25",
+      "controls": [
+        {"id": "8(4)", "title": "Identificazione e mappatura degli asset ICT"},
+        {"id": "8(7)", "title": "Valutazione del rischio dei sistemi ICT obsoleti"},
+        {"id": "9(2)", "title": "Resilienza, continuità e disponibilità dei sistemi ICT"},
+        {"id": "9(3)(a)", "title": "Sicurezza dei mezzi di trasferimento dei dati"},
+        {"id": "9(3)(b)", "title": "Riduzione di accessi non autorizzati e difetti tecnici"},
+        {"id": "9(4)(b)", "title": "Gestione e segmentazione della rete"},
+        {"id": "9(4)(c)", "title": "Accesso logico limitato al necessario"},
+        {"id": "9(4)(d)", "title": "Autenticazione forte e protezione delle chiavi"},
+        {"id": "9(4)(e)", "title": "Gestione dei cambiamenti ICT"},
+        {"id": "9(4)(f)", "title": "Patch e aggiornamenti"},
+        {"id": "10(1)", "title": "Rilevamento di attività anomale"},
+        {"id": "24(1)", "title": "Programma di test della resilienza operativa digitale", "evidence": "runs"},
+        {"id": "24(5)", "title": "Priorità, classificazione e correzione dei problemi emersi dai test", "evidence": "sla"},
+        {"id": "25(1)", "title": "Test di strumenti e sistemi ICT, scansioni di vulnerabilità comprese", "evidence": "runs"}
+      ]
+    },
+    "pci": {
+      "name": "PCI DSS v4.0.1",
+      "controls": [
+        {"id": "1.2.5", "title": "Servizi, protocolli e porte ammessi e motivati"},
+        {"id": "1.3.1", "title": "Traffico in ingresso verso il CDE limitato"},
+        {"id": "1.4.1", "title": "Controlli di rete fra reti fidate e non fidate"},
+        {"id": "2.2.1", "title": "Standard di configurazione definiti e applicati"},
+        {"id": "2.2.2", "title": "Account predefiniti dei fornitori gestiti"},
+        {"id": "2.2.4", "title": "Solo servizi e funzioni necessari abilitati"},
+        {"id": "2.2.7", "title": "Accesso amministrativo non da console cifrato"},
+        {"id": "4.2.1", "title": "Crittografia forte del PAN in transito su reti pubbliche"},
+        {"id": "5.2.1", "title": "Soluzione anti-malware sui componenti"},
+        {"id": "5.4.1", "title": "Protezione dal phishing"},
+        {"id": "6.2.4", "title": "Tecniche di sviluppo contro gli attacchi comuni"},
+        {"id": "6.3.1", "title": "Vulnerabilità identificate e gestite"},
+        {"id": "6.3.2", "title": "Inventario del software su misura e dei componenti di terze parti"},
+        {"id": "6.3.3", "title": "Patch delle vulnerabilità note installate"},
+        {"id": "6.4.1", "title": "Applicazioni web pubbliche protette dagli attacchi"},
+        {"id": "6.4.2", "title": "Soluzione automatica che rileva e blocca gli attacchi web"},
+        {"id": "6.5.1", "title": "Modifiche ai componenti di sistema gestite"},
+        {"id": "6.5.3", "title": "Ambienti di pre-produzione separati dalla produzione"},
+        {"id": "7.2.1", "title": "Modello di controllo degli accessi definito"},
+        {"id": "7.2.2", "title": "Accesso assegnato in base alla funzione e al minimo privilegio"},
+        {"id": "8.2.2", "title": "Account condivisi o generici solo se necessari"},
+        {"id": "8.2.6", "title": "Account utente inattivi rimossi o disabilitati entro 90 giorni"},
+        {"id": "8.3.1", "title": "Accesso degli utenti autenticato"},
+        {"id": "8.3.2", "title": "Fattori di autenticazione protetti con crittografia forte"},
+        {"id": "8.3.4", "title": "Tentativi di autenticazione falliti limitati"},
+        {"id": "8.3.6", "title": "Password di lunghezza e complessità minime"},
+        {"id": "10.6.3", "title": "Sincronizzazione dell'ora protetta"},
+        {"id": "11.3.1", "title": "Scansioni di vulnerabilità interne periodiche", "evidence": "runs"},
+        {"id": "11.3.2", "title": "Scansioni di vulnerabilità esterne periodiche", "evidence": "runs"},
+        {"id": "12.5.1", "title": "Inventario dei componenti nel perimetro"}
+      ]
+    }
+  }
+}

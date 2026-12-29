@@ -1,0 +1,128 @@
+[
+  {
+    "name": "service-stack",
+    "title": "Servizio con più problemi sulla stessa porta",
+    "detail": "Sulla stessa porta dello stesso host convergono finding di kind diversi (porta aperta, banner, CVE, configurazione debole): conviene trattarli come un unico problema del servizio.",
+    "scope": "port",
+    "all": [
+      {"kind": ["open-port", "service-banner"]},
+      {"kind": "*", "min_severity": "low"}
+    ],
+    "min_kinds": 2
+  },
+  {
+    "name": "kev-exposed",
+    "title": "Vulnerabilità sfruttata attivamente su una porta aperta",
+    "detail": "Una CVE presente nel catalogo CISA KEV (sfruttata in attacchi reali) riguarda un servizio raggiungibile: va corretta per prima.",
+    "scope": "port",
+    "all": [
+      {"kind": "open-port"},
+      {"kind": ["cve", "package-vuln"], "evidence": {"kev": true}}
+    ],
+    "severity": "critical",
+    "references": ["https://www.cisa.gov/known-exploited-vulnerabilities-catalog"]
+  },
+  {
+    "name": "admin-exposed-vulnerable",
+    "title": "Porta di amministrazione esposta con una vulnerabilità grave",
+    "detail": "Un servizio di amministrazione remota (SSH, RDP, VNC, WinRM, SMB, API di container) è raggiungibile e ha una CVE di gravità alta o critica.",
+    "scope": "port",
+    "all": [
+      {"kind": "open-port", "port": [22, 23, 139, 445, 2375, 2376, 3389, 5900, 5985, 5986, 6443, 9090, 10250]},
+      {"kind": "cve", "min_severity": "high"}
+    ],
+    "severity": "critical"
+  },
+  {
+    "name": "db-exposed-unauth",
+    "title": "Database raggiungibile e accessibile senza autenticazione",
+    "detail": "La porta del database è aperta e il servizio risponde senza credenziali: i dati sono leggibili (e spesso modificabili) da chiunque raggiunga l'host.",
+    "scope": "port",
+    "all": [
+      {"kind": "open-port", "port": [1433, 1521, 2375, 2379, 3306, 5432, 5984, 6379, 8086, 9042, 9200, 9300, 10250, 11211, 27017]},
+      {"kind": "db-exposure", "min_severity": "high"}
+    ],
+    "severity": "critical"
+  },
+  {
+    "name": "tls-expired-no-hsts",
+    "title": "Certificato scaduto o in scadenza senza HSTS",
+    "detail": "Con un certificato non valido gli utenti si abituano ad accettare l'avviso del browser, e senza HSTS nulla impedisce il downgrade: un attaccante in mezzo può presentare un proprio certificato.",
+    "scope": "asset",
+    "all": [
+      {"kind": "tls-certificate", "key": ["expiry", "expiry:*"], "min_severity": "medium"},
+      {"kind": "http-header", "key": "strict-transport-security", "min_severity": "low"}
+    ],
+    "severity": "high",
+    "references": ["https://infosec.mozilla.org/guidelines/web_security#http-strict-transport-security"]
+  },
+  {
+    "name": "legacy-tls-no-hsts",
+    "title": "TLS 1.0/1.1 accettati senza HSTS",
+    "detail": "Protocolli TLS deprecati e assenza di HSTS: la connessione può essere declassata o intercettata.",
+    "scope": "asset",
+    "all": [
+      {"kind": "tls-protocol", "key": ["tls1.0", "tls1.1", "ssl*"], "min_severity": "low"},
+      {"kind": "http-header", "key": "strict-transport-security", "min_severity": "low"}
+    ],
+    "raise": 1
+  },
+  {
+    "name": "mail-spoofing",
+    "title": "Dominio falsificabile nelle email",
+    "detail": "SPF assente o permissivo e DMARC assente o in sola osservazione: chiunque può inviare email che sembrano provenire dal dominio.",
+    "scope": "asset",
+    "all": [
+      {"kind": "dns-mail", "key": ["spf", "spf-all"], "min_severity": "low"},
+      {"kind": "dns-mail", "key": "dmarc", "min_severity": "low"}
+    ],
+    "severity": "high",
+    "references": ["https://dmarc.org/overview/"]
+  },
+  {
+    "name": "secrets-and-db",
+    "title": "Segreti esposti via web e database raggiungibile",
+    "detail": "Il sito espone file che contengono di solito credenziali (.env, repository .git, dump SQL) e sullo stesso host un database è raggiungibile: le credenziali trovate possono essere usate subito.",
+    "scope": "asset",
+    "all": [
+      {"kind": "http-exposure", "key": ["/.env*", "/.git/*", "*.sql*", "/backup*", "/dump*"], "min_severity": "medium"},
+      {"kind": ["db-exposure", "open-port"], "port": [1433, 1521, 2379, 3306, 5432, 5984, 6379, 9200, 11211, 27017]}
+    ],
+    "severity": "critical"
+  },
+  {
+    "name": "cleartext-auth",
+    "title": "Credenziali in chiaro su più servizi",
+    "detail": "Lo stesso host accetta autenticazioni senza cifratura su più servizi (Telnet, FTP, SMTP AUTH senza TLS, SNMP con community): un'unica intercettazione basta a raccogliere credenziali.",
+    "scope": "asset",
+    "any": [
+      {"kind": "open-port", "key": "tcp/23"},
+      {"kind": "ftp", "key": ["cleartext-only", "anonymous-login"]},
+      {"kind": "smtp", "key": ["auth-cleartext", "starttls-missing"]},
+      {"kind": "snmp", "key": "community/*"}
+    ],
+    "min_kinds": 2,
+    "raise": 1
+  },
+  {
+    "name": "cve-spread",
+    "title": "Stessa vulnerabilità su molti asset",
+    "detail": "La stessa CVE compare su più asset: è probabilmente lo stesso componente distribuito ovunque, e va corretta con un'unica campagna (immagine, pacchetto, template).",
+    "scope": "cve",
+    "all": [
+      {"kind": ["cve", "package-vuln"]}
+    ],
+    "min_assets": 3
+  },
+  {
+    "name": "secret-in-production",
+    "title": "Segreto del repository esposto anche nel JavaScript pubblico",
+    "detail": "Lo stesso segreto (stessa impronta secretmask) è committato nel repository e servito nel JavaScript pubblico del sito: non è solo nel codice, è in produzione e chiunque lo legge. Va revocato subito presso il provider.",
+    "scope": "secret",
+    "all": [
+      {"kind": "js-secret"},
+      {"kind": "code-secret"}
+    ],
+    "severity": "critical"
+  }
+]

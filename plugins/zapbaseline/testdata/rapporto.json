@@ -1,0 +1,96 @@
+{
+  "@programName": "ZAP",
+  "@version": "2.17.0",
+  "@generated": "Fri, 27 Nov 2026 10:00:00",
+  "site": [
+    {
+      "@name": "{{SITO}}",
+      "@host": "127.0.0.1",
+      "@port": "{{PORTA}}",
+      "@ssl": "false",
+      "alerts": [
+        {
+          "pluginid": "10038",
+          "alertRef": "10038-1",
+          "alert": "Content Security Policy (CSP) Header Not Set",
+          "name": "Content Security Policy (CSP) Header Not Set",
+          "riskcode": "2",
+          "confidence": "3",
+          "riskdesc": "Medium (High)",
+          "desc": "<p>Content Security Policy (CSP) is an added layer of security &amp; more.</p>",
+          "instances": [
+            {"id": "1", "uri": "{{SITO}}/", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""},
+            {"id": "2", "uri": "{{SITO}}/item/17?session=SEGRETO-IN-QUERY", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""},
+            {"id": "3", "uri": "{{SITO}}/item/42", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""}
+          ],
+          "count": "3",
+          "solution": "<p>Ensure that your web server sets the Content-Security-Policy header.</p>",
+          "otherinfo": "",
+          "reference": "<p>https://developer.mozilla.org/en-US/docs/Web/Security/CSP/Introducing_Content_Security_Policy</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p>",
+          "cweid": "693",
+          "wascid": "15",
+          "sourceid": "1"
+        },
+        {
+          "pluginid": "10027",
+          "alertRef": "10027",
+          "alert": "Information Disclosure - Suspicious Comments",
+          "name": "Information Disclosure - Suspicious Comments",
+          "riskcode": "0",
+          "confidence": "1",
+          "desc": "<p>The response appears to contain suspicious comments.</p>",
+          "instances": [
+            {"uri": "{{SITO}}/app.js", "method": "GET", "param": "", "evidence": "TODO password=hunter2"}
+          ],
+          "cweid": "615",
+          "wascid": "13"
+        },
+        {
+          "pluginid": "10010",
+          "alertRef": "10010",
+          "alert": "Cookie No HttpOnly Flag",
+          "riskcode": "1",
+          "confidence": "2",
+          "desc": "<p>A cookie has been set without the HttpOnly flag.</p>",
+          "instances": [
+            {"uri": "{{SITO}}/login", "method": "GET", "param": "sid", "evidence": "Set-Cookie: sid=abcdef0123456789"}
+          ],
+          "solution": "<p>Ensure that the HttpOnly flag is set for all cookies.</p>",
+          "cweid": "1004",
+          "wascid": "13"
+        },
+        {
+          "pluginid": "10020",
+          "alertRef": "10020-1",
+          "alert": "Missing Anti-clickjacking Header",
+          "riskcode": "2",
+          "confidence": "0",
+          "desc": "<p>Falso positivo marcato.</p>",
+          "instances": [{"uri": "{{SITO}}/", "method": "GET"}]
+        },
+        {
+          "pluginid": "10003",
+          "alertRef": "10003",
+          "alert": "Vulnerable JS Library",
+          "riskcode": "3",
+          "confidence": "2",
+          "desc": "<p>The identified library jquery, version 1.8.1 is vulnerable.</p>",
+          "instances": [
+            {"uri": "{{SITO}}/static/0f1e2d3c4b5a69788796a5b4c3d2e1f0/jquery.js", "method": "GET", "evidence": "jquery-1.8.1"}
+          ],
+          "cweid": "1395"
+        }
+      ]
+    },
+    {
+      "@name": "https://cdn.terzi.example",
+      "@host": "cdn.terzi.example",
+      "@port": "443",
+      "@ssl": "true",
+      "alerts": [
+        {"pluginid": "10038", "alertRef": "10038-1", "alert": "CSP", "riskcode": "2", "confidence": "3",
+         "instances": [{"uri": "https://cdn.terzi.example/x.js", "method": "GET"}]}
+      ]
+    }
+  ]
+}

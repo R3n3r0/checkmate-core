@@ -1,0 +1,135 @@
+# Regole SAST incluse in repo-scan (opengrep). Scritte per checkmate e
+# distribuite con la sua licenza: NON sono regole del Semgrep Registry, la cui
+# licenza (Semgrep Rules License v1.0) non ne permette la distribuzione in un
+# prodotto. Sono poche e prudenti, per i difetti che si riconoscono dalla
+# sola sintassi con pochi falsi positivi. Pack piu' ampi, con licenza adatta,
+# si montano nel rootfs del plugin e si indicano in sast_rules_dir.
+#
+# Ogni regola ha id con prefisso checkmate-, message in italiano, severity
+# (INFO, WARNING, ERROR) e metadata con cwe, confidence e references. Un
+# cambio di regola e' un cambio di finding: va fatto con giudizio.
+rules:
+  - id: checkmate-go-tls-insecure-skip-verify
+    languages: [go]
+    severity: WARNING
+    message: La verifica del certificato TLS e' disattivata (InsecureSkipVerify) e chi sta in mezzo alla connessione puo' impersonare il server.
+    metadata:
+      cwe: ["CWE-295: Improper Certificate Validation"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      references: ["https://pkg.go.dev/crypto/tls#Config"]
+    pattern: |
+      tls.Config{..., InsecureSkipVerify: true, ...}
+
+  - id: checkmate-go-exec-shell
+    languages: [go]
+    severity: WARNING
+    message: Un comando composto a runtime passa da una shell (sh -c) e un valore controllato da fuori diventa un'esecuzione di comandi arbitrari.
+    metadata:
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      references: ["https://pkg.go.dev/os/exec"]
+    patterns:
+      - pattern-either:
+          - pattern: exec.Command("sh", "-c", $CMD)
+          - pattern: exec.Command("bash", "-c", $CMD)
+          - pattern: exec.CommandContext($CTX, "sh", "-c", $CMD)
+          - pattern: exec.CommandContext($CTX, "bash", "-c", $CMD)
+      - pattern-not: exec.Command("sh", "-c", "...")
+      - pattern-not: exec.Command("bash", "-c", "...")
+      - pattern-not: exec.CommandContext($CTX, "sh", "-c", "...")
+      - pattern-not: exec.CommandContext($CTX, "bash", "-c", "...")
+
+  - id: checkmate-python-yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load senza un Loader sicuro puo' costruire oggetti Python arbitrari da un documento YAML ostile; usare yaml.safe_load.
+    metadata:
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: HIGH
+      references: ["https://pyyaml.org/wiki/PyYAMLDocumentation"]
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=CSafeLoader, ...)
+
+  - id: checkmate-python-subprocess-shell
+    languages: [python]
+    severity: WARNING
+    message: Un comando non costante passa da una shell (shell=True) e un valore controllato da fuori diventa un'esecuzione di comandi arbitrari.
+    metadata:
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      references: ["https://docs.python.org/3/library/subprocess.html#security-considerations"]
+    patterns:
+      - pattern: subprocess.$FUNC($CMD, ..., shell=True, ...)
+      - pattern-not: subprocess.$FUNC("...", ..., shell=True, ...)
+
+  - id: checkmate-python-requests-verify-false
+    languages: [python]
+    severity: WARNING
+    message: La richiesta HTTPS non verifica il certificato (verify=False) e chi sta in mezzo alla connessione puo' leggerla e modificarla.
+    metadata:
+      cwe: ["CWE-295: Improper Certificate Validation"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      references: ["https://requests.readthedocs.io/en/latest/user/advanced/#ssl-cert-verification"]
+    pattern: requests.$FUNC(..., verify=False, ...)
+
+  - id: checkmate-python-pickle-load
+    languages: [python]
+    severity: INFO
+    message: pickle esegue codice durante la deserializzazione, quindi va usato solo con dati di cui si controlla l'origine.
+    metadata:
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
+      confidence: LOW
+      references: ["https://docs.python.org/3/library/pickle.html"]
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+
+  - id: checkmate-js-eval-dynamic
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: eval su un valore non costante esegue come codice cio' che riceve e, con un dato controllato da fuori, diventa un'esecuzione di codice.
+    metadata:
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      references: ["https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/eval#never_use_direct_eval!"]
+    patterns:
+      - pattern: eval($X)
+      - pattern-not: eval("...")
+
+  - id: checkmate-js-tls-reject-unauthorized
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: NODE_TLS_REJECT_UNAUTHORIZED a 0 spegne la verifica dei certificati TLS per l'intero processo Node.js.
+    metadata:
+      cwe: ["CWE-295: Improper Certificate Validation"]
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
+      confidence: HIGH
+      references: ["https://nodejs.org/api/cli.html#node_tls_reject_unauthorizedvalue"]
+    pattern-either:
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
+
+  - id: checkmate-java-weak-hash
+    languages: [java]
+    severity: INFO
+    message: MD5 e SHA-1 non resistono alle collisioni e non vanno usati per firme, integrita' o password.
+    metadata:
+      cwe: ["CWE-328: Use of Weak Hash"]
+      owasp: ["A02:2021 - Cryptographic Failures"]
+      confidence: MEDIUM
+      references: ["https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html#messagedigest-algorithms"]
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA1")
+      - pattern: MessageDigest.getInstance("SHA-1")

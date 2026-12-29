@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/R3n3r0/checkmate/security/advisories/new
+    about: Do NOT open a public issue for a vulnerability. Report it privately here.
+  - name: Plugin development guide
+    url: https://github.com/R3n3r0/checkmate/blob/main/docs/plugin-dev/README.md
+    about: Learn how to build a plugin before proposing one.

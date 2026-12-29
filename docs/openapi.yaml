@@ -1,0 +1,3540 @@
+openapi: 3.1.0
+info:
+  title: checkmate API
+  version: 0.1.0
+  summary: Scanner di vulnerabilità continuo a plugin, orchestrati in workflow.
+  description: |
+    API REST di checkmate (go-va-continuous-scanner). I percorsi sono
+    completi: quasi tutto sta sotto `/api`; `/health`, `/metrics` e `/auth/*`
+    stanno fuori.
+
+    Regole d'accesso (middleware/guard.go):
+
+    - con `API_TOKEN` ogni richiesta a `/api/*` porta
+      `Authorization: Bearer <token>`; con l'SSO vale anche il cookie di
+      sessione, con i ruoli admin, operator e viewer (solo GET);
+    - con `ADMIN_TOKEN` installare e disinstallare plugin, cambiare le
+      impostazioni e il backup (`/api/admin/*`) richiedono quel token o il
+      ruolo admin;
+    - `POST /api/approval-links/inspect` e `/decide` non chiedono una
+      credenziale: portano nel body il token di un link firmato di
+      approvazione, che è la credenziale;
+    - i body sono `application/json`; `multipart/form-data` solo su
+      `POST /api/plugins/install`;
+    - le richieste che il browser marca come cross-origin sono rifiutate, e
+      l'header `Host` deve essere in `ALLOWED_HOSTS` (anche fuori da `/api`).
+
+    Gli errori hanno sempre la forma `{"error": "messaggio"}`.
+
+    Questo file è la fonte della specifica: il server lo serve così com'è su
+    `GET /api/openapi.yaml`, e un test (test/openapi_test.go) verifica che
+    ogni route registrata vi compaia e viceversa.
+  license:
+    name: Proprietaria
+servers:
+  - url: /
+    description: Il server stesso (percorsi completi, /api compreso)
+security:
+  - bearerAuth: []
+  - sessionCookie: []
+  - {}
+tags:
+  - name: inventory
+    description: Inventario di host, servizi e porte attese
+  - name: plugins
+    description: Plugin caricati, esecuzione singola, installazione
+  - name: workflows
+    description: Workflow (grafi di nodi-plugin), run e ripresa
+  - name: triggers
+    description: Trigger cron dei workflow
+  - name: findings
+    description: Finding persistiti, eventi, export
+  - name: assets
+    description: Metadati degli host dei finding (proprietario, tag, criticità)
+  - name: dashboard
+    description: Riepilogo per la console
+  - name: approvals
+    description: Richieste di approvazione di approval-gate e delle regole di policy con esito "approvazione" (run WAITING) e link firmati
+  - name: reports
+    description: Report PDF e HTML dei finding
+  - name: settings
+    description: Impostazioni del server modificabili dalla console
+  - name: auth
+    description: Accesso con SSO (OIDC) e utente corrente
+  - name: system
+    description: Health, metriche, audit log, backup e questa specifica
+
+paths:
+  # --- Ingaggi / Perimetro --------------------------------------------------
+  /api/engagements:
+    get:
+      tags: [engagements]
+      summary: Elenca gli ingaggi del team
+      description: |
+        Gli ingaggi (perimetro di lavoro: domini/host ammessi, finestre
+        temporali, livello di intrusività) visibili all'utente, per team.
+        Non espone mai valori di segreti, solo i nomi dei riferimenti.
+      operationId: listEngagements
+      parameters:
+        - {name: team, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string, enum: [draft, attivo, sospeso, chiuso]}}
+      responses:
+        '200':
+          description: Gli ingaggi visibili
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/Engagement'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+    post:
+      tags: [engagements]
+      summary: Crea un ingaggio (stato draft)
+      description: |
+        Crea un ingaggio in stato `draft`. Diventa operativo solo dopo
+        l'approvazione di un altro utente (chi crea non può approvarlo).
+        I riferimenti alle credenziali sono solo nomi legati agli host
+        (schema PLUGIN_SECRET_HOSTS), mai valori.
+      operationId: createEngagement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EngagementRequest'}
+      responses:
+        '201':
+          description: L'ingaggio creato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Engagement'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/engagements/{id}:
+    get:
+      tags: [engagements]
+      summary: Dettaglio di un ingaggio
+      operationId: getEngagement
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: L'ingaggio
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Engagement'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/engagements/{id}/approve:
+    post:
+      tags: [engagements]
+      summary: Approva un ingaggio (draft → attivo)
+      description: |
+        Porta l'ingaggio da `draft` ad `attivo`. Chi l'ha creato o
+        modificato per ultimo non può approvarlo (niente auto-approvazione).
+      operationId: approveEngagement
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: L'ingaggio approvato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Engagement'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/engagements/{id}/results:
+    get:
+      tags: [engagements]
+      summary: Risultati di un ingaggio
+      description: Finding, task e stato delle approvazioni dei run legati all'ingaggio.
+      operationId: engagementResults
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: I risultati dell'ingaggio
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  engagement: {$ref: '#/components/schemas/Engagement'}
+                  findings: {type: array, items: {type: object}}
+                  tasks: {type: array, items: {type: object}}
+        '404': {$ref: '#/components/responses/NotFound'}
+  # --- Inventario -----------------------------------------------------------
+  /api/hosts:
+    get:
+      tags: [inventory]
+      summary: Elenca gli host
+      operationId: listHosts
+      parameters:
+        - {name: ip, in: query, schema: {type: string}, description: Indirizzo IP}
+        - {name: alias, in: query, schema: {type: string}, description: 'Alias dell''host'}
+        - $ref: '#/components/parameters/CreatedAt'
+        - $ref: '#/components/parameters/UpdatedAt'
+        - $ref: '#/components/parameters/SortBy'
+        - $ref: '#/components/parameters/SortOrder'
+        - $ref: '#/components/parameters/InventoryPage'
+        - $ref: '#/components/parameters/InventorySize'
+        - $ref: '#/components/parameters/InventorySearch'
+      responses:
+        '200':
+          description: Host trovati
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/HostResponse'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /api/hosts/:
+    post:
+      tags: [inventory]
+      summary: Crea un host
+      operationId: createHost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/HostRequest'}
+      responses:
+        '201':
+          description: Host creato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HostResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /api/hosts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [inventory]
+      summary: Un host
+      operationId: getHost
+      responses:
+        '200':
+          description: L'host
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HostResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [inventory]
+      summary: Aggiorna l'alias di un host
+      operationId: updateHost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alias]
+              properties:
+                alias: {type: string}
+      responses:
+        '200':
+          description: Host aggiornato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HostResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [inventory]
+      summary: Elimina un host
+      operationId: deleteHost
+      responses:
+        '204': {description: Eliminato}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/services:
+    get:
+      tags: [inventory]
+      summary: Elenca il catalogo dei servizi
+      operationId: listServices
+      parameters:
+        - {name: name, in: query, schema: {type: string}, description: Nome del servizio}
+        - $ref: '#/components/parameters/CreatedAt'
+        - $ref: '#/components/parameters/UpdatedAt'
+        - $ref: '#/components/parameters/SortBy'
+        - $ref: '#/components/parameters/SortOrder'
+        - $ref: '#/components/parameters/InventoryPage'
+        - $ref: '#/components/parameters/InventorySize'
+        - $ref: '#/components/parameters/InventorySearch'
+      responses:
+        '200':
+          description: Servizi trovati
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/ServiceResponse'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /api/services/:
+    post:
+      tags: [inventory]
+      summary: Aggiunge un servizio al catalogo
+      operationId: createService
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ServiceRequest'}
+      responses:
+        '201':
+          description: Servizio creato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ServiceResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/services/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [inventory]
+      summary: Un servizio
+      operationId: getService
+      responses:
+        '200':
+          description: Il servizio
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ServiceResponse'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [inventory]
+      summary: Aggiorna un servizio
+      operationId: updateService
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ServiceRequest'}
+      responses:
+        '200':
+          description: Servizio aggiornato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ServiceResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [inventory]
+      summary: Elimina un servizio
+      operationId: deleteService
+      responses:
+        '204': {description: Eliminato}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/port-enables:
+    get:
+      tags: [inventory]
+      summary: Elenca le porte attese
+      operationId: listPortEnables
+      parameters:
+        - {name: port, in: query, schema: {type: integer}}
+        - {name: host_id, in: query, schema: {type: integer}}
+        - {name: service_id, in: query, schema: {type: integer}}
+        - $ref: '#/components/parameters/CreatedAt'
+        - $ref: '#/components/parameters/UpdatedAt'
+        - $ref: '#/components/parameters/SortBy'
+        - $ref: '#/components/parameters/SortOrder'
+        - $ref: '#/components/parameters/InventoryPage'
+        - $ref: '#/components/parameters/InventorySize'
+        - $ref: '#/components/parameters/InventorySearch'
+      responses:
+        '200':
+          description: Porte attese
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/PortEnableResponse'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/port-enables/:
+    post:
+      tags: [inventory]
+      summary: Aggiunge una porta attesa
+      operationId: createPortEnable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PortEnableRequest'}
+      responses:
+        '201':
+          description: Creata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PortEnableResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/port-enables/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [inventory]
+      summary: Una porta attesa
+      operationId: getPortEnable
+      responses:
+        '200':
+          description: La porta attesa
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PortEnableResponse'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [inventory]
+      summary: Aggiorna una porta attesa
+      operationId: updatePortEnable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PortEnableRequest'}
+      responses:
+        '200':
+          description: Aggiornata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PortEnableResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [inventory]
+      summary: Elimina una porta attesa
+      operationId: deletePortEnable
+      responses:
+        '204': {description: Eliminata}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  # --- Plugin ---------------------------------------------------------------
+  /api/plugins:
+    get:
+      tags: [plugins]
+      summary: Plugin caricati, con il manifest
+      operationId: listPlugins
+      responses:
+        '200':
+          description: Plugin caricati, compresi i nodi built-in (agent@builtin)
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/PluginEntry'}}
+  /api/plugins/execute:
+    post:
+      tags: [plugins]
+      summary: Esegue un plugin singolo
+      operationId: executePlugin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PluginExecuteRequest'}
+      responses:
+        '200':
+          description: Output del plugin
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PluginOutput'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /api/plugins/install:
+    post:
+      tags: [plugins]
+      summary: Installa un plugin caricandone il binario
+      description: Riservato all'amministratore. Body massimo 256 MB.
+      operationId: installPlugin
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, runtime, trust]
+              properties:
+                file: {type: string, contentMediaType: application/octet-stream, description: Binario (.so o eseguibile)}
+                runtime: {type: string, enum: [so, subprocess]}
+                trust: {type: string, enum: [trusted, untrusted]}
+                signature: {type: string, description: Firma ed25519 del binario in base64}
+                rootfs: {type: string, description: Directory sotto PLUGIN_DEPS_DIR con le dipendenze del plugin}
+      responses:
+        '201':
+          description: Plugin installato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InstalledPlugin'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+  /api/plugins/install-repo:
+    post:
+      tags: [plugins]
+      summary: Installa un plugin compilandolo da un repository git
+      description: Riservato all'amministratore. Il plugin è sempre untrusted e gira come subprocess.
+      operationId: installPluginFromRepo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PluginRepoInstallRequest'}
+      responses:
+        '201':
+          description: Plugin installato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InstalledPlugin'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/plugins/{id}:
+    delete:
+      tags: [plugins]
+      summary: Disinstalla un plugin
+      description: Riservato all'amministratore.
+      operationId: uninstallPlugin
+      parameters:
+        - $ref: '#/components/parameters/PluginId'
+      responses:
+        '204': {description: Disinstallato}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/plugins/{id}/docs:
+    get:
+      tags: [plugins]
+      summary: Documentazione Markdown di un plugin
+      operationId: getPluginDocs
+      parameters:
+        - $ref: '#/components/parameters/PluginId'
+      responses:
+        '200':
+          description: Scheda del plugin
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PluginDocs'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/plugins/{id}/capabilities:
+    parameters:
+      - $ref: '#/components/parameters/PluginId'
+    get:
+      tags: [plugins]
+      summary: Capability Linux di un plugin installato
+      description: |
+        Quelle che il manifest chiede (`requested`), quelle concesse
+        dall'amministratore (`granted`, valide solo per il binario a cui sono
+        state concesse) e quelle che l'host concede a un plugin (`allowed`).
+      operationId: getPluginCapabilities
+      responses:
+        '200':
+          description: Stato delle capability
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PluginCapabilities'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [plugins]
+      summary: Concede capability Linux a un plugin
+      description: |
+        Solo l'amministratore. Concede (o revoca, con un elenco vuoto) le
+        capability indicate: devono essere fra quelle che il manifest chiede
+        e fra le concedibili (`CAP_NET_BIND_SERVICE`, `CAP_NET_RAW`), e il
+        plugin deve essere subprocess con un rootfs. Il plugin si ricarica
+        con le capability nuove; se non parte, resta com'era.
+      operationId: putPluginCapabilities
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [granted]
+              additionalProperties: false
+              properties:
+                granted: {type: array, items: {type: string}, maxItems: 8}
+      responses:
+        '200':
+          description: Stato delle capability dopo la concessione
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PluginCapabilities'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  # --- Workflow e run -------------------------------------------------------
+  /api/workflows:
+    get:
+      tags: [workflows]
+      summary: Elenca i workflow
+      operationId: listWorkflows
+      responses:
+        '200':
+          description: Workflow, senza topologia
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/WorkflowSummary'}}
+    post:
+      tags: [workflows]
+      summary: Crea un workflow con nodi ed edge
+      operationId: createWorkflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WorkflowCreateRequest'}
+      responses:
+        '201':
+          description: Workflow creato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/workflows/draft:
+    post:
+      tags: [workflows]
+      summary: Bozza di workflow da una descrizione in linguaggio naturale
+      description: >-
+        nl-workflow-builder. Il modello LLM delle impostazioni riceve il catalogo dei
+        plugin installati e propone nodi, edge e cron; il server valida la bozza come
+        al salvataggio (plugin, config, porte e tipi, DAG, cron), più bersagli solo
+        espliciti nella richiesta e segreti solo come nomi di variabili *_env, con fino
+        a 2 round di riparazione. Non salva e non esegue nulla: la bozza, anche non
+        valida (valid false, con errors), torna alla console. Consuma token: viewer
+        escluso, al massimo 2 bozze in generazione insieme.
+      operationId: draftWorkflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WorkflowDraftRequest'}
+      responses:
+        '200':
+          description: Bozza proposta, valida o con gli errori rimasti
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowDraft'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429':
+          description: Troppe bozze in generazione
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502':
+          description: Modello non configurato o endpoint LLM in errore (messaggio senza chiave né URL completa)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '504':
+          description: Generazione interrotta o scaduta
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/workflows/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [workflows]
+      summary: Un workflow con la topologia
+      operationId: getWorkflow
+      responses:
+        '200':
+          description: Il workflow
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [workflows]
+      summary: Sostituisce nome e grafo di un workflow
+      description: |
+        Il grafo è sempre completo. Un nodo con l'`id` di un nodo esistente
+        (e lo stesso `plugin_id`) viene aggiornato sul posto; gli altri sono
+        creati, quelli assenti cancellati; gli edge sono sempre ricreati.
+      operationId: updateWorkflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WorkflowUpdateRequest'}
+      responses:
+        '200':
+          description: Workflow aggiornato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [workflows]
+      summary: Elimina un workflow, con run, trigger e finding
+      operationId: deleteWorkflow
+      responses:
+        '204': {description: Eliminato}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/enabled:
+    put:
+      tags: [workflows]
+      summary: Abilita o disabilita un workflow
+      operationId: setWorkflowEnabled
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: {type: boolean}
+      responses:
+        '200':
+          description: Workflow aggiornato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/run:
+    post:
+      tags: [workflows]
+      summary: Esegue il workflow (sincrono)
+      description: >-
+        Il body è facoltativo: i valori dei parametri del workflow, completati
+        con i default e salvati nel run. Valori sbagliati (400) non fanno
+        partire il run. Finding, stato dei nodi e relazioni sono separati per
+        ambito, l'impronta dei valori: un run risolve solo i finding visti
+        l'ultima volta da un run con gli stessi valori.
+      operationId: runWorkflow
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RunRequest'}
+      responses:
+        '200':
+          description: Esito del run, anche se FAILED
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/policy:
+    get:
+      tags: [workflows]
+      summary: Previsione della policy sui nodi
+      description: >-
+        Per ogni nodo, cosa deciderebbe la policy (regole delle variabili
+        d'ambiente e del DB) se il workflow partisse ora, lanciato da chi fa
+        la richiesta con l'origine indicata. È una previsione: si calcola
+        sulla config salvata, con i parametri ai default, senza gli ingressi
+        (bersagli e segreti che arrivano dai nodi a monte), e il motivo lo
+        dice. Il controllo dei bersagli sugli ambiti autorizzati (regola
+        "bersagli:<team>") guarda solo quelli della config, e il motivo
+        aggiunge "gli ingressi si controllano al lancio". Le finestre
+        temporali delle regole si valutano all'ora della richiesta: se
+        qualche regola ne ha, il motivo di ogni nodo finisce con "finestre
+        valutate alle <data ora> UTC, l'ora della previsione: al lancio conta
+        l'ora in cui parte il nodo". Stesso perimetro dei team della lettura
+        del workflow: chi non lo vede riceve 404.
+      operationId: workflowPolicy
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - name: origine
+          in: query
+          schema: {type: string, enum: [manuale, cron, asset-trigger, api, agente], default: manuale}
+      responses:
+        '200':
+          description: Decisione prevista per ogni nodo
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowPolicyPreview'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/state:
+    get:
+      tags: [workflows]
+      summary: Stato persistente dei nodi
+      description: >-
+        I nodi del workflow che hanno uno stato salvato (plugin con
+        `state` nel manifest), con dimensione e ultimo run che l'ha scritto.
+        Il contenuto non c'è: è del plugin.
+      operationId: listNodeStates
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Stati, per nodo
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/NodeState'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/state/{nodeId}:
+    delete:
+      tags: [workflows]
+      summary: Azzera lo stato di un nodo
+      description: Alla prossima esecuzione il plugin riparte come la prima volta (un cursore torna all'inizio).
+      operationId: resetNodeState
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - name: nodeId
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1}
+      responses:
+        '204': {description: Azzerato}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/runs:
+    get:
+      tags: [workflows]
+      summary: Storico dei run di un workflow
+      operationId: listRuns
+      description: >-
+        Una pagina dello storico, dal run più recente. La pagina dopo si
+        chiede con before uguale all'ID dell'ultimo run ricevuto.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 1000, default: 200}}
+        - {name: before, in: query, description: Solo i run con ID minore, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Run, dal più recente
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/RunSummary'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/workflows/import:
+    post:
+      tags: [workflows]
+      summary: Importa un workflow esportato
+      description: >-
+        Crea un workflow nuovo da un file di export (format
+        checkmate.workflow/v1), con la stessa validazione della create. Gli
+        id dei nodi, se ci sono, si ignorano.
+      operationId: importWorkflow
+      parameters:
+        - name: team
+          in: query
+          required: false
+          schema: {type: string}
+          description: Team del workflow importato (vuoto = comune). Assente, l'unico team di chi importa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WorkflowExport'}
+      responses:
+        '201':
+          description: Il workflow creato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/workflows/{id}/export:
+    get:
+      tags: [workflows]
+      summary: Esporta un workflow come playbook
+      description: >-
+        Nome, parametri, nodi ed edge, senza ID, trigger, run, stato o
+        finding. La config dei nodi nomina le variabili d'ambiente dei
+        segreti, non i loro valori.
+      operationId: exportWorkflow
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Il workflow esportato (Content-Disposition attachment)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowExport'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/revisions:
+    get:
+      tags: [workflows]
+      summary: Versioni di un workflow
+      description: >-
+        Ogni create, update e ripristino salva una versione; si tengono le
+        ultime 50. Dalla più recente.
+      operationId: listRevisions
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Le versioni
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/WorkflowRevisionSummary'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/revisions/{version}:
+    get:
+      tags: [workflows]
+      summary: Una versione di un workflow
+      operationId: getRevision
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - {name: version, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: La versione con il workflow com'era
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowRevision'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/revisions/{version}/restore:
+    post:
+      tags: [workflows]
+      summary: Ripristina una versione
+      description: >-
+        Riporta nome, parametri e grafo com'erano e salva una versione
+        nuova. I nodi che ci sono ancora conservano l'ID, quindi finding e
+        stato. Abilitazione e trigger non cambiano.
+      operationId: restoreRevision
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - {name: version, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Il workflow ripristinato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/workflows/{id}/run-assets:
+    post:
+      tags: [workflows]
+      summary: Esegui un workflow su un gruppo di asset
+      description: >-
+        Lancia in background un run per ogni asset confermato scelto da
+        assets (al massimo 200, i più critici), alcuni alla volta
+        (TRIGGER_ASSET_CONCURRENCY, default 4), con l'host nel parametro
+        assets.param. Prima di ogni run si ricontrolla che il workflow sia
+        abilitato e l'asset ancora confermato. Un workflow ha una sola
+        esecuzione sugli asset alla volta.
+      operationId: runOnAssets
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssetRunRequest'}
+      responses:
+        '202':
+          description: I run sono partiti
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AssetRunResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [workflows]
+      summary: Ferma l'esecuzione sugli asset
+      description: I run in corso si interrompono, quelli in coda non partono.
+      operationId: stopRunOnAssets
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204': {description: Fermata}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/runs/compare:
+    get:
+      tags: [workflows]
+      summary: Confronta due run
+      description: >-
+        Cosa cambia dal run base al run target: finding comparsi, spariti e
+        cambiati (riconosciuti dall'impronta, anche fra workflow diversi) e i
+        nodi affiancati. I due run devono essere conclusi e avere ancora
+        l'output dei nodi.
+      operationId: compareRuns
+      parameters:
+        - {name: base, in: query, required: true, schema: {type: integer, minimum: 1}}
+        - {name: target, in: query, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Il confronto
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunComparison'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/runs/{runId}/summary:
+    get:
+      tags: [workflows]
+      summary: Riepilogo di un run
+      description: >-
+        I finding di tutti i nodi messi insieme (per gravità, host), cosa il
+        run ha cambiato nello storico, i nodi per esito e, finché l'output
+        c'è, l'elenco dei finding del run con il nodo che li ha trovati.
+      operationId: getRunSummary
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: Il riepilogo
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunSummaryResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/runs/{runId}:
+    get:
+      tags: [workflows]
+      summary: Dettaglio di un run
+      description: Un run in corso mostra i nodi già conclusi.
+      operationId: getRun
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: Il run con l'esito dei nodi
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/runs/{runId}/resume:
+    post:
+      tags: [workflows]
+      summary: Riprende un run fallito
+      description: |
+        Crea un run nuovo (`resumed_from`) che riusa l'output dei nodi
+        riusciti e riesegue il resto. 409 se il run non è FAILED o se il
+        grafo del workflow è cambiato.
+      operationId: resumeRun
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: Il run nuovo
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  # --- Trigger --------------------------------------------------------------
+  /api/workflows/{id}/triggers:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [triggers]
+      summary: Trigger di un workflow
+      operationId: listTriggers
+      responses:
+        '200':
+          description: Trigger
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/TriggerResponse'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+    post:
+      tags: [triggers]
+      summary: Crea un trigger cron
+      description: Al massimo una volta al minuto e 10 trigger per workflow.
+      operationId: createTrigger
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cron_expr]
+              properties:
+                cron_expr: {type: string, examples: ['@every 1h', '*/5 * * * *']}
+                params: {$ref: '#/components/schemas/ParamValues'}
+                assets: {$ref: '#/components/schemas/TriggerAssets'}
+      responses:
+        '201':
+          description: Trigger creato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TriggerResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/triggers/{triggerId}:
+    delete:
+      tags: [triggers]
+      summary: Elimina un trigger
+      operationId: deleteTrigger
+      parameters:
+        - {name: triggerId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '204': {description: Eliminato}
+        '400': {$ref: '#/components/responses/BadRequest'}
+
+  # --- Finding --------------------------------------------------------------
+  /api/findings:
+    get:
+      tags: [findings]
+      summary: Elenca i finding
+      operationId: listFindings
+      parameters:
+        - $ref: '#/components/parameters/FindingStatus'
+        - $ref: '#/components/parameters/FindingSeverity'
+        - $ref: '#/components/parameters/FindingAsset'
+        - $ref: '#/components/parameters/FindingHost'
+        - $ref: '#/components/parameters/FindingKind'
+        - $ref: '#/components/parameters/FindingWorkflow'
+        - $ref: '#/components/parameters/FindingRun'
+        - $ref: '#/components/parameters/FindingSearch'
+        - $ref: '#/components/parameters/FindingOverdue'
+        - $ref: '#/components/parameters/FindingTag'
+        - $ref: '#/components/parameters/FindingOwner'
+        - $ref: '#/components/parameters/FindingCriticality'
+        - $ref: '#/components/parameters/FindingTriage'
+        - $ref: '#/components/parameters/FindingAssignee'
+        - $ref: '#/components/parameters/FindingExpiresWithin'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Pagina di finding, dal più grave e visto più di recente
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FindingPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/findings/events:
+    get:
+      tags: [findings]
+      summary: Ultimi eventi dei finding
+      operationId: listFindingEvents
+      parameters:
+        - $ref: '#/components/parameters/FindingWorkflow'
+        - {name: since, in: query, schema: {type: string, format: date-time}, description: Solo eventi da questo istante (RFC 3339)}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 1000, default: 100}}
+      responses:
+        '200':
+          description: Eventi, dal più recente
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/FindingEvent'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/findings/export.csv:
+    get:
+      tags: [findings]
+      summary: Export CSV dei finding
+      description: Gli stessi filtri della lista, al massimo 50000 righe.
+      operationId: exportFindingsCSV
+      parameters:
+        - $ref: '#/components/parameters/FindingStatus'
+        - $ref: '#/components/parameters/FindingSeverity'
+        - $ref: '#/components/parameters/FindingAsset'
+        - $ref: '#/components/parameters/FindingHost'
+        - $ref: '#/components/parameters/FindingKind'
+        - $ref: '#/components/parameters/FindingWorkflow'
+        - $ref: '#/components/parameters/FindingRun'
+        - $ref: '#/components/parameters/FindingSearch'
+        - $ref: '#/components/parameters/FindingOverdue'
+        - $ref: '#/components/parameters/FindingTag'
+        - $ref: '#/components/parameters/FindingOwner'
+        - $ref: '#/components/parameters/FindingCriticality'
+        - $ref: '#/components/parameters/FindingTriage'
+        - $ref: '#/components/parameters/FindingAssignee'
+        - $ref: '#/components/parameters/FindingExpiresWithin'
+      responses:
+        '200':
+          description: CSV
+          content:
+            text/csv:
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/findings/hosts:
+    get:
+      tags: [findings]
+      summary: Finding raggruppati per host
+      operationId: listFindingHosts
+      parameters:
+        - $ref: '#/components/parameters/FindingStatus'
+        - $ref: '#/components/parameters/FindingSeverity'
+        - $ref: '#/components/parameters/FindingHost'
+        - $ref: '#/components/parameters/FindingKind'
+        - $ref: '#/components/parameters/FindingWorkflow'
+        - $ref: '#/components/parameters/FindingRun'
+        - $ref: '#/components/parameters/FindingSearch'
+        - $ref: '#/components/parameters/FindingOverdue'
+        - $ref: '#/components/parameters/FindingTag'
+        - $ref: '#/components/parameters/FindingOwner'
+        - $ref: '#/components/parameters/FindingCriticality'
+        - $ref: '#/components/parameters/FindingTriage'
+        - $ref: '#/components/parameters/FindingAssignee'
+        - $ref: '#/components/parameters/FindingExpiresWithin'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Pagina di host
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HostPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/findings/trend:
+    get:
+      tags: [findings]
+      summary: Andamento dei finding aperti
+      description: |
+        Per ogni giorno da `days` giorni fa a oggi (`days`+1 punti), i finding
+        aperti alla fine del giorno (UTC; per oggi, adesso), per gravità.
+        Valgono i filtri della lista tranne `status` e `overdue`. Lo storico
+        non salva lo stato giorno per giorno: un finding conta come aperto da
+        `first_seen` fino a `resolved_at`. Un finding risolto e poi riaperto
+        risulta aperto anche nel periodo in cui era risolto, e conta con la
+        gravità attuale (vedi `approximation`).
+      operationId: findingTrend
+      parameters:
+        - {name: days, in: query, schema: {type: integer, minimum: 1, default: 30}, description: 'Giorni all''indietro; oltre 365 vale 365'}
+        - $ref: '#/components/parameters/FindingSeverity'
+        - $ref: '#/components/parameters/FindingHost'
+        - $ref: '#/components/parameters/FindingKind'
+        - $ref: '#/components/parameters/FindingWorkflow'
+        - $ref: '#/components/parameters/FindingRun'
+        - $ref: '#/components/parameters/FindingSearch'
+        - $ref: '#/components/parameters/FindingTag'
+        - $ref: '#/components/parameters/FindingOwner'
+        - $ref: '#/components/parameters/FindingCriticality'
+      responses:
+        '200':
+          description: Andamento giorno per giorno
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FindingTrend'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/findings/{id}:
+    get:
+      tags: [findings]
+      summary: Un finding con la sua storia
+      operationId: getFinding
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Il finding con gli eventi, dal più recente
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FindingDetail'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/findings/{id}/triage:
+    patch:
+      tags: [findings]
+      summary: Triage di un finding
+      description: >-
+        Cambia stato di triage e assegnatario; i campi assenti restano come sono.
+        Operator e admin (viewer è in sola lettura). Motivo obbligatorio per
+        accepted_risk e false_positive, scadenza obbligatoria (al massimo fra un
+        anno) solo per accepted_risk. acknowledged e fixed_pending_verification
+        valgono solo per i finding aperti (409 su un risolto). Ogni modifica
+        aggiunge una voce alla storia (GET /api/findings/{id}/history).
+      operationId: triageFinding
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TriageRequest'}
+      responses:
+        '200':
+          description: Il finding dopo la modifica, con eventi e commenti
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FindingDetail'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/findings/{id}/comments:
+    post:
+      tags: [findings]
+      summary: Commenta un finding
+      description: Operator e admin. Testo di al massimo 4000 caratteri; l'autore è chi fa la richiesta. I commenti non si modificano.
+      operationId: addFindingComment
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CommentRequest'}
+      responses:
+        '201':
+          description: Commento aggiunto
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FindingComment'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/findings/{id}/history:
+    get:
+      tags: [findings]
+      summary: Storia del triage di un finding
+      description: Le modifiche delle persone e quelle automatiche (actor "sistema"), dalla più recente, al massimo 1000.
+      operationId: findingTriageHistory
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Voci della storia, dalla più recente
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/TriageEvent'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/findings/triage:
+    post:
+      tags: [findings]
+      summary: Triage di più finding
+      description: >-
+        La stessa modifica (come in PATCH /api/findings/{id}/triage) su al massimo
+        500 finding, in una transazione. Una richiesta non valida non tocca nulla;
+        i finding inesistenti o risolti per uno stato che vale solo sugli aperti
+        sono elencati in errors.
+      operationId: bulkTriageFindings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BulkTriageRequest'}
+      responses:
+        '200':
+          description: Esito
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BulkTriageResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/dashboard/summary:
+    get:
+      tags: [dashboard]
+      summary: Riepilogo della dashboard
+      operationId: dashboardSummary
+      responses:
+        '200':
+          description: Riepilogo
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DashboardSummary'}
+
+  # --- Asset ----------------------------------------------------------------
+  /api/assets:
+    get:
+      tags: [assets]
+      summary: Elenca gli asset (metadati degli host)
+      operationId: listAssets
+      parameters:
+        - {name: tag, in: query, schema: {type: string}, description: Tag esatto}
+        - {name: owner, in: query, schema: {type: string}, description: 'Proprietario esatto; "-" per gli host senza'}
+        - {name: criticality, in: query, schema: {type: string, enum: [low, medium, high, critical, '-']}, description: 'Criticità minima; "-" per gli host senza'}
+        - {name: search, in: query, schema: {type: string}, description: Testo cercato in host, proprietario e note}
+        - {name: status, in: query, schema: {type: string, enum: [confirmed, discovered, excluded]}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Pagina di asset
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AssetPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+    post:
+      tags: [assets]
+      summary: Crea un asset
+      description: Operator e admin (viewer è in sola lettura). L'host viene normalizzato come l'host dei finding.
+      operationId: createAsset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssetRequest'}
+      responses:
+        '201':
+          description: Asset creato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Asset'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/assets/{id}:
+    get:
+      tags: [assets]
+      summary: Dettaglio di un asset
+      operationId: getAsset
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Asset
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Asset'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [assets]
+      summary: Modifica un asset
+      operationId: updateAsset
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssetRequest'}
+      responses:
+        '200':
+          description: Asset modificato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Asset'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [assets]
+      summary: Cancella un asset
+      operationId: deleteAsset
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204': {description: Eliminato}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  # --- Approvazioni -----------------------------------------------------------
+  /api/approvals:
+    get:
+      tags: [approvals]
+      summary: Elenca le richieste di approvazione
+      description: |
+        Le richieste aperte dai nodi approval-gate@builtin, dalla più recente;
+        con `status=pending` da quella che scade prima. Ogni voce dice se chi
+        chiede può decidere (`can_decide`) e, se no, perché (`reason`).
+      operationId: listApprovals
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [pending, approved, rejected, expired, cancelled]}}
+        - {name: workflow_id, in: query, schema: {type: integer, minimum: 1}}
+        - {name: run_id, in: query, schema: {type: integer, minimum: 1}, description: Run che la richiesta tiene fermo o che l'ha aperta}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 500}}
+      responses:
+        '200':
+          description: Richieste e numero di quelle aperte
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApprovalPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/approvals/{id}:
+    get:
+      tags: [approvals]
+      summary: Dettaglio di una richiesta di approvazione
+      operationId: getApproval
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: La richiesta
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Approval'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/approvals/{id}/decision:
+    post:
+      tags: [approvals]
+      summary: Approva o rifiuta una richiesta
+      description: |
+        Serve almeno il ruolo della richiesta (`approver_role`: operator o
+        admin; il viewer non decide mai) e, se il nodo elenca `approvers`,
+        una sessione SSO con una di quelle email (un token API non basta).
+        La decisione vale una volta: il run in attesa prosegue in
+        background e la risposta arriva subito. 409 se la richiesta è già
+        decisa, scaduta o annullata.
+      operationId: decideApproval
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApprovalDecisionRequest'}
+      responses:
+        '200':
+          description: La richiesta decisa
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Approval'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/approval-links/inspect:
+    post:
+      tags: [approvals]
+      summary: Legge un link firmato di approvazione
+      description: |
+        Senza login: la credenziale è il token del link firmato (HMAC,
+        monouso, con la scadenza della richiesta), che la pagina `/approve`
+        legge dal frammento dell'URL. Non decide nulla. 403 per ogni token
+        che non vale, senza dire perché.
+      operationId: inspectApprovalLink
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApprovalLinkRequest'}
+      responses:
+        '200':
+          description: La richiesta e la decisione che il link prende
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApprovalLink'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/approval-links/decide:
+    post:
+      tags: [approvals]
+      summary: Decide con un link firmato
+      description: |
+        Senza login, come `inspect`. Applica la decisione del link (approva
+        o rifiuta, non si sceglie): vale una volta, entro la scadenza. 409
+        se la richiesta non è più aperta. La decisione resta nella richiesta
+        come «link firmato» e nell'audit log.
+      operationId: decideApprovalLink
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApprovalLinkRequest'}
+      responses:
+        '200':
+          description: La richiesta decisa
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApprovalLink'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  # --- Report ---------------------------------------------------------------
+  /api/reports/findings.pdf:
+    get:
+      tags: [reports]
+      summary: Report dei finding in PDF
+      operationId: reportPDF
+      parameters:
+        - $ref: '#/components/parameters/FindingStatus'
+        - $ref: '#/components/parameters/FindingSeverity'
+        - $ref: '#/components/parameters/FindingAsset'
+        - $ref: '#/components/parameters/FindingKind'
+        - $ref: '#/components/parameters/FindingWorkflow'
+        - $ref: '#/components/parameters/FindingRun'
+        - $ref: '#/components/parameters/FindingSearch'
+        - $ref: '#/components/parameters/FindingTriage'
+        - $ref: '#/components/parameters/FindingAssignee'
+        - $ref: '#/components/parameters/ReportTitle'
+      responses:
+        '200':
+          description: PDF
+          content:
+            application/pdf:
+              schema: {type: string, contentMediaType: application/pdf}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/reports/findings.html:
+    get:
+      tags: [reports]
+      summary: Report dei finding in HTML
+      operationId: reportHTML
+      parameters:
+        - $ref: '#/components/parameters/FindingStatus'
+        - $ref: '#/components/parameters/FindingSeverity'
+        - $ref: '#/components/parameters/FindingAsset'
+        - $ref: '#/components/parameters/FindingKind'
+        - $ref: '#/components/parameters/FindingWorkflow'
+        - $ref: '#/components/parameters/FindingRun'
+        - $ref: '#/components/parameters/FindingSearch'
+        - $ref: '#/components/parameters/FindingTriage'
+        - $ref: '#/components/parameters/FindingAssignee'
+        - $ref: '#/components/parameters/ReportTitle'
+      responses:
+        '200':
+          description: Pagina HTML autonoma
+          content:
+            text/html:
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/BadRequest'}
+
+  # --- Impostazioni ---------------------------------------------------------
+  /api/evidence-pack/public-key:
+    get:
+      tags: [reports]
+      summary: Chiave pubblica dei pacchetti di evidenze
+      description: >-
+        La chiave ed25519 che verifica manifest.sig dei pacchetti di
+        evidence-pack@builtin. Deriva dalla chiave dei segreti con uno scopo
+        dedicato; la chiave privata non esce dall'host.
+      operationId: getEvidencePackPublicKey
+      responses:
+        '200':
+          description: Chiave pubblica
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EvidencePublicKey'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '503':
+          description: Chiave dei segreti non disponibile
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+
+  /api/settings/llm:
+    get:
+      tags: [settings]
+      summary: Impostazioni del modello LLM dell'agente
+      description: Mai la chiave API, solo se c'è e le ultime cifre.
+      operationId: getLLMSettings
+      responses:
+        '200':
+          description: Impostazioni
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LLMSettings'}
+    put:
+      tags: [settings]
+      summary: Salva le impostazioni del modello LLM
+      description: Riservato all'amministratore. `api_key` assente lascia la chiave salvata, vuota la cancella.
+      operationId: putLLMSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LLMUpdate'}
+      responses:
+        '200':
+          description: Impostazioni salvate
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LLMSettings'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/settings/llm/test:
+    post:
+      tags: [settings]
+      summary: Prova la connessione al modello LLM
+      description: Riservato all'amministratore. Il body è facoltativo; senza, prova i valori salvati.
+      operationId: testLLMSettings
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LLMUpdate'}
+      responses:
+        '200':
+          description: Esito della prova (anche negativo)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LLMTestResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/settings/sla:
+    get:
+      tags: [settings]
+      summary: Politica SLA dei finding
+      description: Giorni entro cui chiudere un finding per gravità; da essi due_at e overdue.
+      operationId: getSLASettings
+      responses:
+        '200':
+          description: Politica in uso e predefinita
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SLASettings'}
+    put:
+      tags: [settings]
+      summary: Salva la politica SLA dei finding
+      description: Riservato all'amministratore. Tutte le gravità sono obbligatorie; 0 vuol dire nessuna scadenza.
+      operationId: putSLASettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SLAPolicy'}
+      responses:
+        '200':
+          description: Politica salvata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SLASettings'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    delete:
+      tags: [settings]
+      summary: Ripristina la politica SLA predefinita
+      description: Riservato all'amministratore.
+      operationId: deleteSLASettings
+      responses:
+        '200':
+          description: Politica predefinita, ora in uso
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SLASettings'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/settings/approvals-notify:
+    get:
+      tags: [settings]
+      summary: Notifica lato server delle approvazioni della policy
+      description: Configurazione in uso; nessun segreto, solo i nomi delle variabili d'ambiente.
+      operationId: getApprovalsNotify
+      responses:
+        '200':
+          description: Configurazione in uso e predefinita
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApprovalsNotifySettings'}
+    put:
+      tags: [settings]
+      summary: Salva la notifica delle approvazioni della policy
+      description: Riservato all'amministratore. I segreti si indicano col nome di una variabile d'ambiente.
+      operationId: putApprovalsNotify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApprovalsNotifyConfig'}
+      responses:
+        '200':
+          description: Configurazione salvata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApprovalsNotifySettings'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    delete:
+      tags: [settings]
+      summary: Ripristina la notifica predefinita (spenta)
+      description: Riservato all'amministratore.
+      operationId: deleteApprovalsNotify
+      responses:
+        '200':
+          description: Configurazione predefinita, ora in uso
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApprovalsNotifySettings'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/settings/approvals-notify/test:
+    post:
+      tags: [settings]
+      summary: Prova la notifica delle approvazioni
+      description: Riservato all'amministratore. Il body è facoltativo; senza, prova la configurazione salvata.
+      operationId: testApprovalsNotify
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApprovalsNotifyConfig'}
+      responses:
+        '200':
+          description: Esito della prova (anche negativo)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApprovalsNotifyTestResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  # --- Accesso --------------------------------------------------------------
+  /api/me:
+    get:
+      tags: [auth]
+      summary: Utente corrente
+      operationId: me
+      responses:
+        '200':
+          description: Chi sta usando l'API
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /auth/config:
+    get:
+      tags: [auth]
+      summary: Modi di accesso offerti dal server
+      operationId: authConfig
+      security: [{}]
+      responses:
+        '200':
+          description: Configurazione pubblica
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [oidc]
+                properties:
+                  oidc: {type: boolean}
+  /auth/login:
+    get:
+      tags: [auth]
+      summary: Avvia il login SSO
+      operationId: authLogin
+      security: [{}]
+      parameters:
+        - {name: next, in: query, schema: {type: string}, description: Percorso locale della console dove tornare dopo il login}
+      responses:
+        '302': {description: 'Redirect all''identity provider'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '502': {description: Identity provider non raggiungibile (pagina HTML)}
+  /auth/callback:
+    get:
+      tags: [auth]
+      summary: Ritorno dall'identity provider
+      operationId: authCallback
+      security: [{}]
+      parameters:
+        - {name: code, in: query, schema: {type: string}}
+        - {name: state, in: query, schema: {type: string}}
+        - {name: error, in: query, schema: {type: string}}
+        - {name: error_description, in: query, schema: {type: string}}
+      responses:
+        '302': {description: 'Sessione aperta, redirect alla console'}
+        '400': {description: Richiesta non valida (pagina HTML)}
+        '403': {description: Accesso negato (pagina HTML)}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '502': {description: 'Verifica con l''identity provider fallita (pagina HTML)'}
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Chiude la sessione SSO
+      description: Solo same-origin dichiarato (Origin o Sec-Fetch-Site).
+      operationId: authLogout
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: |
+            Sessione chiusa; l'IdP offre il logout (end_session_endpoint): la
+            console manda il browser a logout_url, che chiude anche la
+            sessione presso l'IdP e torna a OIDC_POST_LOGOUT_REDIRECT_URL.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  logout_url: {type: string, format: uri}
+        '204': {description: Sessione chiusa (l'IdP non offre il logout)}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  # --- Sistema --------------------------------------------------------------
+  /health:
+    get:
+      tags: [system]
+      summary: Health check
+      description: Senza token, per i probe; il controllo di Host vale comunque.
+      operationId: health
+      security: [{}]
+      responses:
+        '200':
+          description: Server e database su
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+        '503':
+          description: Database non raggiungibile
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+  /metrics:
+    get:
+      tags: [system]
+      summary: Metriche Prometheus
+      description: |
+        Formato testuale di Prometheus 0.0.4. Fuori da `/api`: accetta come
+        Bearer `METRICS_TOKEN` (solo metriche), `API_TOKEN` o `ADMIN_TOKEN`,
+        o una sessione SSO. Senza credenziali risponde solo se l'API è aperta
+        (loopback senza token né SSO) e `METRICS_TOKEN` non è impostato.
+        Elenco delle metriche in docs/OPERATIONS.md.
+      operationId: metrics
+      security:
+        - bearerAuth: []
+        - sessionCookie: []
+        - {}
+      responses:
+        '200':
+          description: Metriche
+          content:
+            text/plain:
+              schema: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/metrics:
+    get:
+      tags: [system]
+      summary: Metriche Prometheus (percorso sotto /api)
+      description: Le stesse di `/metrics`, con le regole d'accesso di `/api` (METRICS_TOKEN qui non vale).
+      operationId: apiMetrics
+      responses:
+        '200':
+          description: Metriche
+          content:
+            text/plain:
+              schema: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/audit:
+    get:
+      tags: [system]
+      summary: Audit log, dal più recente
+      operationId: listAudit
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Pagina dell'audit log
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuditPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/admin/backup:
+    get:
+      tags: [system]
+      summary: Backup del database
+      description: |
+        Riservato all'amministratore e registrato nell'audit log. Stream JSON
+        Lines compresso con gzip, lo stesso formato di `checkmate backup`, da
+        ripristinare con `checkmate restore`. Un solo backup alla volta. Se
+        l'export si interrompe a metà il file resta senza la riga di
+        chiusura e il ripristino lo rifiuta. Vedi docs/OPERATIONS.md.
+      operationId: adminBackup
+      parameters:
+        - {name: runs, in: query, schema: {type: boolean, default: false}, description: Includi lo storico dei run}
+        - {name: audit, in: query, schema: {type: boolean, default: false}, description: 'Includi l''audit log'}
+      responses:
+        '200':
+          description: Backup
+          headers:
+            Content-Disposition:
+              schema: {type: string}
+              description: attachment; filename="checkmate-backup-AAAAMMGGTHHMMSSZ.jsonl.gz"
+          content:
+            application/gzip:
+              schema: {type: string, contentMediaType: application/gzip}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/openapi.yaml:
+    get:
+      tags: [system]
+      summary: Questa specifica OpenAPI
+      operationId: openapi
+      responses:
+        '200':
+          description: Specifica OpenAPI 3.1 in YAML
+          content:
+            application/yaml:
+              schema: {type: string}
+
+  /api/admin/api-keys:
+    get:
+      tags: [system]
+      summary: Token API creati dalla console
+      description: Riservato all'amministratore. Senza il token, che si vede solo alla creazione.
+      operationId: listApiKeys
+      responses:
+        '200':
+          description: Token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/ApiKey'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [system]
+      summary: Crea un token API
+      description: |
+        Riservato all'amministratore. Il token (`cmk_…`) è nella risposta una
+        volta sola; il server ne tiene lo sha256. Ruolo operator o viewer:
+        le operazioni da amministratore restano ad ADMIN_TOKEN e alle
+        persone. Con per_team il token lavora come una persona di quei team.
+      operationId: createApiKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, role]
+              properties:
+                name: {type: string, maxLength: 100}
+                role: {type: string, enum: [operator, viewer]}
+                per_team: {type: boolean, default: false}
+                teams: {type: array, items: {type: string}, description: Solo con per_team; vuoto vede solo le risorse comuni}
+                expires_days: {type: integer, minimum: 1, maximum: 366, default: 90}
+      responses:
+        '201':
+          description: Token creato
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: {type: string}
+                  key: {$ref: '#/components/schemas/ApiKey'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/admin/api-keys/{id}:
+    delete:
+      tags: [system]
+      summary: Revoca un token API
+      operationId: deleteApiKey
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '204': {description: Revocato}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/admin/policy/rules:
+    get:
+      tags: [system]
+      summary: Regole di policy
+      description: >-
+        Riservato all'amministratore. Prima le regole ricavate dalle
+        variabili d'ambiente (source env, ID "env:…", in sola lettura), poi
+        quelle del DB (source db, ID "db:<id>"), anche disabilitate.
+      operationId: listPolicyRules
+      responses:
+        '200':
+          description: Regole
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/PolicyRule'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [system]
+      summary: Crea una regola di policy
+      description: |
+        Riservato all'amministratore, nell'audit log con l'attore. La regola
+        si applica quando valgono tutte le sue condizioni non vuote (team,
+        except_teams, secrets, effects, origins, windows); serve almeno una
+        fra secrets, effects e origins. Il motivo di un rifiuto lo compone il
+        server: `la regola "<name>" nega <l'effetto, la variabile o
+        l'origine> (finestra <testo>): <description>`, con la parte fra
+        parentesi solo per le regole con windows (`(fuori dalle finestre
+        <testi>)` con outside_windows).
+
+        Con outcome "approvazione" la regola ha la forma di una "nega"
+        (stesse condizioni, finestre comprese) e il motivo dice `chiede
+        un'approvazione per` al posto di `nega`: il nodo non parte, il run
+        va WAITING e si apre una richiesta (kind "policy" in
+        /api/approvals) che decide un operator o un admin diverso da chi ha
+        lanciato il run, entro 72 ore (poi il nodo fallisce). Approvata, alla
+        prosecuzione il nodo parte; rifiutata o scaduta, fallisce. Vale solo
+        per quel run, nodo, giro del ciclo, config, bersagli e versione e
+        manifest del plugin, e per 24 ore dalla decisione: poi si chiede di
+        nuovo. Una regola
+        "nega" che si applica vince sempre, e così il controllo dei bersagli
+        in applica che nega; le chiamate dell'agente con esito approvazione
+        sono negate.
+
+        windows (solo con outcome "nega" e "approvazione", al massimo 20) limita la regola
+        alle ore in cui il nodo parte: `<giorni> HH:MM-HH:MM <fuso IANA>`,
+        con giorni `lun`…`dom` (o `mon`…`sun`), intervalli `lun-ven`,
+        elenchi `sab,dom` o `*`; la fine è esclusa, `24:00` vale come fine,
+        `22:00-06:00` attraversa la mezzanotte e conta il giorno di inizio;
+        il fuso è obbligatorio, è un nome IANA scritto esattamente e deve
+        esistere (`Local`, `europe/rome`, `Etc/GMT+1`, `EST`, `CET` no;
+        `UTC` sì). Le ore che un
+        cambio d'ora salta non ci sono, quelle doppie valgono due volte. Le
+        finestre tornano nel testo canonico (giorni in italiano). Con
+        outside_windows la regola vale fuori da tutte le finestre.
+
+        Con outcome "consenti" la regola è un ambito autorizzato: solo team
+        ("*" per tutta l'azienda, o un team) e targets (da 1 a 256 fra nomi
+        esatti, *.dominio, indirizzi e reti fino a /16 in IPv4 e /112 in
+        IPv6; niente "*"), senza secrets, effects, origins, except_teams e
+        include_shared. Conta solo per i team il cui controllo dei bersagli
+        non è "off" (/api/admin/policy/modes). Vale subito su questa
+        istanza, entro 30 secondi sulle altre.
+      operationId: createPolicyRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PolicyRuleRequest'}
+      responses:
+        '201':
+          description: Regola creata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PolicyRule'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/admin/policy/rules/{id}:
+    put:
+      tags: [system]
+      summary: Sostituisce una regola di policy
+      description: >-
+        Riservato all'amministratore. Il body sostituisce la regola; senza
+        enabled resta abilitata o no come prima. Le regole env sono in sola
+        lettura (409).
+      operationId: updatePolicyRule
+      parameters:
+        - $ref: '#/components/parameters/PolicyRuleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PolicyRuleRequest'}
+      responses:
+        '200':
+          description: Regola aggiornata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PolicyRule'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [system]
+      summary: Cancella una regola di policy
+      operationId: deletePolicyRule
+      parameters:
+        - $ref: '#/components/parameters/PolicyRuleId'
+      responses:
+        '204': {description: Cancellata}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/admin/policy/modes:
+    get:
+      tags: [system]
+      summary: Modalità del controllo dei bersagli
+      description: >-
+        Riservato all'amministratore. Per team: "off" (nessun controllo,
+        come prima), "registra" (i nodi fuori dagli ambiti autorizzati
+        partono, e la decisione ha solo_registra) o "applica" (non
+        partono). Una riga sconosciuta vale "registra". Il team "*" è la
+        modalità dei team senza una riga propria; senza righe il controllo
+        è spento ovunque. Il controllo vale per i nodi net:private dei
+        workflow di un team (e dei workflow comuni lanciati da chi lavora
+        per team). È preventivo sui bersagli della config e degli ingressi
+        e, dal passo 6b, anche alla connessione: un nodo consentito riceve
+        gli ambiti, e netguard rifiuta (in "applica") o scrive nel log (in
+        "registra") ogni connessione del plugin verso un host fuori, i
+        redirect compresi. Un plugin raw_network in "applica" parte solo
+        con un controllo preventivo pulito; un .so non parte (regola
+        bersagli:fuori-da-netguard).
+      operationId: listPolicyModes
+      responses:
+        '200':
+          description: Modalità salvate, in ordine di team
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/PolicyMode'}}
+                  applica_disponibile:
+                    type: boolean
+                    description: Se PUT accetta "applica" (vero dal passo 6b); la console non lo offre altrimenti.
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/admin/policy/modes/{team}:
+    put:
+      tags: [system]
+      summary: Imposta la modalità di un team
+      description: >-
+        Riservato all'amministratore, nell'audit log con l'attore. Crea o
+        sostituisce la modalità del team (o di "*"). Vale subito su questa
+        istanza, entro 30 secondi sulle altre. "applica" risponde 400
+        ("applica non è disponibile in questa versione: …") solo se
+        applica_disponibile di GET è false.
+      operationId: setPolicyMode
+      parameters:
+        - $ref: '#/components/parameters/PolicyModeTeam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: {type: string, enum: ['off', registra, applica]}
+      responses:
+        '200':
+          description: Modalità salvata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PolicyMode'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    delete:
+      tags: [system]
+      summary: Toglie la modalità di un team
+      description: Il team torna alla modalità di "*", o a off.
+      operationId: deletePolicyMode
+      parameters:
+        - $ref: '#/components/parameters/PolicyModeTeam'
+      responses:
+        '204': {description: Cancellata}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/admin/sessions:
+    get:
+      tags: [system]
+      summary: Sessioni SSO aperte
+      description: Riservato all'amministratore. 404 senza SSO.
+      operationId: listSessions
+      responses:
+        '200':
+          description: Sessioni
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/SsoSession'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/admin/sessions/{id}:
+    delete:
+      tags: [system]
+      summary: Chiude una sessione SSO
+      description: Con all=1 chiude tutte le sessioni della stessa persona.
+      operationId: deleteSession
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+        - {name: all, in: query, schema: {type: string, enum: ['1']}}
+      responses:
+        '200':
+          description: Sessioni chiuse
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  closed: {type: integer}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: API_TOKEN (operator), ADMIN_TOKEN (admin) o, solo su /metrics, METRICS_TOKEN.
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-checkmate_session
+      description: Cookie della sessione SSO (checkmate_session in sviluppo su http).
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+    PolicyRuleId:
+      name: id
+      in: path
+      required: true
+      description: 'ID della riga (3) o della decisione (db:3); un ID "env:…" risponde 409'
+      schema: {type: string, examples: ['3', 'db:3']}
+    PolicyModeTeam:
+      name: team
+      in: path
+      required: true
+      description: '"*" (la modalità di default) o il nome di un team'
+      schema: {type: string, examples: ['*', 'web']}
+    RunId:
+      name: runId
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+    PluginId:
+      name: id
+      in: path
+      required: true
+      description: ID nel registry, "nome@runtime"
+      schema: {type: string, examples: [port-scan@subprocess]}
+    Page:
+      name: page
+      in: query
+      schema: {type: integer, minimum: 1, default: 1}
+    Size:
+      name: size
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 500, default: 50}
+    InventoryPage:
+      name: page
+      in: query
+      schema: {type: integer}
+    InventorySize:
+      name: size
+      in: query
+      schema: {type: integer}
+    InventorySearch:
+      name: search
+      in: query
+      schema: {type: string}
+      description: Ricerca testuale
+    CreatedAt:
+      name: created_at
+      in: query
+      schema: {type: string, format: date}
+    UpdatedAt:
+      name: updated_at
+      in: query
+      schema: {type: string, format: date}
+    SortBy:
+      name: sort_by
+      in: query
+      schema: {type: string}
+    SortOrder:
+      name: sort_order
+      in: query
+      schema: {type: string, enum: [asc, desc]}
+    FindingStatus:
+      name: status
+      in: query
+      schema: {type: string, enum: [open, resolved, all], default: open}
+    FindingSeverity:
+      name: severity
+      in: query
+      description: Gravità minima
+      schema: {$ref: '#/components/schemas/Severity'}
+    FindingAsset:
+      name: asset
+      in: query
+      schema: {type: string}
+    FindingHost:
+      name: host
+      in: query
+      description: Host esatto; "-" per i finding senza host
+      schema: {type: string}
+    FindingKind:
+      name: kind
+      in: query
+      schema: {type: string}
+    FindingWorkflow:
+      name: workflow_id
+      in: query
+      schema: {type: integer, minimum: 1}
+    FindingRun:
+      name: run_id
+      in: query
+      description: Solo i finding trovati da questo run, finché il run ha l'output dei nodi (400 se non c'è o è stato potato)
+      schema: {type: integer, minimum: 1}
+    FindingSearch:
+      name: search
+      in: query
+      description: Testo cercato in titolo, asset e key
+      schema: {type: string}
+    FindingOverdue:
+      name: overdue
+      in: query
+      description: Solo i finding aperti oltre la scadenza SLA
+      schema: {type: boolean}
+    FindingTag:
+      name: tag
+      in: query
+      description: Tag esatto dell'host (GET /api/assets)
+      schema: {type: string}
+    FindingOwner:
+      name: owner
+      in: query
+      description: 'Proprietario esatto dell''host; "-" per gli host senza'
+      schema: {type: string}
+    FindingCriticality:
+      name: criticality
+      in: query
+      description: 'Criticità minima dell''host; "-" per gli host senza'
+      schema: {type: string, enum: [low, medium, high, critical, '-']}
+    FindingTriage:
+      name: triage
+      in: query
+      description: >-
+        Stato di triage (effettivo: un rischio accettato scaduto vale none);
+        active esclude rischi accettati e falsi positivi, suppressed tiene solo
+        quelli. Senza, nessun filtro.
+      schema: {type: string, enum: [none, acknowledged, accepted_risk, false_positive, fixed_pending_verification, active, suppressed]}
+    FindingAssignee:
+      name: assignee
+      in: query
+      description: 'Assegnatario esatto; "-" per i finding senza'
+      schema: {type: string}
+    FindingExpiresWithin:
+      name: expires_within
+      in: query
+      description: Solo i rischi accettati che scadono entro tanti giorni
+      schema: {type: integer, minimum: 1, maximum: 366}
+    ReportTitle:
+      name: title
+      in: query
+      schema: {type: string}
+
+  responses:
+    BadRequest:
+      description: Richiesta non valida
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Unauthorized:
+      description: Credenziale mancante o non valida
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Forbidden:
+      description: Operazione non permessa (ruolo, origine o host)
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    NotFound:
+      description: Risorsa inesistente
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Conflict:
+      description: Stato incompatibile con la richiesta
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    TooLarge:
+      description: Body oltre il limite
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    InternalError:
+      description: Errore interno (il dettaglio è solo nel log del server)
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+  schemas:
+    Engagement:
+      type: object
+      description: |
+        Un ingaggio/perimetro di lavoro. `riferimenti_segreti` elenca solo i
+        nomi (schema NOME@host), mai i valori.
+      properties:
+        id: {type: integer}
+        team: {type: string}
+        nome: {type: string}
+        descrizione: {type: string}
+        targets: {type: array, items: {type: string}, description: Domini/host/CIDR ammessi}
+        finestre: {type: array, items: {type: string}, description: Finestre temporali (fuso IANA)}
+        livello: {type: string, enum: [passivo, attivo-non-distruttivo]}
+        stato: {type: string, enum: [draft, attivo, sospeso, chiuso]}
+        riferimenti_segreti: {type: array, items: {type: string}}
+        versione: {type: integer}
+        creato_da: {type: string}
+        approvato_da: {type: string}
+        approvato_il: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    EngagementRequest:
+      type: object
+      required: [team, nome, targets, livello]
+      properties:
+        team: {type: string}
+        nome: {type: string}
+        descrizione: {type: string}
+        targets: {type: array, items: {type: string}}
+        finestre: {type: array, items: {type: string}}
+        livello: {type: string, enum: [passivo, attivo-non-distruttivo]}
+        riferimenti_segreti: {type: array, items: {type: string}, description: Solo nomi NOME@host, mai valori}
+        comment: {type: string}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}
+    Severity:
+      type: string
+      enum: [info, low, medium, high, critical]
+    RunStatus:
+      type: string
+      description: WAITING è un run (o un nodo) fermo su approval-gate in attesa di una decisione.
+      enum: [PENDING, RUNNING, SUCCESS, FAILED, SKIPPED, WAITING]
+    PluginCapabilities:
+      type: object
+      required: [entry_id, requested, granted, grantable, allowed]
+      properties:
+        entry_id: {type: string}
+        requested: {type: array, items: {type: string}}
+        granted: {type: array, items: {type: string}}
+        granted_by: {type: string}
+        granted_at: {type: string, format: date-time}
+        grantable: {type: boolean, description: Subprocess con un rootfs}
+        reason: {type: string, description: Perché non si possono concedere}
+        allowed: {type: array, items: {type: string}}
+    Approval:
+      type: object
+      required: [id, workflow_id, run_id, origin_run_id, node_id, status, title, approver_role, signed_links, on_timeout, expires_at, created_at, can_decide]
+      properties:
+        id: {type: integer}
+        workflow_id: {type: integer}
+        workflow_name: {type: string}
+        run_id: {type: integer, description: Run che la richiesta tiene fermo (dopo una ripresa, quello nuovo)}
+        origin_run_id: {type: integer, description: Run che ha aperto la richiesta}
+        node_id: {type: integer}
+        status: {type: string, enum: [pending, approved, rejected, expired, cancelled]}
+        title: {type: string}
+        message: {type: string}
+        summary: {type: string, description: JSON troncato dei dati arrivati al nodo}
+        approver_role: {type: string, enum: [operator, admin]}
+        approvers: {type: array, items: {type: string}, description: Email SSO ammesse; vuoto = chiunque abbia il ruolo}
+        signed_links: {type: boolean}
+        on_timeout: {type: string, enum: [reject, fail]}
+        expires_at: {type: string, format: date-time}
+        decided_by: {type: string}
+        decided_via: {type: string, enum: [console, link, timeout, system]}
+        comment: {type: string}
+        decided_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+        can_decide: {type: boolean}
+        reason: {type: string, description: Perché chi chiede non può decidere}
+        kind: {type: string, enum: [policy], description: '"policy" per una richiesta aperta da una regola con esito "approvazione" prima che il nodo parta (senza link firmati né elenco di approvatori, on_timeout fail); assente per approval-gate'}
+        iteration: {type: string, description: 'Giro del ciclo del nodo, per le richieste della policy ("" fuori dai cicli)'}
+        rule: {type: string, description: 'Regola di policy che ha chiesto l''approvazione, es. "db:5"'}
+        requested_by: {type: string, description: 'Chi risponde del run per le richieste della policy: chi l''ha lanciato, chi ha lanciato o ripreso i run che una ripresa riprende, chi ha creato il trigger o il token API (created_by della chiave) che l''ha lanciato; identità separate da virgole, "persona:sub=<subject>;email=<email>" (il campo che manca non c''è), "apikey:id=<ID>;nome=<nome>", "token" (API_TOKEN e ADMIN_TOKEN) o "ignoto" (trigger creato prima che si salvasse chi lo crea: decide chiunque abbia il ruolo); nei valori %, ;, = e , sono scritti %25, %3B, %3D, %2C. Non può decidere la richiesta (403): una persona con lo stesso subject o la stessa email, la stessa chiave API (per ID), per "token" nessun token statico. Assente per un lancio senza credenziali'}
+    ApprovalPage:
+      type: object
+      required: [items, pending]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Approval'}}
+        pending: {type: integer, description: Richieste ancora aperte, in tutto}
+    ApprovalDecisionRequest:
+      type: object
+      required: [decision]
+      additionalProperties: false
+      properties:
+        decision: {type: string, enum: [approve, reject]}
+        comment: {type: string, maxLength: 1000}
+    ApprovalLinkRequest:
+      type: object
+      required: [token]
+      additionalProperties: false
+      properties:
+        token: {type: string, maxLength: 256}
+        comment: {type: string, maxLength: 1000}
+    ApprovalLink:
+      type: object
+      required: [id, title, status, decision, expires_at]
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        message: {type: string}
+        summary: {type: string}
+        status: {type: string, enum: [pending, approved, rejected, expired, cancelled]}
+        decision: {type: string, enum: [approved, rejected], description: La decisione che il link prende}
+        expires_at: {type: string, format: date-time}
+        decided_by: {type: string}
+        decided_at: {type: string, format: date-time}
+    Health:
+      type: object
+      properties:
+        status: {type: string, enum: [ok, error]}
+        db: {type: string, enum: [ok, error]}
+
+    HostRequest:
+      type: object
+      required: [ip, alias]
+      properties:
+        ip: {type: string}
+        alias: {type: string}
+    HostResponse:
+      type: object
+      properties:
+        id: {type: integer}
+        ip: {type: string}
+        alias: {type: string}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    ServiceRequest:
+      type: object
+      required: [name, regex]
+      properties:
+        name: {type: string}
+        regex: {type: string, description: Regex confrontata con il banner della porta}
+    ServiceResponse:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        regex: {type: string}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    PortEnableRequest:
+      type: object
+      required: [port, host_id]
+      properties:
+        port: {type: integer}
+        host_id: {type: integer}
+        service_id: {type: [integer, 'null']}
+    PortEnableResponse:
+      type: object
+      properties:
+        id: {type: integer}
+        port: {type: integer}
+        host_id: {type: integer}
+        service_id: {type: [integer, 'null']}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+
+    PluginPort:
+      type: object
+      required: [name, type]
+      properties:
+        name: {type: string}
+        type: {type: string, description: Tipo della porta (any è il jolly)}
+        description: {type: string}
+        required: {type: boolean}
+        requires_approval: {type: boolean, description: "Solo sugli ingressi: il dato può arrivare solo dall'uscita approved di approval-gate@builtin (il workflow che la collega altrove viene rifiutato)"}
+    PluginExample:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+        description: {type: string}
+        config: {description: 'Config d''esempio'}
+        chain: {type: array, items: {type: string}}
+    PluginManifest:
+      type: object
+      required: [name, version, api_version, category]
+      properties:
+        name: {type: string}
+        version: {type: string}
+        api_version: {type: integer}
+        category: {type: string, enum: [scan, healthcheck, exploit, webappscan, inventory, diff, alert, llm]}
+        description: {type: string}
+        config_schema: {type: object, description: JSON Schema della config del nodo}
+        inputs: {type: array, items: {$ref: '#/components/schemas/PluginPort'}}
+        outputs: {type: array, items: {$ref: '#/components/schemas/PluginPort'}}
+        ui:
+          type: object
+          properties:
+            type: {type: string, enum: [table, graph, severity, text, json]}
+            columns: {type: array, items: {type: string}}
+        requires: {type: array, items: {type: string}}
+        collects: {type: boolean}
+        netguard_proxy: {type: boolean, description: "Il plugin riceve un proxy netguard per ogni esecuzione"}
+        raw_network: {type: boolean, description: 'Il plugin fa rete anche fuori da netguard (socket raw, strumenti senza il proxy): con un team in "applica" parte solo con un controllo preventivo dei bersagli pulito'}
+        effects:
+          type: array
+          description: "Effetti dichiarati dal plugin (valori sconosciuti e doppioni già tolti dall'host). Assente = trattato come net:public, net:private e intrusive"
+          items: {type: string, enum: [net:public, net:private, intrusive, reads:all-data, writes:external, secrets, none]}
+        examples: {type: array, items: {$ref: '#/components/schemas/PluginExample'}}
+        details: {type: string, description: Documentazione Markdown estesa}
+    PluginEntry:
+      type: object
+      required: [id, name, runtime, manifest]
+      properties:
+        id: {type: string, examples: [port-scan@subprocess]}
+        name: {type: string}
+        runtime: {type: string, enum: [so, subprocess, builtin]}
+        manifest: {$ref: '#/components/schemas/PluginManifest'}
+    PluginExecuteRequest:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+        config: {description: 'Config del nodo, conforme al config_schema'}
+        data: {type: object, additionalProperties: true, description: 'Ingressi del plugin, per nome di porta'}
+        timeout_ms: {type: integer, minimum: 0, description: 'Default 30 s, massimo 10 minuti'}
+    PluginOutput:
+      type: object
+      properties:
+        data: {type: object, additionalProperties: true}
+        render: {description: Payload per la UI dichiarativa}
+        items: {type: array, items: {}}
+        items_port: {type: string}
+    PluginRepoInstallRequest:
+      type: object
+      required: [repo_url]
+      description: Indicare esattamente uno fra tag e branch.
+      properties:
+        repo_url: {type: string, description: Solo https:// (percorsi locali solo con PLUGIN_ALLOW_LOCAL_REPOS=1)}
+        tag: {type: string}
+        branch: {type: string}
+        sub_path: {type: string}
+        rootfs: {type: string}
+    InstalledPlugin:
+      type: object
+      description: Riga del registry persistente, con i nomi di campo del modello Go (ID, EntryID, Name, Runtime, Trust, ...).
+      additionalProperties: true
+    PluginDocs:
+      type: object
+      required: [markdown, source]
+      properties:
+        markdown: {type: string}
+        source: {type: string, enum: [docs, manifest, none]}
+
+    NodeCreate:
+      type: object
+      required: [key, name, plugin_id]
+      properties:
+        id: {type: integer, description: 'Solo nell''update, l''ID di un nodo esistente da aggiornare sul posto'}
+        key: {type: string, description: Chiave lato client usata dagli edge}
+        name: {type: string}
+        plugin_id: {type: string}
+        config: {description: Config del nodo (JSON)}
+        pos_x: {type: integer}
+        pos_y: {type: integer}
+    EdgeCreate:
+      type: object
+      required: [from_key, from_port, to_key, to_port]
+      properties:
+        from_key: {type: string}
+        from_port: {type: string}
+        to_key: {type: string}
+        to_port: {type: string}
+    WorkflowParam:
+      type: object
+      required: [name, type]
+      description: >-
+        Parametro chiesto a ogni esecuzione. I nodi lo usano nella config come
+        "{{params.<name>}}": un campo che è solo il segnaposto prende il valore
+        (una lista resta lista, e come elemento di una lista si appiattisce),
+        dentro un testo si sostituisce col testo. Un facoltativo senza valore
+        toglie il campo che è solo il suo segnaposto.
+      properties:
+        name: {type: string, pattern: '^[a-z][a-z0-9_]{0,39}$'}
+        title: {type: string, maxLength: 100}
+        description: {type: string, maxLength: 500}
+        type: {type: string, enum: [string, list]}
+        required: {type: boolean}
+        target:
+          type: boolean
+          description: >-
+            Il valore identifica il bersaglio del run. Con almeno un target,
+            solo questi separano i finding per ambito; i valori si
+            confrontano normalizzati (host e schema in minuscolo, senza punto
+            finale né porta di default, liste ordinate).
+        default:
+          description: Testo o lista di testi, secondo type
+          oneOf:
+            - {type: string}
+            - {type: array, items: {type: string}}
+    ParamValues:
+      type: object
+      description: >-
+        Valori dei parametri per nome: testi (al massimo 2048 byte, senza
+        caratteri di controllo) o liste di testi (al massimo 1000; un testo
+        con virgole o a capo vale come lista). Un nome che il workflow non
+        dichiara è un errore.
+      additionalProperties:
+        oneOf:
+          - {type: string}
+          - {type: array, items: {type: string}}
+    RunRequest:
+      type: object
+      properties:
+        params: {$ref: '#/components/schemas/ParamValues'}
+        ingaggio_id:
+          type: integer
+          description: >-
+            Lega il run a un ingaggio/perimetro (model.Engagement): lo stadio
+            dell'ingaggio di policy.Decidi vi impone perimetro, finestre e
+            soglia d'intrusività. Assente o 0 = nessun ingaggio (comportamento
+            storico). 409 se l'ingaggio non è attivo o non è visibile a chi lancia.
+    WorkflowCreateRequest:
+      type: object
+      required: [name, nodes]
+      properties:
+        name: {type: string}
+        team: {type: string, pattern: '^([a-z0-9][a-z0-9_-]{0,63})?$', description: 'Team del workflow (vuoto = comune). Assente: alla creazione l''unico team di chi lo crea, alla modifica invariato. Chi lavora per team può usare solo i suoi'}
+        params: {type: array, maxItems: 20, items: {$ref: '#/components/schemas/WorkflowParam'}}
+        nodes: {type: array, items: {$ref: '#/components/schemas/NodeCreate'}}
+        edges: {type: array, items: {$ref: '#/components/schemas/EdgeCreate'}}
+    WorkflowUpdateRequest:
+      type: object
+      required: [name, nodes]
+      properties:
+        name: {type: string}
+        enabled: {type: boolean}
+        team: {type: string, pattern: '^([a-z0-9][a-z0-9_-]{0,63})?$', description: 'Team del workflow (vuoto = comune). Assente: alla creazione l''unico team di chi lo crea, alla modifica invariato. Chi lavora per team può usare solo i suoi'}
+        params: {type: array, maxItems: 20, items: {$ref: '#/components/schemas/WorkflowParam'}}
+        nodes: {type: array, items: {$ref: '#/components/schemas/NodeCreate'}}
+        edges: {type: array, items: {$ref: '#/components/schemas/EdgeCreate'}}
+    WorkflowDraftRequest:
+      type: object
+      required: [prompt]
+      properties:
+        prompt: {type: string, minLength: 10, maxLength: 4000, description: 'Il workflow descritto in italiano: bersagli e destinatari vanno scritti esplicitamente'}
+    WorkflowDraft:
+      type: object
+      required: [name, nodes, edges, valid, rounds]
+      properties:
+        name: {type: string}
+        nodes: {type: array, items: {$ref: '#/components/schemas/NodeCreate'}}
+        edges: {type: array, items: {$ref: '#/components/schemas/EdgeCreate'}}
+        cron: {type: string, description: 'Espressione del trigger proposto, vuota se non chiesto. Il trigger si crea dopo il salvataggio'}
+        notes: {type: string, description: 'Spiegazione del modello: testo non fidato, da mostrare come testo semplice'}
+        valid: {type: boolean}
+        errors: {type: array, items: {type: string}}
+        warnings: {type: array, items: {type: string}}
+        rounds: {type: integer, minimum: 1, maximum: 3}
+        model: {type: string}
+        endpoint: {type: string, description: Endpoint LLM senza credenziali né percorso completo}
+        format: {type: string, enum: [json_schema, json_object, testo]}
+    EvidencePublicKey:
+      type: object
+      required: [algorithm, key_id, pem, base64]
+      properties:
+        algorithm: {type: string, enum: [ed25519]}
+        key_id: {type: string, description: Primi 16 caratteri esadecimali dello SHA-256 della chiave, come in manifest.json}
+        pem: {type: string, description: SubjectPublicKeyInfo in PEM, per openssl}
+        base64: {type: string}
+    WorkflowSummary:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        enabled: {type: boolean}
+        team: {type: string, description: Team del workflow; vuoto = comune}
+        node_count: {type: integer}
+        param_count: {type: integer}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    NodeResponse:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        plugin_id: {type: string}
+        config: {}
+        pos_x: {type: integer}
+        pos_y: {type: integer}
+    EdgeResponse:
+      type: object
+      properties:
+        id: {type: integer}
+        from_node_id: {type: integer}
+        from_port: {type: string}
+        to_node_id: {type: integer}
+        to_port: {type: string}
+    WorkflowResponse:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        enabled: {type: boolean}
+        team: {type: string, description: Team del workflow; vuoto = comune}
+        params: {type: array, items: {$ref: '#/components/schemas/WorkflowParam'}}
+        nodes: {type: array, items: {$ref: '#/components/schemas/NodeResponse'}}
+        edges: {type: array, items: {$ref: '#/components/schemas/EdgeResponse'}}
+    RunSummary:
+      type: object
+      properties:
+        id: {type: integer}
+        workflow_id: {type: integer}
+        status: {$ref: '#/components/schemas/RunStatus'}
+        error: {type: string}
+        started_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time}
+        resumed_from: {type: integer}
+        params: {$ref: '#/components/schemas/ParamValues'}
+        trigger_id: {type: integer, description: Il trigger che ha lanciato il run; assente per un run a mano}
+        ingaggio_id: {type: integer, description: "Ingaggio/perimetro a cui il run è legato; assente/0 = run non legato"}
+        ingaggio_versione: {type: integer, description: "Revisione dell'ingaggio con cui il run è partito: se minore della versione attuale, l'ingaggio è stato modificato dopo il lancio"}
+        summary: {$ref: '#/components/schemas/RunDigest'}
+        output_pruned: {type: boolean, description: "L'output dei nodi è stato tolto dalla pulizia dei run vecchi (RUN_OUTPUT_RETENTION_DAYS)"}
+    RunDigest:
+      type: object
+      description: >-
+        Riepilogo di un run: quello che tutti i nodi hanno trovato, messo
+        insieme. Si salva a fine run e resta dopo la pulizia degli output.
+      properties:
+        findings: {type: integer, description: Finding riportati dai nodi nel run, dopo la deduplica}
+        by_severity: {type: object, additionalProperties: {type: integer}}
+        events: {type: object, description: "Cosa il run ha cambiato nello storico: new, resolved, changed, reopened", additionalProperties: {type: integer}}
+        nodes: {type: object, description: Nodi per esito, additionalProperties: {type: integer}}
+        reused: {type: integer}
+        hosts: {type: array, items: {type: string}, description: Gli host più colpiti (al più 20)}
+        host_count: {type: integer}
+        assets_discovered: {type: integer}
+        duration_ms: {type: integer}
+    RunFinding:
+      type: object
+      properties:
+        fingerprint: {type: string}
+        severity: {type: string}
+        title: {type: string}
+        asset: {type: string}
+        kind: {type: string}
+        node_id: {type: integer}
+    RunSummaryResponse:
+      type: object
+      properties:
+        run_id: {type: integer}
+        workflow_id: {type: integer}
+        summary: {$ref: '#/components/schemas/RunDigest'}
+        findings: {type: array, items: {$ref: '#/components/schemas/RunFinding'}, description: "I finding del run, al più 1000; vuota se l'output è stato potato"}
+        truncated: {type: boolean}
+        output_pruned: {type: boolean}
+    RunRef:
+      type: object
+      properties:
+        id: {type: integer}
+        workflow_id: {type: integer}
+        status: {$ref: '#/components/schemas/RunStatus'}
+        started_at: {type: string, format: date-time}
+        params: {$ref: '#/components/schemas/ParamValues'}
+        summary: {$ref: '#/components/schemas/RunDigest'}
+    RunComparison:
+      type: object
+      properties:
+        base: {$ref: '#/components/schemas/RunRef'}
+        target: {$ref: '#/components/schemas/RunRef'}
+        added: {type: array, items: {$ref: '#/components/schemas/RunFinding'}, description: Finding che target ha e base no}
+        removed: {type: array, items: {$ref: '#/components/schemas/RunFinding'}, description: Finding che base ha e target no}
+        changed:
+          type: array
+          items:
+            type: object
+            properties:
+              before: {$ref: '#/components/schemas/RunFinding'}
+              after: {$ref: '#/components/schemas/RunFinding'}
+        unchanged: {type: integer}
+        truncated: {type: boolean, description: Una lista è stata tagliata a 1000}
+        nodes:
+          type: array
+          items:
+            type: object
+            properties:
+              node_id: {type: integer}
+              name: {type: string}
+              plugin_id: {type: string}
+              base_status: {$ref: '#/components/schemas/RunStatus'}
+              target_status: {$ref: '#/components/schemas/RunStatus'}
+              base_duration_ms: {type: integer}
+              target_duration_ms: {type: integer}
+              base_findings: {type: integer}
+              target_findings: {type: integer}
+    NodeState:
+      type: object
+      properties:
+        node_id: {type: integer}
+        scope: {type: string, description: "Ambito dello stato (impronta dei parametri); assente per un workflow senza parametri"}
+        plugin_id: {type: string}
+        size: {type: integer, description: Byte dello stato salvato}
+        run_id: {type: integer, description: Ultimo run che l'ha scritto}
+        updated_at: {type: string, format: date-time}
+    NodeRunResponse:
+      type: object
+      properties:
+        node_id: {type: integer}
+        status: {$ref: '#/components/schemas/RunStatus'}
+        output: {$ref: '#/components/schemas/PluginOutput'}
+        error: {type: string}
+        iteration: {type: string, description: 'Giro del ciclo, es. "3" o "1.2"'}
+        reused: {type: boolean}
+        duration_ms: {type: integer}
+        policy: {$ref: '#/components/schemas/PolicyDecision'}
+    PolicyDecision:
+      type: object
+      description: >-
+        Decisione della policy sul nodo, presa prima che il plugin girasse
+        (anche quando l'ha negato). Assente per un nodo riusato, saltato o
+        eseguito prima della policy.
+      required: [esito, regola, motivo]
+      properties:
+        esito: {type: string, enum: [consenti, nega, approvazione]}
+        regola: {type: string, description: 'ID della regola che ha deciso, es. "env:PLUGIN_SECRET_TEAMS:NETBOX_A" o "db:3"; "bersagli:<team>" (o "bersagli:lancio:<team>") per il controllo dei bersagli sugli ambiti autorizzati; "bersagli:fuori-da-netguard" per un plugin raw_network o .so in applica; "compatibilita" se nessuna regola ha negato e il controllo non vale per il nodo'}
+        motivo: {type: string, description: Leggibile, senza valori di segreti}
+        solo_registra: {type: boolean, description: 'Il nodo è partito solo perché il team è in modalità "registra": in "applica" sarebbe stato negato, e il motivo dice perché. Assente se falso'}
+        netguard: {type: string, enum: [applica, registra], description: 'Il nodo ha ricevuto gli ambiti autorizzati per le sue connessioni: netguard rifiuta ("applica") o scrive nel log ("registra") quelle verso host fuori. Assente se non li ha ricevuti'}
+        approvazione:
+          type: object
+          description: 'Con esito "approvazione" in un run: la richiesta che la policy ha aperto per il nodo. pending: il nodo è WAITING; approved: il nodo è partito; rejected o expired: il nodo è fallito. Assente nelle previsioni'
+          required: [id, stato]
+          properties:
+            id: {type: integer, description: 'La richiesta (GET /api/approvals/{id})'}
+            stato: {type: string, enum: [pending, approved, rejected, expired]}
+            decisa_da: {type: string}
+            scade: {type: string, format: date-time}
+    PolicyRuleRequest:
+      type: object
+      required: [name, team]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100, description: Su una riga}
+        description: {type: string, maxLength: 500, description: Su una riga; finisce nel motivo come dato}
+        team: {type: string, description: '"*" (qualunque team) o il nome di un team'}
+        except_teams: {type: array, items: {type: string}, description: Team a cui la regola non si applica}
+        secrets: {type: array, maxItems: 25, items: {type: string, pattern: '^[A-Za-z_][A-Za-z0-9_]{0,127}$'}, description: Si applica se il nodo usa almeno una di queste variabili (*_env)}
+        effects:
+          type: array
+          description: Si applica se il plugin ha almeno uno di questi effetti (senza effetti dichiarati valgono net:public, net:private e intrusive)
+          items: {type: string, enum: ['net:public', 'net:private', intrusive, 'reads:all-data', 'writes:external', secrets]}
+        origins:
+          type: array
+          description: Si applica se il lancio ha una di queste origini (agente per le chiamate dell'agente agli strumenti)
+          items: {type: string, enum: [manuale, cron, asset-trigger, api, agente]}
+        windows:
+          type: array
+          maxItems: 20
+          description: 'Solo con outcome "nega" e "approvazione". Finestre temporali "<giorni> HH:MM-HH:MM <fuso IANA>": la regola vale solo quando l''ora della decisione (l''avvio del nodo o la chiamata dell''agente) cade in almeno una. Vuoto o assente: sempre'
+          items: {type: string, maxLength: 100, examples: ['lun-ven 08:00-19:00 Europe/Rome', 'sab,dom 00:00-24:00 UTC', '* 22:00-06:00 Europe/Rome']}
+        outside_windows: {type: boolean, default: false, description: 'Solo con windows: la regola vale quando l''ora non cade in nessuna finestra (per esempio, negare gli intrusivi tranne che in manutenzione)'}
+        include_shared: {type: boolean, default: false, description: Solo con team "*"; estende la regola ai workflow comuni}
+        outcome: {type: string, enum: [nega, approvazione, consenti], default: nega, description: '"approvazione": il nodo aspetta un''approvazione (stesse condizioni di "nega"); "consenti" è un ambito autorizzato, con targets'}
+        targets:
+          type: array
+          minItems: 1
+          maxItems: 256
+          description: Solo con outcome "consenti" (obbligatorio). Nomi esatti, *.dominio (i sottodomini, non il dominio), indirizzi IP e reti fino a /16 (IPv4) e /112 (IPv6); niente "*" né indirizzi link-local, multicast o non specificati. Confronto sul testo, senza DNS
+          items: {type: string, examples: ['*.web.example.com', '203.0.113.0/24']}
+        enabled: {type: boolean, description: Default true alla creazione; nell'aggiornamento, se assente, resta com'era}
+    PolicyRule:
+      type: object
+      properties:
+        id: {type: string, description: 'ID nella decisione: "db:<id>" o "env:VARIABILE:NOME"', examples: ['db:3', 'env:PLUGIN_SECRET_TEAMS:NETBOX_A']}
+        db_id: {type: integer, description: ID della riga; assente per le regole env}
+        source: {type: string, enum: [env, db]}
+        read_only: {type: boolean}
+        name: {type: string}
+        description: {type: string}
+        team: {type: string}
+        except_teams: {type: array, items: {type: string}}
+        secrets: {type: array, items: {type: string}}
+        effects: {type: array, items: {type: string}}
+        origins: {type: array, items: {type: string}}
+        windows: {type: array, items: {type: string}, description: Le finestre temporali nel testo canonico; vuoto se la regola vale sempre}
+        outside_windows: {type: boolean}
+        include_shared: {type: boolean}
+        outcome: {type: string, enum: [nega, approvazione, consenti]}
+        targets: {type: array, items: {type: string}, description: Gli ambiti autorizzati delle regole "consenti", normalizzati e in ordine}
+        enabled: {type: boolean}
+        created_by: {type: string}
+        updated_by: {type: string}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    PolicyMode:
+      type: object
+      properties:
+        team: {type: string, description: '"*" o un team'}
+        mode: {type: string, enum: ['off', registra, applica]}
+        updated_by: {type: string}
+        updated_at: {type: string, format: date-time}
+    WorkflowPolicyPreview:
+      type: object
+      properties:
+        workflow_id: {type: integer}
+        origine: {type: string}
+        items:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/PolicyDecision'
+              - type: object
+                properties:
+                  node_id: {type: integer}
+                  node_name: {type: string}
+                  plugin_id: {type: string}
+    RunResponse:
+      allOf:
+        - $ref: '#/components/schemas/RunSummary'
+        - type: object
+          properties:
+            node_runs: {type: array, items: {$ref: '#/components/schemas/NodeRunResponse'}}
+    TriggerResponse:
+      type: object
+      properties:
+        id: {type: integer}
+        workflow_id: {type: integer}
+        type: {type: string, enum: [cron]}
+        cron_expr: {type: string}
+        enabled: {type: boolean}
+        params: {$ref: '#/components/schemas/ParamValues'}
+        assets: {$ref: '#/components/schemas/TriggerAssets'}
+        created_by: {type: string, description: 'Chi ha creato il trigger, nella forma di requested_by delle approvazioni: non decide le richieste che la policy apre per i nodi dei suoi run. Assente per i trigger creati prima che lo si salvasse'}
+        created_at: {type: string, format: date-time}
+    AssetRunRequest:
+      type: object
+      required: [assets]
+      properties:
+        params: {$ref: '#/components/schemas/ParamValues'}
+        assets: {$ref: '#/components/schemas/TriggerAssets'}
+    AssetRunResponse:
+      type: object
+      properties:
+        hosts: {type: array, items: {type: string}, description: Gli host su cui partono i run}
+        skipped: {type: integer, description: Asset scelti ma oltre il limite}
+    WorkflowExport:
+      type: object
+      required: [format, name, nodes]
+      properties:
+        format: {type: string, enum: [checkmate.workflow/v1]}
+        name: {type: string}
+        params: {type: array, maxItems: 20, items: {$ref: '#/components/schemas/WorkflowParam'}}
+        nodes: {type: array, items: {$ref: '#/components/schemas/NodeCreate'}}
+        edges: {type: array, items: {$ref: '#/components/schemas/EdgeCreate'}}
+    WorkflowRevisionSummary:
+      type: object
+      properties:
+        version: {type: integer}
+        created_at: {type: string, format: date-time}
+        actor: {type: string, description: Chi ha salvato la versione, come nell'audit log}
+        name: {type: string}
+        node_count: {type: integer}
+    WorkflowRevision:
+      allOf:
+        - $ref: '#/components/schemas/WorkflowRevisionSummary'
+        - type: object
+          properties:
+            workflow: {$ref: '#/components/schemas/WorkflowExport'}
+    TriggerAssets:
+      type: object
+      required: [param]
+      description: >-
+        Un run per ogni asset confermato con il tag e la criticità minima
+        indicati (vuoti = qualunque), al massimo 200 per scatto, alcuni
+        alla volta (TRIGGER_ASSET_CONCURRENCY). Un trigger parte dagli asset
+        che non ha mai scansionato o scansionati da più tempo, poi dai più
+        critici: gli asset oltre il limite vengono allo scatto dopo. L'host
+        dell'asset va nel parametro param, di tipo string, che non va anche
+        fra i params.
+      properties:
+        param: {type: string}
+        tag: {type: string}
+        criticality: {type: string, enum: ['', low, medium, high, critical]}
+
+    Finding:
+      type: object
+      properties:
+        id: {type: integer}
+        fingerprint: {type: string}
+        workflow_id: {type: integer}
+        asset: {type: string}
+        host: {type: string, description: 'Macchina dell''asset; vuoto se l''asset non è un host'}
+        kind: {type: string}
+        key: {type: string}
+        severity: {$ref: '#/components/schemas/Severity'}
+        title: {type: string}
+        detail: {type: string}
+        port: {type: integer}
+        protocol: {type: string}
+        evidence: {type: object, additionalProperties: true}
+        references: {type: array, items: {type: string}}
+        status: {type: string, enum: [open, resolved]}
+        first_seen: {type: string, format: date-time}
+        last_seen: {type: string, format: date-time}
+        resolved_at: {type: [string, 'null'], format: date-time}
+        last_run_id: {type: integer}
+        due_at: {type: [string, 'null'], format: date-time, description: Scadenza SLA (first_seen più i giorni della gravità); null senza scadenza}
+        overdue: {type: boolean, description: Aperto e oltre la scadenza}
+        owner: {type: string, description: Proprietario dell'host; vuoto se non c'è}
+        tags: {type: array, items: {type: string}}
+        criticality: {type: string, enum: ['', low, medium, high, critical]}
+        triage_state: {$ref: '#/components/schemas/TriageState'}
+        triage_reason: {type: string}
+        triage_expires_at: {type: [string, 'null'], format: date-time, description: Scadenza del rischio accettato}
+        assignee: {type: string}
+        triage_updated_at: {type: [string, 'null'], format: date-time}
+        triage_updated_by: {type: string}
+    TriageState:
+      type: string
+      description: Decisione di una persona, separata da status (vedi docs/plugin-dev/03-findings.md)
+      enum: [none, acknowledged, accepted_risk, false_positive, fixed_pending_verification]
+    TriageRequest:
+      type: object
+      properties:
+        state: {$ref: '#/components/schemas/TriageState'}
+        reason: {type: string, maxLength: 1000, description: Obbligatorio per accepted_risk e false_positive}
+        expires_at: {type: string, description: 'Solo per accepted_risk: data (2027-01-10) o istante RFC 3339, al massimo fra un anno'}
+        assignee: {type: string, maxLength: 200, description: Vuoto toglie l'assegnatario}
+    BulkTriageRequest:
+      allOf:
+        - $ref: '#/components/schemas/TriageRequest'
+        - type: object
+          required: [ids]
+          properties:
+            ids: {type: array, items: {type: integer, minimum: 1}, minItems: 1, maxItems: 500}
+    BulkTriageResult:
+      type: object
+      properties:
+        updated: {type: integer}
+        unchanged: {type: integer}
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer}
+              error: {type: string}
+    TriageEvent:
+      type: object
+      properties:
+        id: {type: integer}
+        finding_id: {type: integer}
+        from_state: {$ref: '#/components/schemas/TriageState'}
+        to_state: {$ref: '#/components/schemas/TriageState'}
+        from_assignee: {type: string}
+        to_assignee: {type: string}
+        reason: {type: string}
+        expires_at: {type: [string, 'null'], format: date-time}
+        actor: {type: string, description: 'Chi ha fatto la modifica; "sistema" per quelle automatiche'}
+        cause: {type: string, enum: [user, expired, resolved, seen_again, escalated]}
+        run_id: {type: integer, description: Il run che ha causato una modifica automatica; 0 altrimenti}
+        created_at: {type: string, format: date-time}
+    CommentRequest:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, maxLength: 4000}
+    FindingComment:
+      type: object
+      properties:
+        id: {type: integer}
+        finding_id: {type: integer}
+        author: {type: string}
+        text: {type: string}
+        created_at: {type: string, format: date-time}
+    FindingEvent:
+      type: object
+      properties:
+        id: {type: integer}
+        finding_id: {type: integer}
+        workflow_id: {type: integer}
+        run_id: {type: integer}
+        type: {type: string, enum: [new, resolved, changed, reopened]}
+        severity: {$ref: '#/components/schemas/Severity'}
+        asset: {type: string}
+        title: {type: string}
+        created_at: {type: string, format: date-time}
+    FindingDetail:
+      allOf:
+        - $ref: '#/components/schemas/Finding'
+        - type: object
+          properties:
+            events: {type: array, items: {$ref: '#/components/schemas/FindingEvent'}}
+            comments: {type: array, items: {$ref: '#/components/schemas/FindingComment'}, description: Dal più vecchio}
+    FindingPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Finding'}}
+        total: {type: integer}
+    HostSummary:
+      type: object
+      properties:
+        host: {type: string}
+        open: {type: integer}
+        max_severity: {$ref: '#/components/schemas/Severity'}
+        by_severity: {type: object, additionalProperties: {type: integer}}
+        endpoints: {type: array, items: {type: string}, maxItems: 20}
+        endpoints_total: {type: integer}
+        last_seen: {type: string, format: date-time}
+        by_triage: {type: object, additionalProperties: {type: integer}, description: Finding del gruppo per stato di triage}
+    HostPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/HostSummary'}}
+        total: {type: integer}
+    DashboardSummary:
+      type: object
+      properties:
+        open_by_severity: {type: object, additionalProperties: {type: integer}, description: Aperti attivi (senza rischi accettati e falsi positivi)}
+        open_total: {type: integer, description: Aperti attivi}
+        accepted_total: {type: integer, description: Aperti con rischio accettato non scaduto}
+        false_positive_total: {type: integer, description: Aperti segnati come falsi positivi}
+        accepted_expiring_30d: {type: integer, description: Rischi accettati aperti che scadono nei prossimi 30 giorni}
+        assets: {type: integer}
+        finding_hosts: {type: integer}
+        endpoints: {type: integer}
+        new_last_24h: {type: integer}
+        resolved_last_24h: {type: integer}
+        overdue_total: {type: integer, description: Finding aperti oltre la scadenza SLA}
+        top_assets:
+          type: array
+          items:
+            type: object
+            properties:
+              asset: {type: string}
+              open: {type: integer}
+              max_severity: {$ref: '#/components/schemas/Severity'}
+              endpoints: {type: integer}
+              owner: {type: string}
+              tags: {type: array, items: {type: string}}
+              criticality: {type: string, enum: ['', low, medium, high, critical]}
+        recent_runs:
+          type: array
+          items:
+            type: object
+            properties:
+              run_id: {type: integer}
+              workflow_id: {type: integer}
+              workflow_name: {type: string}
+              status: {$ref: '#/components/schemas/RunStatus'}
+              created_at: {type: string, format: date-time}
+        hosts: {type: integer}
+        workflows: {type: integer}
+        plugins: {type: integer}
+
+    FindingTrend:
+      type: object
+      properties:
+        days: {type: integer}
+        generated_at: {type: string, format: date-time}
+        points:
+          type: array
+          items:
+            type: object
+            properties:
+              date: {type: string, format: date, description: Giorno UTC}
+              by_severity: {type: object, additionalProperties: {type: integer}}
+              total: {type: integer}
+        approximation: {type: string, description: Come si ricostruiscono i giorni passati}
+
+    AssetRequest:
+      type: object
+      required: [host]
+      properties:
+        host: {type: string, description: Normalizzato come l'host dei finding}
+        owner: {type: string}
+        tags: {type: array, items: {type: string}}
+        criticality: {type: string, enum: ['', low, medium, high, critical]}
+        notes: {type: string}
+        status: {type: string, enum: ['', confirmed, discovered, excluded], description: 'Vuoto: confirmed nella creazione, invariato nella modifica'}
+        team: {type: string, description: 'Team che vede e gestisce l''asset (vuoto = comune). Assente: alla creazione l''unico team di chi lo crea, alla modifica invariato'}
+    Asset:
+      type: object
+      properties:
+        id: {type: integer}
+        host: {type: string}
+        owner: {type: string}
+        tags: {type: array, items: {type: string}}
+        criticality: {type: string, enum: ['', low, medium, high, critical]}
+        notes: {type: string}
+        team: {type: string, description: Team dell'asset; vuoto = comune}
+        updated_by: {type: string}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+        status:
+          type: string
+          enum: [confirmed, discovered, excluded]
+          description: >-
+            confirmed: inserito o confermato da una persona (o da un CMDB), il
+            solo su cui girano i trigger sugli asset. discovered: trovato da un
+            run (host dei finding o porte Discovery dei plugin), da confermare.
+            excluded: escluso da una persona, i run non lo riportano indietro.
+        source: {type: string, description: "Chi l'ha trovato: workflow e plugin"}
+        first_seen: {type: string, format: date-time}
+        last_seen: {type: string, format: date-time}
+        open: {type: integer, description: Finding aperti dell'host}
+        max_severity: {type: string, description: Gravità massima dei finding aperti; vuota se non ce ne sono}
+    AssetPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Asset'}}
+        total: {type: integer}
+
+    SLAPolicy:
+      type: object
+      description: Giorni per gravità; 0 = nessuna scadenza
+      required: [critical, high, medium, low, info]
+      properties:
+        critical: {type: integer, minimum: 0}
+        high: {type: integer, minimum: 0}
+        medium: {type: integer, minimum: 0}
+        low: {type: integer, minimum: 0}
+        info: {type: integer, minimum: 0}
+    SLASettings:
+      type: object
+      properties:
+        policy: {$ref: '#/components/schemas/SLAPolicy'}
+        default: {$ref: '#/components/schemas/SLAPolicy'}
+        custom: {type: boolean, description: C'è una politica salvata dalla console}
+        max_days: {type: integer}
+        updated_at: {type: [string, 'null'], format: date-time}
+        updated_by: {type: string}
+
+    ApprovalsNotifyConfig:
+      type: object
+      description: >-
+        Notifica lato server delle richieste di approvazione della policy.
+        Nessun segreto: i campi *_env sono NOMI di variabili d'ambiente.
+      required: [enabled, channel, on_open, reminder]
+      properties:
+        enabled: {type: boolean, description: Accende la notifica (spenta per default)}
+        channel: {type: string, enum: [webhook, slack, teams, pagerduty, email]}
+        url: {type: string, description: 'Destinazione in chiaro (solo webhook, se non è un segreto)'}
+        url_env: {type: string, description: 'Nome della variabile con la URL (per Slack/Teams la URL è il segreto)'}
+        routing_key_env: {type: string, description: 'Nome della variabile con la routing key PagerDuty'}
+        smtp_host: {type: string}
+        smtp_port: {type: integer}
+        smtp_user: {type: string}
+        smtp_password_env: {type: string, description: Nome della variabile con la password SMTP}
+        from: {type: string}
+        to: {type: array, items: {type: string}}
+        tls: {type: string, enum: [starttls, implicit, none]}
+        allow_insecure: {type: boolean}
+        on_open: {type: boolean, description: Notifica all'apertura della richiesta}
+        reminder: {type: boolean, description: Promemoria prima della scadenza}
+        reminder_before_minutes: {type: integer}
+        timeout_ms: {type: integer}
+    ApprovalsNotifySettings:
+      type: object
+      properties:
+        config: {$ref: '#/components/schemas/ApprovalsNotifyConfig'}
+        default: {$ref: '#/components/schemas/ApprovalsNotifyConfig'}
+        custom: {type: boolean, description: C'è una configurazione salvata dalla console}
+        updated_at: {type: [string, 'null'], format: date-time}
+        updated_by: {type: string}
+    ApprovalsNotifyTestResult:
+      type: object
+      properties:
+        ok: {type: boolean}
+        channel: {type: string}
+        destination: {type: string, description: Destinazione ridotta a schema e host (mai un segreto)}
+        latency_ms: {type: integer}
+        error: {type: string}
+
+    LLMUpdate:
+      type: object
+      properties:
+        base_url: {type: string}
+        model: {type: string}
+        allow_http: {type: boolean}
+        api_key: {type: [string, 'null'], description: 'Assente o null lascia la chiave salvata, "" la cancella'}
+    LLMSettings:
+      type: object
+      properties:
+        base_url: {type: string}
+        model: {type: string}
+        allow_http: {type: boolean}
+        api_key_set: {type: boolean}
+        api_key_hint: {type: string, description: Ultime cifre della chiave}
+        updated_at: {type: [string, 'null'], format: date-time}
+        updated_by: {type: string}
+        effective:
+          type: object
+          properties:
+            source: {type: string, enum: [ui, env, none]}
+            base_url: {type: string}
+            model: {type: string}
+            api_key_set: {type: boolean}
+            error: {type: string}
+        default_model: {type: string}
+        default_base_url: {type: string}
+        secret_key_source: {type: string, enum: [env, file]}
+    LLMTestResult:
+      type: object
+      properties:
+        ok: {type: boolean}
+        endpoint: {type: string}
+        model: {type: string}
+        models: {type: integer}
+        model_found: {type: boolean}
+        latency_ms: {type: integer}
+        error: {type: string}
+        warning: {type: string}
+    Me:
+      type: object
+      properties:
+        user: {type: string}
+        email: {type: string}
+        role: {type: string, enum: [admin, operator, viewer]}
+        auth: {type: string, enum: [oidc, token, apikey, none], description: 'apikey: token creato dalla console (/api/admin/api-keys)'}
+        per_team: {type: boolean, description: 'Lavora per team (OIDC_TEAM_GROUP_PREFIX): vede solo i workflow e gli asset dei suoi team e quelli comuni'}
+        teams: {type: array, items: {type: string}}
+
+    ApiKey:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        prefix: {type: string, description: Primi caratteri del token}
+        role: {type: string, enum: [operator, viewer]}
+        per_team: {type: boolean}
+        teams: {type: array, items: {type: string}}
+        created_by: {type: string}
+        created_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        last_used: {type: string, format: date-time}
+    SsoSession:
+      type: object
+      properties:
+        id: {type: integer}
+        subject: {type: string}
+        email: {type: string}
+        name: {type: string}
+        role: {type: string}
+        teams: {type: array, items: {type: string}}
+        created_at: {type: string, format: date-time}
+        last_seen: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        revalidated_at: {type: string, format: date-time}
+
+    AuditEvent:
+      type: object
+      properties:
+        id: {type: integer}
+        at: {type: string, format: date-time}
+        method: {type: string}
+        path: {type: string}
+        status: {type: integer}
+        role: {type: string}
+        user: {type: string, description: Utente SSO; assente per token e anonimi}
+        remote_addr: {type: string}
+        target_id: {type: string}
+    AuditPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AuditEvent'}}
+        total: {type: integer}
