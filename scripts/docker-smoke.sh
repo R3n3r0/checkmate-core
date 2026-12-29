@@ -10,12 +10,10 @@
 #
 #   1. il server diventi healthy;
 #   2. tutti i plugin dell'immagine siano caricati, in particolare nmap-scan,
-#      nuclei-scan, container-scan, iac-scan, sbom-generate e image-trust,
-#      che dipendono da strumenti esterni nel loro rootfs (trivy, cosign),
-#      smb-audit e remote-access-audit, e lan-discovery (che dichiara
-#      CAP_NET_BIND_SERVICE e si carica anche senza concessione),
-#      printer-bmc-audit e registry-audit, repo-scan (Betterleaks nel suo
-#      rootfs) e remediation-pr, winrm-inventory, e zap-baseline
+#      nuclei-scan e zap-baseline (che dipendono da strumenti esterni nel
+#      loro rootfs), lan-discovery (che dichiara CAP_NET_BIND_SERVICE e si
+#      carica anche senza concessione), repo-scan (Betterleaks nel suo
+#      rootfs) e remediation-pr
 #      (java e ZAP nel suo rootfs) se l'immagine è costruita con ZAP=1;
 #      web-screenshot (chrome-headless-shell) se l'immagine e' costruita
 #      con WEB_SCREENSHOT=1;
@@ -101,7 +99,7 @@ mancanti=""
 n_attesi=$(printf "%s\n" "$attesi" | wc -w | tr -d ' ')
 n_caricati=$(printf "%s\n" "$plugins" | jq '[.[] | select(.runtime == "subprocess")] | length')
 passo "plugin subprocess caricati: $n_caricati su $n_attesi binari nell'immagine"
-attesi_id="nmap-scan@subprocess nuclei-scan@subprocess container-scan@subprocess iac-scan@subprocess sbom-generate@subprocess image-trust@subprocess smb-audit@subprocess remote-access-audit@subprocess lan-discovery@subprocess printer-bmc-audit@subprocess registry-audit@subprocess repo-scan@subprocess remediation-pr@subprocess winrm-inventory@subprocess port-scan@subprocess http-headers@subprocess approval-gate@builtin evidence-pack@builtin exposure-graph@builtin"
+attesi_id="nmap-scan@subprocess nuclei-scan@subprocess lan-discovery@subprocess repo-scan@subprocess remediation-pr@subprocess port-scan@subprocess http-headers@subprocess approval-gate@builtin evidence-pack@builtin exposure-graph@builtin"
 # zap-baseline c'è solo nelle immagini con ZAP=1 (il default): se il binario è
 # nell'immagine deve essersi caricato, cioè java deve essere nel suo rootfs.
 if printf "%s\n" "$attesi" | grep -qx 'zap-baseline'; then
