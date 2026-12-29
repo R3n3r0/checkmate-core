@@ -1,0 +1,155 @@
+site_name: checkmate
+site_description: Continuous vulnerability scanning you extend yourself
+repo_url: https://github.com/R3n3r0/checkmate-core
+repo_name: R3n3r0/checkmate-core
+docs_dir: docs
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+plugins:
+  - search
+nav:
+  - Home: index.md
+  - Developer guide:
+      - Overview: plugin-dev/README.md
+      - 1 · Quickstart: plugin-dev/01-quickstart.md
+      - 2 · The contract: plugin-dev/02-contract.md
+      - 3 · Findings: plugin-dev/03-findings.md
+      - 4 · Runtimes: plugin-dev/04-runtimes.md
+      - 5 · The sandbox: plugin-dev/05-sandbox.md
+      - 6 · Testing: plugin-dev/06-testing.md
+      - 7 · Packaging: plugin-dev/07-packaging.md
+      - 8 · Best practices: plugin-dev/08-best-practices.md
+      - 9 · Other languages: plugin-dev/09-non-go.md
+      - 10 · WebAssembly: plugin-dev/10-wasm.md
+  - Reference:
+      - Architecture overview (IT): OVERVIEW.it.md
+      - Security model: SECURITY.md
+      - Operations: OPERATIONS.md
+      - Docker: DOCKER.md
+      - Production checklist: MESSA-IN-PRODUZIONE.md
+      - Use cases: CASI-D-USO.md
+      - Plugin roadmap: ROADMAP-PLUGINS.md
+      - Bundled plugins: PLUGINS.md
+      - Policy design: DESIGN-POLICY.md
+      - Network sandbox design: DESIGN-SANDBOX-RETE.md
+      - Product audit: DESIGN-AUDIT-PRODOTTO.md
+      - Security review: SECURITY-REVIEW.md
+  - Plugin reference:
+      - agent: plugins/agent.md
+      - alert: plugins/alert.md
+      - api-surface: plugins/api-surface.md
+      - approval-gate: plugins/approval-gate.md
+      - asn-lookup: plugins/asn-lookup.md
+      - asset-meta-sync: plugins/asset-meta-sync.md
+      - banner-grab: plugins/banner-grab.md
+      - baseline-diff: plugins/baseline-diff.md
+      - browser-crawl: plugins/browser-crawl.md
+      - cast: plugins/cast.md
+      - change-watch: plugins/change-watch.md
+      - collect: plugins/collect.md
+      - constant: plugins/constant.md
+      - content-discovery: plugins/content-discovery.md
+      - csv: plugins/csv.md
+      - cve-lookup: plugins/cve-lookup.md
+      - dangling-dns: plugins/dangling-dns.md
+      - db-exposure: plugins/db-exposure.md
+      - detect: plugins/detect.md
+      - dns-audit: plugins/dns-audit.md
+      - dns-mail: plugins/dns-mail.md
+      - dnsbl-check: plugins/dnsbl-check.md
+      - edge-shield: plugins/edge-shield.md
+      - endpoint-coverage: plugins/endpoint-coverage.md
+      - epss-score: plugins/epss-score.md
+      - evidence-pack: plugins/evidence-pack.md
+      - expect: plugins/expect.md
+      - exposure-graph: plugins/exposure-graph.md
+      - extract: plugins/extract.md
+      - filter: plugins/filter.md
+      - finding-correlate: plugins/finding-correlate.md
+      - finding-events: plugins/finding-events.md
+      - finding-filter: plugins/finding-filter.md
+      - findings-report: plugins/findings-report.md
+      - fp-likelihood: plugins/fp-likelihood.md
+      - ftp-check: plugins/ftp-check.md
+      - github-issue: plugins/github-issue.md
+      - hello-scan: plugins/hello-scan.md
+      - http-exposure: plugins/http-exposure.md
+      - http-headers: plugins/http-headers.md
+      - http: plugins/http.md
+      - import-inventory: plugins/import-inventory.md
+      - internet-search-discovery: plugins/internet-search-discovery.md
+      - js-secrets: plugins/js-secrets.md
+      - kev-check: plugins/kev-check.md
+      - lan-discovery: plugins/lan-discovery.md
+      - list-ops: plugins/list-ops.md
+      - lockfile-inventory: plugins/lockfile-inventory.md
+      - map-fields: plugins/map-fields.md
+      - markdown-report: plugins/markdown-report.md
+      - merge: plugins/merge.md
+      - netblock-recon: plugins/netblock-recon.md
+      - nl-workflow-builder: plugins/nl-workflow-builder.md
+      - nmap-scan: plugins/nmap-scan.md
+      - notify: plugins/notify.md
+      - ntp-check: plugins/ntp-check.md
+      - nuclei-scan: plugins/nuclei-scan.md
+      - osv-lookup: plugins/osv-lookup.md
+      - package-inventory: plugins/package-inventory.md
+      - poc-verify: plugins/poc-verify.md
+      - port-report: plugins/port-report.md
+      - port-scan: plugins/port-scan.md
+      - rdap-domain: plugins/rdap-domain.md
+      - reach: plugins/reach.md
+      - remediation-advisor: plugins/remediation-advisor.md
+      - remediation-pr: plugins/remediation-pr.md
+      - repo-scan: plugins/repo-scan.md
+      - risk-score: plugins/risk-score.md
+      - sla-breaches: plugins/sla-breaches.md
+      - smtp-check: plugins/smtp-check.md
+      - split: plugins/split.md
+      - ssh-host-inventory: plugins/ssh-host-inventory.md
+      - subdomain-enum: plugins/subdomain-enum.md
+      - subdomain-takeover: plugins/subdomain-takeover.md
+      - surface-scope: plugins/surface-scope.md
+      - template: plugins/template.md
+      - threat-intel: plugins/threat-intel.md
+      - tls-check: plugins/tls-check.md
+      - tls-deep: plugins/tls-deep.md
+      - vuln-priority-intel: plugins/vuln-priority-intel.md
+      - web-crawl: plugins/web-crawl.md
+      - web-fingerprint: plugins/web-fingerprint.md
+      - web-misconfig: plugins/web-misconfig.md
+      - web-screenshot: plugins/web-screenshot.md
+      - zap-baseline: plugins/zap-baseline.md
