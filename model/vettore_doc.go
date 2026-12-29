@@ -43,9 +43,10 @@ type VettoreDoc struct {
 	// longtext su MySQL e text altrove.
 	Testo string
 	// Embedding è il vettore []float32 serializzato in little-endian (4 byte per
-	// componente). Blob binario, non testo: non ha i limiti di TEXT su MySQL e
-	// non passa mai per un confronto testuale.
-	Embedding []byte `gorm:"type:blob"`
+	// componente). Binario, non testo: senza tipo esplicito GORM sceglie il tipo
+	// binario del dialetto (bytea su Postgres, blob/longblob su SQLite/MySQL),
+	// così non ha i limiti di TEXT e non passa mai per un confronto testuale.
+	Embedding []byte
 	// Dim è il numero di componenti dell'embedding: un confronto rapido prima di
 	// deserializzare, e un modo per scartare vettori di modelli diversi.
 	Dim int `gorm:"not null;default:0"`
