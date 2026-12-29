@@ -2,6 +2,8 @@ module go-va-continous-scanner
 
 go 1.26.0
 
+toolchain go1.26.12
+
 require (
 	github.com/R3n3r0/filter-gorm v0.0.0-20260620214457-12c41ee1ae87
 	github.com/anthropics/anthropic-sdk-go v1.58.0
@@ -59,7 +61,7 @@ require (
 	github.com/gin-contrib/sse v0.1.0 // indirect
 	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376 // indirect
 	github.com/go-ini/ini v1.67.0 // indirect
-	github.com/go-jose/go-jose/v4 v4.1.4 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
 	github.com/go-openapi/jsonpointer v0.19.5 // indirect
 	github.com/go-openapi/jsonreference v0.19.6 // indirect
 	github.com/go-openapi/spec v0.20.4 // indirect
