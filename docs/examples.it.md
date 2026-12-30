@@ -49,6 +49,12 @@ gravità, ciascuno con uno SLA basato sul rischio:
 
 ![Finding raggruppati per host](images/findings.jpg)
 
+Apri un finding per il dettaglio completo — descrizione, host interessato, prima
+e ultima vista, la scadenza SLA, il workflow e il run che l'hanno prodotto, il
+suo fingerprint stabile, e un pannello di triage per stato, assegnatario e note:
+
+![Dettaglio di un finding e pannello di triage](images/finding-detail.png)
+
 ## 2. Comporre un workflow visualmente
 
 Nella console, l'editor dei workflow mostra il DAG con le **porte di
@@ -57,7 +63,10 @@ di un run: il tipo di una porta deve combaciare con quello della porta a cui si
 collega, così cogli una catena rotta in fase di progettazione invece che a metà
 scansione.
 
-![DAG del workflow con porte tipate](images/workflow-dag-zoom.png)
+La stessa catena `http-headers → detect → collect` nell'editor — i dati passano
+sugli archi tramite porte con nome e tipo (`responses`, `findings`):
+
+![Il workflow d'esempio nell'editor, con porte tipate](images/workflow-editor.png)
 
 Ogni plugin dichiara le sue porte e i suoi **effetti** (tocca la rete, il disco,
 nulla). Il motore usa gli effetti per decidere cosa può girare in-process e cosa

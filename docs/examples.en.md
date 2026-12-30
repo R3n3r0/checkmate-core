@@ -49,6 +49,12 @@ with a risk-based SLA:
 
 ![Findings grouped by host](images/findings.jpg)
 
+Open any finding for the full detail — description, affected host, first and last
+seen, the SLA deadline, the workflow and run that produced it, its stable
+fingerprint, and a triage panel to set status, owner and notes:
+
+![A finding's detail and triage panel](images/finding-detail.png)
+
 ## 2. Compose a workflow visually
 
 In the console, the workflow editor shows the DAG with each plugin's **typed
@@ -56,7 +62,10 @@ input/output ports**. Edges are validated before a run starts: a port's type
 must match the port it feeds, so you catch a broken chain at design time rather
 than mid-scan.
 
-![Workflow DAG with typed ports](images/workflow-dag-zoom.png)
+The same `http-headers → detect → collect` chain in the editor — data flows
+along the edges by named, typed ports (`responses`, `findings`):
+
+![The example workflow in the editor, with typed ports](images/workflow-editor.png)
 
 Every plugin declares its ports and its **effects** (does it touch the network,
 the disk, nothing at all). The engine uses the effects to decide what may run
