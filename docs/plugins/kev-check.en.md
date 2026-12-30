@@ -13,7 +13,7 @@ receives in evidence the dates and the action required by CISA.
 It is an **enrichment** plugin: it produces no findings of its own, it passes
 downstream those it receives. The rules common to the enrichment plugins (`kev-check`,
 `epss-score`, `dnsbl-check`, `asn-lookup`, `threat-intel`, `shodan-host`)
-are in [Passing findings and ownership](#passaggio-dei-finding-e-proprietà);
+are in [Passing findings and ownership](#passing-findings-and-ownership);
 the other pages refer back here.
 
 ## Which findings it concerns

@@ -10,16 +10,16 @@ cosign for `image-trust`, Betterleaks (and opengrep, optional) for
 sandbox (chroot, namespaces, `nobody`, seccomp, rlimit, cgroup v2), without
 `PLUGIN_ALLOW_UNSANDBOXED` and without `--privileged`.
 
-- [Quick start](#avvio-rapido)
-- [What's in the image](#cosa-cè-nellimmagine)
-- [Volumes](#volumi)
-- [Environment variables](#variabili-dambiente)
-- [Privileges](#privilegi)
-- [Postgres and MySQL](#postgres-e-mysql)
-- [nuclei templates and trivy database](#template-di-nuclei-e-database-di-trivy)
-- [Upgrading](#aggiornamento)
-- [Testing the image](#test-dellimmagine)
-- [Common problems](#problemi-frequenti)
+- [Quick start](#quick-start)
+- [What's in the image](#whats-in-the-image)
+- [Volumes](#volumes)
+- [Environment variables](#environment-variables)
+- [Privileges](#privileges)
+- [Postgres and MySQL](#postgres-and-mysql)
+- [nuclei templates and trivy database](#nuclei-templates-and-trivy-database)
+- [Upgrading](#upgrading)
+- [Testing the image](#testing-the-image)
+- [Common problems](#common-problems)
 
 ## Quick start
 
@@ -329,7 +329,7 @@ or 3306.
 With `DB_TYPE=POSTGRES` or `MYSQL` the entrypoint **refuses to start** without
 `DB_PASSWORD` or with a trivial value (`password`, `postgres`, ...): the plugins
 run on the same compose network and reach the database directly
-(see [Privileges](#privilegi)), so a weak password bypasses the
+(see [Privileges](#privileges)), so a weak password bypasses the
 API/Guard layer, and an empty one sends the Postgres image into a crash loop. The password
 can also be passed with `DB_PASSWORD_FILE` or a docker secret. SQLite has no
 password and is not affected by the check.
@@ -482,7 +482,7 @@ running). CI runs both of them, without pushing the image.
 
 **`entrypoint: ERRORE: mancano le capability del sandbox dei plugin`.** The
 container started without `cap_add`: it must be started with `docker-compose.yml` or
-with the [Quick start](#avvio-rapido) flags.
+with the [Quick start](#quick-start) flags.
 
 **`trampolino plugin: mount di /proc ...: permission denied`** in the log, and the
 plugins do not load. AppArmor: `apparmor:unconfined` (or the custom

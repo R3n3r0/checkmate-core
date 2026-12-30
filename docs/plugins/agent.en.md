@@ -6,7 +6,7 @@ plugin: it is a node **built into the host**, built on
 `flow/agent/react`, with the `openai` component from `eino-ext`). It talks to
 any **OpenAI or compatible** endpoint (OpenAI, OpenRouter, vLLM,
 Ollama, LM Studio…), configured from the console under
-**Settings → LLM model (agent)** (see [LLM model](#modello-llm)). It
+**Settings → LLM model (agent)** (see [LLM model](#llm-model)). It
 appears in the palette and in `GET /api/plugins` like the others, with the
 `builtin` runtime, and cannot be uninstalled.
 
@@ -99,7 +99,7 @@ tools, and for each step: tool, arguments (with the values of the
 secret keys replaced by `[redacted]`), targets read, duration, outcome (`ok`,
 `error`, `rejected`, `limit`), error, output truncated to 2 KiB, number of
 findings, whether the tool looked and the policy decision
-(`policy`: `{outcome, rule, reason}`, see [Security](#sicurezza)). Then the counters (turns, calls,
+(`policy`: `{outcome, rule, reason}`, see [Security](#security)). Then the counters (turns, calls,
 rejected, errors), the stop reason (`completed`, `max_steps`,
 `timeout`, `model_error`), the coverage and the warnings. The console shows it
 as a list of steps; the host log reports its recap and every rejection.

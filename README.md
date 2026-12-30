@@ -100,6 +100,8 @@ plugins in other languages, and WebAssembly.
 searchable, paginated, **available in English and Italian** (use the language
 switcher in the header), rebuilt by CI on every push to `main`.
 
+- **[Install from source](https://r3n3r0.github.io/checkmate-core/install-manual/)** or **[with Docker](https://r3n3r0.github.io/checkmate-core/DOCKER/)** — get it running.
+- **[Usage examples](https://r3n3r0.github.io/checkmate-core/examples/)** — create and run your first workflow, with screenshots.
 - **[Developer guide](https://r3n3r0.github.io/checkmate-core/plugin-dev/)** — build a plugin, step by step.
 - **[Architecture overview](https://r3n3r0.github.io/checkmate-core/OVERVIEW/)** — engine, API, deployment, operations.
 - **[Security model](https://r3n3r0.github.io/checkmate-core/SECURITY/)** — threat model and the sandbox design.

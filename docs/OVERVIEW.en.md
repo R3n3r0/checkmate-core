@@ -14,25 +14,25 @@ A typical example: `csv` (expected inventory) → `nmap-scan` → `collect` →
 > 🔒 By default the API listens **only on `127.0.0.1`** and accepts only
 > same-origin requests with a local `Host`, to block CSRF and DNS rebinding.
 > Exposing it on the network requires `BIND_ADDR`, `ALLOWED_HOSTS` and
-> authentication: `API_TOKEN` or [SSO access](#accesso-con-sso) (OIDC). The
+> authentication: `API_TOKEN` or [SSO access](#sso-access) (OIDC). The
 > plugin sandbox still has open issues: see
 > [docs/SECURITY.md](SECURITY.md).
 
 ## Contents
 
-- [Quick start](#avvio-rapido) — with Docker: [docs/DOCKER.md](DOCKER.md)
-- [Configuration](#configurazione)
-- [SSO access](#accesso-con-sso)
+- [Quick start](#quick-start) — with Docker: [docs/DOCKER.md](DOCKER.md)
+- [Configuration](#configuration)
+- [SSO access](#sso-access)
 - [Policy](#policy) — design in [docs/DESIGN-POLICY.md](DESIGN-POLICY.md)
-- [Architecture](#architettura)
-- [REST API](#api-rest)
-- [Findings API](#api-dei-finding)
-- [Reports](#report) and [scheduled reports](#report-pianificati)
-- [Plugins](#plugin) — full guide in [docs/PLUGINS.md](PLUGINS.md)
+- [Architecture](#architecture)
+- [REST API](#rest-api)
+- [Findings API](#findings-api)
+- [Reports](#reports) and [scheduled reports](#scheduled-reports)
+- [Plugins](#plugins) — full guide in [docs/PLUGINS.md](PLUGINS.md)
 - [Plugin development](plugin-dev/README.md) — write, test, package and install a plugin (`go run ./cmd/plugin-new`)
-- [Operations](#operatività) — Prometheus metrics, OpenAPI spec, backup and restore: guide in [docs/OPERATIONS.md](OPERATIONS.md)
+- [Operations](#operations) — Prometheus metrics, OpenAPI spec, backup and restore: guide in [docs/OPERATIONS.md](OPERATIONS.md)
 - [Security](SECURITY.md)
-- [Development and testing](#sviluppo-e-test)
+- [Development and testing](#development-and-testing)
 
 ## Quick start
 
@@ -80,13 +80,13 @@ Environment variables, also read from a `.env` file in the working directory.
 | `ADMIN_TOKEN` | — | If set, plugin upload, `install-repo` and uninstall, changes to server settings (the agent's LLM model) and backup (`/api/admin/*`) accept only this token, which is also valid for the rest of the API. It must differ from `API_TOKEN` |
 | `METRICS_TOKEN` | — | Token for the Prometheus scrape: it opens only `GET /metrics`, not `/api`. If set, `/metrics` requires it even when the API is open on loopback. It must differ from `API_TOKEN` and `ADMIN_TOKEN` ([metrics](OPERATIONS.md#metriche-prometheus)) |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1,::1` | Names accepted in the `Host` header, comma-separated (`*` disables the check) |
-| `OIDC_ISSUER` | — | If set, enables SSO access ([SSO access](#accesso-con-sso)): the OIDC issuer URL, with discovery. Must be `https://` |
+| `OIDC_ISSUER` | — | If set, enables SSO access ([SSO access](#sso-access)): the OIDC issuer URL, with discovery. Must be `https://` |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | — | Client registered on the identity provider. The secret may be absent for a public client (the flow uses PKCE regardless) |
 | `OIDC_REDIRECT_URL` | — | Callback URL, `https://<host>/auth/callback`. `http://` only on loopback (development). The host must be in `ALLOWED_HOSTS` |
 | `OIDC_SCOPES` | `openid profile email` | Requested scopes, space-separated (`openid` mandatory) |
 | `OIDC_ROLES_CLAIM` | `groups` | Claim with the user's groups, in the ID token or the userinfo. Accepts nested paths (`realm_access.roles`) and string claims (`email`, `hd`) |
 | `OIDC_ADMIN_GROUPS`, `OIDC_OPERATOR_GROUPS`, `OIDC_VIEWER_GROUPS` | — | Groups (comma-separated) that grant the `admin`, `operator` or `viewer` role; the highest wins. At least one list is mandatory. Anyone in no group gets 403 |
-| `OIDC_TEAM_GROUP_PREFIX` | — | Turns on teams: groups with this prefix (`checkmate-team-web` → team `web`) give a person's teams, and a non-admin sees only the workflows and assets of their teams plus the shared ones. See [Teams](#team) |
+| `OIDC_TEAM_GROUP_PREFIX` | — | Turns on teams: groups with this prefix (`checkmate-team-web` → team `web`) give a person's teams, and a non-admin sees only the workflows and assets of their teams plus the shared ones. See [Teams](#teams) |
 | `OIDC_ALLOWED_EMAIL_DOMAINS` | — | If set, only users with a verified email in these domains (comma-separated) get in |
 | `OIDC_INSECURE_ISSUER` | — | `1` allows an `http://` issuer. **Development only** |
 | `SESSION_IDLE` | `8h` | SSO session expiry on inactivity (Go duration) |
@@ -111,7 +111,7 @@ Environment variables, also read from a `.env` file in the working directory.
 | `TRIGGER_ASSET_CONCURRENCY` | `4` | How many asset runs run together, for a single trigger firing or a manual execution (1-64) |
 | `CHECKMATE_SECRET_KEY_FILE` | `<data>/secret.key` | Alternate path for `secret.key` |
 | `CHECKMATE_PUBLIC_URL` | — | The address people use to reach the console (`https://checkmate.example.com`), for the notification links of [approval-gate](plugins/approval-gate.md). Only `https://`, or `http://` on loopback. Without it, links to the console are relative and signed links are unavailable. Link signing uses a key derived from `CHECKMATE_SECRET_KEY` |
-| `PLUGIN_SECRET_TEAMS` | — | Binds secrets to teams: comma-separated `NAME@team` (or `NAME@*`) entries. A listed secret is used only by the workflows of the given teams plus the shared ones; an unlisted one is used by all. See [Teams](#team) |
+| `PLUGIN_SECRET_TEAMS` | — | Binds secrets to teams: comma-separated `NAME@team` (or `NAME@*`) entries. A listed secret is used only by the workflows of the given teams plus the shared ones; an unlisted one is used by all. See [Teams](#teams) |
 | `PLUGIN_ENV_ALLOW` | — | Environment variables passed to plugins, comma-separated (`NOTIFY_*` for a prefix). Besides these, plugins receive only PATH, HOME, LANG, LC_ALL, TZ and TMPDIR |
 | `PLUGIN_UID`, `PLUGIN_GID` | `65534` (nobody) | User the plugins run as in the rootfs. `0` leaves them root, **all of them**: only for tools that require it (e.g. `nmap -O`). Where a network capability is enough (`CAP_NET_RAW`, `CAP_NET_BIND_SERVICE`) it is better to grant it to the single plugin that declares it (`PUT /api/plugins/:id/capabilities`, [05-sandbox](plugin-dev/05-sandbox.md#capability-per-plugin)) |
 | `PLUGIN_SECCOMP` | on | `0` turns off the plugins' seccomp filter in the rootfs (mount, namespace, ptrace, kernel modules, bpf, io_uring denied). Linux amd64/arm64 only; elsewhere it must be turned off |
@@ -747,14 +747,14 @@ Access rules (`middleware/guard.go`):
 - requests the browser marks as cross-origin are rejected;
 - with `API_TOKEN` the `Authorization: Bearer <token>` header is required;
 - with SSO the session cookie is also valid, with the roles and checks
-  described in [SSO access](#accesso-con-sso).
+  described in [SSO access](#sso-access).
 
 | Method and path | Description |
 |---|---|
 | `GET/POST /hosts`, `GET/PUT/DELETE /hosts/:id` | Host inventory (list with filters, sorting, pagination) |
 | `GET/POST /services`, `GET/PUT/DELETE /services/:id` | Services catalog |
 | `GET/POST /port-enables`, `GET/PUT/DELETE /port-enables/:id` | Expected ports per host/service |
-| `GET/POST /assets`, `GET/PUT/DELETE /assets/:id` | Owner, tags and criticality of the findings' hosts ([Assets](#asset-proprietario-tag-e-criticità)) |
+| `GET/POST /assets`, `GET/PUT/DELETE /assets/:id` | Owner, tags and criticality of the findings' hosts ([Assets](#assets-owner-tags-and-criticality)) |
 | `GET /plugins` | Loaded plugins, with their manifest |
 | `POST /plugins/execute` | Runs a single plugin: `{id, config, data, timeout_ms}` |
 | `POST /plugins/install` | Multipart upload of the binary (`runtime`, `trust`, `signature`, `rootfs`) |
@@ -763,9 +763,9 @@ Access rules (`middleware/guard.go`):
 | `GET/PUT /plugins/:id/capabilities` | The Linux capabilities the plugin requests and those granted; the PUT (`{"granted": [...]}`, admin only) grants them and reloads the plugin. See [05-sandbox](plugin-dev/05-sandbox.md#capability-per-plugin) |
 | `GET/POST /workflows`, `GET/PUT/DELETE /workflows/:id` | Workflow CRUD (see below for node IDs in the PUT) |
 | `PUT /workflows/:id/enabled` | `{"enabled": bool}`: changes only the flag, without touching nodes, edges and triggers |
-| `POST /workflows/:id/run` | Synchronous execution; optional body `{"params": {...}}` with the [parameter](#parametri) values |
-| `POST /workflows/:id/run-assets`, `DELETE /workflows/:id/run-assets` | One run per confirmed asset, in the background (`{params, assets}`, `202`), and its stop: see [Triggers](#trigger) |
-| `GET /workflows/:id/export`, `POST /workflows/import` | Playbook: export and import of a workflow, see [Playbooks](#playbook-export-import-e-versioni) |
+| `POST /workflows/:id/run` | Synchronous execution; optional body `{"params": {...}}` with the [parameter](#parameters) values |
+| `POST /workflows/:id/run-assets`, `DELETE /workflows/:id/run-assets` | One run per confirmed asset, in the background (`{params, assets}`, `202`), and its stop: see [Triggers](#triggers) |
+| `GET /workflows/:id/export`, `POST /workflows/import` | Playbook: export and import of a workflow, see [Playbooks](#playbooks-export-import-and-versions) |
 | `GET /workflows/:id/revisions[/:version]`, `POST /workflows/:id/revisions/:version/restore` | Workflow versions and restore |
 | `GET /runs/:runId/summary` | Run summary: the findings of all nodes put together, what the run changed in the history, nodes by outcome, hosts; and the run's findings as long as the output exists |
 | `GET /runs/compare?base=&target=` | Comparison between two runs: findings that appeared, disappeared, changed and nodes side by side |
@@ -773,9 +773,9 @@ Access rules (`middleware/guard.go`):
 | `POST /runs/:runId/resume` | Resumes a failed or interrupted run: a new run with `resumed_from`, successful nodes reused (`reused`). `409` if the run has not failed or if the graph has changed |
 | `GET /approvals`, `GET /approvals/:id`, `POST /approvals/:id/decision` | `approval-gate` approval requests (`WAITING` runs): list, detail, decision `{decision: approve\|reject, comment}` with the request's role |
 | `POST /approval-links/inspect`, `POST /approval-links/decide` | Signed approval links, **without login**: `{token, comment}` |
-| `GET/POST /workflows/:id/triggers`, `DELETE /triggers/:triggerId` | Cron triggers (`{cron_expr, params, assets}`, see [Triggers](#trigger)) |
-| `GET /findings…`, `GET /dashboard/summary` | Findings and summary: see [Findings API](#api-dei-finding) |
-| `GET /reports/findings.pdf`, `GET /reports/findings.html` | Findings reports: see [Reports](#report) |
+| `GET/POST /workflows/:id/triggers`, `DELETE /triggers/:triggerId` | Cron triggers (`{cron_expr, params, assets}`, see [Triggers](#triggers)) |
+| `GET /findings…`, `GET /dashboard/summary` | Findings and summary: see [Findings API](#findings-api) |
+| `GET /reports/findings.pdf`, `GET /reports/findings.html` | Findings reports: see [Reports](#reports) |
 | `GET /metrics` (also outside `/api`) | Metrics in Prometheus format: see [docs/OPERATIONS.md](OPERATIONS.md#metriche-prometheus) |
 | `GET /audit?page=&size=` | Audit log, most recent first |
 | `GET /admin/backup?runs=&audit=` | Database backup (JSON Lines gzip), administrator only and always in the audit log: see [Backup and restore](OPERATIONS.md#backup-e-ripristino) |
@@ -845,7 +845,7 @@ host collects them from all the nodes and saves them.
 | `GET /findings/export.csv` | The same filters as the list, in CSV, at most 50000 rows; at the end the columns `host`, `owner`, `tags` (space-separated) and `criticality` |
 | `GET /findings/trend?days=` | Trend: for each day from `days` days ago to today (default 30, over 365 counts as 365), the open ones at the end of the day by severity, `{"days","generated_at","points":[{date, by_severity, total}],"approximation"}`. The list filters apply except `status` and `overdue`. The past is reconstructed from `first_seen` and `resolved_at`: a finding resolved and then reopened shows as open even in the period when it was resolved, and counts with the current severity. The Dashboard shows its chart |
 | `GET /findings/hosts` | The findings grouped by host, with the same filters as the list: `{"items":[{host, open, max_severity, by_severity, endpoints, endpoints_total, last_seen, asset_id, owner, tags, criticality}],"total":N}`, by maximum severity and then by number of findings. `endpoints` are the host's assets (at most 20), empty `host` is the group of findings without a host. Paged with `page` and `size` (at most 500) |
-| `GET /dashboard/summary` | Open by severity; `assets` and `finding_hosts`, the distinct hosts with open findings, and `endpoints`, the distinct assets; new and resolved in the last 24 hours; `top_assets`, the 10 most at-risk hosts, first by the host's criticality (see [Assets](#asset-proprietario-tag-e-criticità)) and then by severity (`asset` is the host, `endpoints` how many assets it has, with `owner`, `tags` and `criticality`); the last 10 runs; `hosts` (the inventory hosts), workflows and plugins |
+| `GET /dashboard/summary` | Open by severity; `assets` and `finding_hosts`, the distinct hosts with open findings, and `endpoints`, the distinct assets; new and resolved in the last 24 hours; `top_assets`, the 10 most at-risk hosts, first by the host's criticality (see [Assets](#assets-owner-tags-and-criticality)) and then by severity (`asset` is the host, `endpoints` how many assets it has, with `owner`, `tags` and `criticality`); the last 10 runs; `hosts` (the inventory hosts), workflows and plugins |
 
 List and export filters:
 
@@ -857,7 +857,7 @@ List and export filters:
 - `tag`: an exact host tag; `owner`: the exact host owner, `-` for hosts
   without one; `criticality`: minimum host criticality (`low`, `medium`,
   `high`, `critical`), `-` for hosts without one (see
-  [Assets](#asset-proprietario-tag-e-criticità));
+  [Assets](#assets-owner-tags-and-criticality));
 - `page` (from 1) and `size` (default 50, at most 500), only for the list.
 
 The same filters apply to the reports (`/reports/findings.pdf` and `.html`),
@@ -920,7 +920,7 @@ plugin that found it) and `first_seen`; at each run that sees it again
 - `confirmed`: it is part of the inventory. It is the state of hosts entered by
   hand, of those coming from a CMDB (asset-meta-sync with `confirm: true` also
   confirms the discovered ones it knows; without it, new hosts enter to be
-  confirmed) and the only one the [asset triggers](#trigger) run on;
+  confirmed) and the only one the [asset triggers](#triggers) run on;
 - `discovered`: found by a run, to be confirmed. It shows on the Assets page
   but no trigger scans it;
 - `excluded`: it is not ours or should not be scanned (a CDN, a third-party
@@ -961,7 +961,7 @@ asset, kind and key. At each run:
    have reached the end. Even a successful run does not resolve the findings
    of the nodes it did not execute: in a resume the reused nodes report the
    findings of the resumed run, which stay open, but resolve none. In a
-   workflow with [parameters](#parametri) a run resolves only the findings of
+   workflow with [parameters](#parameters) a run resolves only the findings of
    its scope, last seen by a run with the same values.
 
 Everything happens in a transaction. A run saves at most 10000 distinct
