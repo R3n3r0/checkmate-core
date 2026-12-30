@@ -59,7 +59,7 @@ registrati dal risultato del nodo. Per passare a valle le liste intere
 (`subdomains`, `findings`), impostare `iterate: false`.
 
 Il nome arriva come stringa, quindi [nmap-scan](nmap-scan.md),
-[tls-check](tls-check.md), [ssh-audit](ssh-audit.md), [reach](reach.md) e i
+[tls-check](tls-check.md), ssh-audit, [reach](reach.md) e i
 plugin con ingresso `assets` ([dnsbl-check](dnsbl-check.md),
 [asn-lookup](asn-lookup.md), [threat-intel](threat-intel.md)) lo usano senza
 `host_path`.

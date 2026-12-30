@@ -145,7 +145,7 @@ subdomain-enum (iterate: false) ──subdomains──▶ subdomain-takeover ─
 
 A fixed list of subdomains pointing to external services, resolved with a
 public resolver instead of the system one (useful if the internal one answers
-with different zones). [jira-ticket](jira-ticket.md) opens a ticket for each
+with different zones). jira-ticket opens a ticket for each
 dangling record.
 
 ```
@@ -208,5 +208,5 @@ subdomain-takeover ──findings──▶ risk-score ──findings──▶ ma
 - [dns-mail](dns-mail.md), [rdap-domain](rdap-domain.md): the other DNS and
   registration checks of the domain.
 - [risk-score](risk-score.md), [remediation-advisor](remediation-advisor.md),
-  [jira-ticket](jira-ticket.md), [notify](notify.md): to handle the findings
+  jira-ticket, [notify](notify.md): to handle the findings
   downstream.

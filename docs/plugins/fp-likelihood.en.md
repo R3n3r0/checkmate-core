@@ -29,7 +29,7 @@ distribution and release, source package, installed version), in order of
 trust:
 
 1. the finding's **evidence**: `package`, `version` and `ecosystem` of
-   `package-vuln` ([osv-lookup](osv-lookup.md), [container-scan](container-scan.md));
+   `package-vuln` ([osv-lookup](osv-lookup.md), container-scan);
 2. the package **inventory** on the `packages` port
    ([ssh-host-inventory](ssh-host-inventory.md) with `osv_names: source`,
    [package-inventory](package-inventory.md)): ecosystem (`Debian:12`,
@@ -65,7 +65,7 @@ strength of the verdict and drops by 0.05 for each step that is inferred rather
 than observed (release from the dist tag, version epoch taken from the fixed
 one, distribution reconstructed from RHEL like Rocky and AlmaLinux). With the
 version from the banner the reduction is a single one. A finding with multiple
-CVEs (a Nessus plugin from [scanner-import](scanner-import.md)) is a false
+CVEs (a Nessus plugin from scanner-import) is a false
 positive only if it is one for **all** of them: a single confirmed or
 unassessable CVE is enough not to propose it.
 
@@ -80,7 +80,7 @@ Removing a finding from the downstream nodes' list, or marking it as a false
 positive on its own, could hide a true positive from the notifications: a
 banner can be changed, an updated package does not mean a restarted process.
 And a plugin neither sees nor sets the triage
-([03-findings.md](../plugin-dev/03-findings.md#il-triage)). For this reason:
+([03-findings.md](../plugin-dev/03-findings.md)). For this reason:
 
 - the plugin **has no** output with the filtered findings, nor rules for
   [finding-filter](finding-filter.md); the notification nodes must be connected
@@ -155,7 +155,7 @@ A derived finding per proposal:
 | `evidence` | `origin_fingerprint`, `members`, `origin_kind`, `origin_key`, `origin_severity`, `verdict`, `likelihood`, `confidence`, `cves`, `distro`, `distro_source`, `package`, `installed`, `version_source`, `source`, `proposed_triage`, `proposed_reason`, `per_cve` |
 | `references` | the CVE's page at the distribution |
 
-It is the first of the [four models](../plugin-dev/03-findings.md#i-quattro-modelli):
+It is the first of the [four models](../plugin-dev/03-findings.md):
 a derived kind, the originating findings stay with the scanner. The title does
 not contain the likelihood. The finding resolves when the proposal no longer
 holds (the originating finding disappears, the source changes its mind) in a
@@ -261,14 +261,14 @@ whoever manages the servers.
 ## Related plugins
 
 - [cve-lookup](cve-lookup.md), [osv-lookup](osv-lookup.md),
-  [scanner-import](scanner-import.md), [container-scan](container-scan.md):
+  scanner-import, container-scan:
   the CVE sources.
 - [ssh-host-inventory](ssh-host-inventory.md),
   [package-inventory](package-inventory.md): the package inventory.
 - [nmap-scan](nmap-scan.md), [banner-grab](banner-grab.md): the banners.
-- [csaf-advisory](csaf-advisory.md): the vendor advisories, with the VEX rules
+- csaf-advisory: the vendor advisories, with the VEX rules
   for finding-filter when the product identity is certain.
-- [finding-events](finding-events.md), [jira-ticket](jira-ticket.md),
+- [finding-events](finding-events.md), jira-ticket,
   [markdown-report](markdown-report.md): getting the proposals to whoever
   verifies them.
 - [remediation-advisor](remediation-advisor.md): the steps to verify an

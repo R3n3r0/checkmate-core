@@ -37,7 +37,7 @@ It runs nuclei with the templates from the fixed directory against **one**
 target (an http/https URL or a host, optionally with the port) and
 translates every match into findings: a `web-vuln` per template and matcher,
 and a `cve` for every CVE the template declares in its classification, in the
-same form as [cve-lookup](cve-lookup.md) and [shodan-host](shodan-host.md).
+same form as [cve-lookup](cve-lookup.md) and shodan-host.
 CVEs thus reach [kev-check](kev-check.md) and [epss-score](epss-score.md)
 without any adaptation.
 
@@ -200,7 +200,7 @@ nuclei-scan ──findings──▶ kev-check ──findings──▶ epss-score
 
 Exposed files and panels and misconfigurations, at a measured pace for a
 production site. [finding-filter](finding-filter.md) removes the accepted
-exceptions and [jira-ticket](jira-ticket.md) opens a ticket for the rest.
+exceptions and jira-ticket opens a ticket for the rest.
 
 ```
 nuclei-scan ──findings──▶ finding-filter ──kept──▶ jira-ticket
@@ -305,7 +305,7 @@ subdomain-enum ──subdomain──▶ nuclei-scan ──findings──▶ coll
   followed by a template (only with `follow_redirects`, which under `applica`
   is off) do not go through the check. With `netguard_proxy`, the HTTP
   requests go through the host's netguard proxy
-  ([05-sandbox.md](../plugin-dev/05-sandbox.md#proxy-netguard-per-gli-strumenti-esterni)),
+  ([05-sandbox.md](../plugin-dev/05-sandbox.md)),
   which checks them one by one; the `network`, `ssl` and `dns` templates stay
   out. The proxy URL, with its single-run credential, reaches nuclei in a
   file in the temporary HOME, not in argv, and is removed from the error
@@ -323,11 +323,11 @@ subdomain-enum ──subdomain──▶ nuclei-scan ──findings──▶ coll
 
 - [kev-check](kev-check.md), [epss-score](epss-score.md): enrich the `cve`
   findings.
-- [cve-lookup](cve-lookup.md), [shodan-host](shodan-host.md): the same CVEs
+- [cve-lookup](cve-lookup.md), shodan-host: the same CVEs
   inferred from versions; on the same host they merge with nuclei's.
 - [http-headers](http-headers.md), [http-exposure](http-exposure.md),
   [tls-check](tls-check.md): web checks with no system dependencies.
 - [subdomain-enum](subdomain-enum.md): the targets to check.
 - [risk-score](risk-score.md), [remediation-advisor](remediation-advisor.md),
-  [finding-filter](finding-filter.md), [jira-ticket](jira-ticket.md):
+  [finding-filter](finding-filter.md), jira-ticket:
   prioritization, remediation, exceptions and tickets.

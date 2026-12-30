@@ -173,9 +173,9 @@ ntp-check ──findings──▶ risk-score ──▶ markdown-report
 
 ## Plugin collegati
 
-- [snmp-check](snmp-check.md): l'altro servizio UDP spesso esposto per
+- snmp-check: l'altro servizio UDP spesso esposto per
   errore sugli apparati di rete.
-- [port-scan](port-scan.md), [shodan-host](shodan-host.md): per trovare gli
+- [port-scan](port-scan.md), shodan-host: per trovare gli
   host da controllare.
 - [risk-score](risk-score.md), [finding-filter](finding-filter.md),
   [remediation-advisor](remediation-advisor.md): per ordinare, filtrare e

@@ -78,7 +78,7 @@ Environment variables, also read from a `.env` file in the working directory.
 | `BIND_ADDR` | `127.0.0.1` | Listen interface. If it is not loopback, `ALLOWED_HOSTS` and authentication are required (`API_TOKEN` or SSO with `OIDC_ISSUER`), otherwise the server does not start |
 | `API_TOKEN` | — | If set, `/api/*` requires `Authorization: Bearer <token>`. The console prompts for it on the first 401 response |
 | `ADMIN_TOKEN` | — | If set, plugin upload, `install-repo` and uninstall, changes to server settings (the agent's LLM model) and backup (`/api/admin/*`) accept only this token, which is also valid for the rest of the API. It must differ from `API_TOKEN` |
-| `METRICS_TOKEN` | — | Token for the Prometheus scrape: it opens only `GET /metrics`, not `/api`. If set, `/metrics` requires it even when the API is open on loopback. It must differ from `API_TOKEN` and `ADMIN_TOKEN` ([metrics](OPERATIONS.md#metriche-prometheus)) |
+| `METRICS_TOKEN` | — | Token for the Prometheus scrape: it opens only `GET /metrics`, not `/api`. If set, `/metrics` requires it even when the API is open on loopback. It must differ from `API_TOKEN` and `ADMIN_TOKEN` ([metrics](OPERATIONS.md)) |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1,::1` | Names accepted in the `Host` header, comma-separated (`*` disables the check) |
 | `OIDC_ISSUER` | — | If set, enables SSO access ([SSO access](#sso-access)): the OIDC issuer URL, with discovery. Must be `https://` |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | — | Client registered on the identity provider. The secret may be absent for a public client (the flow uses PKCE regardless) |
@@ -104,7 +104,7 @@ Environment variables, also read from a `.env` file in the working directory.
 | `FILE_STORAGE_TYPE` | `local` | `local` or MinIO/S3 |
 | `LOCAL_PATH_STORAGE` | `/app/data/` | Root of local storage |
 | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`, `USE_SSL` | — | MinIO storage |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENAI_BASE_URL` | — | Providers for the `llm-router` plugin. The OpenAI key is only sent to `OPENAI_BASE_URL` or api.openai.com. The `agent` node uses only `OPENAI_API_KEY` and `OPENAI_BASE_URL`, read from the host environment (without `PLUGIN_ENV_ALLOW`), and only if endpoint and key are not set from the console ([Settings → LLM model](plugins/agent.md#modello-llm)) |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENAI_BASE_URL` | — | Providers for the `llm-router` plugin. The OpenAI key is only sent to `OPENAI_BASE_URL` or api.openai.com. The `agent` node uses only `OPENAI_API_KEY` and `OPENAI_BASE_URL`, read from the host environment (without `PLUGIN_ENV_ALLOW`), and only if endpoint and key are not set from the console ([Settings → LLM model](plugins/agent.md)) |
 | `CHECKMATE_SECRET_KEY` | — | AES-256 key (32 bytes in base64, `openssl rand -base64 32`) used to encrypt the secrets the console saves (the agent's API key). If missing, on the first secret the server generates `secret.key` (permissions 0600, never overwritten) in the data directory: that of the SQLite database, or the working directory with MySQL and Postgres. It must be preserved: without it, saved secrets cannot be decrypted |
 | `RUN_OUTPUT_RETENTION_DAYS` | `30` | After how many days the node output is removed from runs (outcomes, errors, durations and summary remain; findings are not touched). `0` keeps it forever |
 | `RUN_OUTPUT_KEEP_LAST` | `20` | The most recent runs of each workflow keep their output even if older |
@@ -113,7 +113,7 @@ Environment variables, also read from a `.env` file in the working directory.
 | `CHECKMATE_PUBLIC_URL` | — | The address people use to reach the console (`https://checkmate.example.com`), for the notification links of [approval-gate](plugins/approval-gate.md). Only `https://`, or `http://` on loopback. Without it, links to the console are relative and signed links are unavailable. Link signing uses a key derived from `CHECKMATE_SECRET_KEY` |
 | `PLUGIN_SECRET_TEAMS` | — | Binds secrets to teams: comma-separated `NAME@team` (or `NAME@*`) entries. A listed secret is used only by the workflows of the given teams plus the shared ones; an unlisted one is used by all. See [Teams](#teams) |
 | `PLUGIN_ENV_ALLOW` | — | Environment variables passed to plugins, comma-separated (`NOTIFY_*` for a prefix). Besides these, plugins receive only PATH, HOME, LANG, LC_ALL, TZ and TMPDIR |
-| `PLUGIN_UID`, `PLUGIN_GID` | `65534` (nobody) | User the plugins run as in the rootfs. `0` leaves them root, **all of them**: only for tools that require it (e.g. `nmap -O`). Where a network capability is enough (`CAP_NET_RAW`, `CAP_NET_BIND_SERVICE`) it is better to grant it to the single plugin that declares it (`PUT /api/plugins/:id/capabilities`, [05-sandbox](plugin-dev/05-sandbox.md#capability-per-plugin)) |
+| `PLUGIN_UID`, `PLUGIN_GID` | `65534` (nobody) | User the plugins run as in the rootfs. `0` leaves them root, **all of them**: only for tools that require it (e.g. `nmap -O`). Where a network capability is enough (`CAP_NET_RAW`, `CAP_NET_BIND_SERVICE`) it is better to grant it to the single plugin that declares it (`PUT /api/plugins/:id/capabilities`, [05-sandbox](plugin-dev/05-sandbox.md)) |
 | `PLUGIN_SECCOMP` | on | `0` turns off the plugins' seccomp filter in the rootfs (mount, namespace, ptrace, kernel modules, bpf, io_uring denied). Linux amd64/arm64 only; elsewhere it must be turned off |
 | `PLUGIN_CGROUP_PARENT` | — | Delegated, process-free cgroup v2 directory (e.g. `/sys/fs/cgroup/checkmate/plugins`): each plugin gets a cgroup with `pids.max` there. If set and the cgroup cannot be created, the plugin does not start |
 | `PLUGIN_MAX_PIDS` | `256` | `pids.max` of each plugin's cgroup (processes plus threads). Takes effect only with `PLUGIN_CGROUP_PARENT` |
@@ -760,7 +760,7 @@ Access rules (`middleware/guard.go`):
 | `POST /plugins/install` | Multipart upload of the binary (`runtime`, `trust`, `signature`, `rootfs`) |
 | `POST /plugins/install-repo` | `{repo_url, tag \| branch, sub_path, rootfs}`: clone, build, install |
 | `DELETE /plugins/:id` | Uninstalls |
-| `GET/PUT /plugins/:id/capabilities` | The Linux capabilities the plugin requests and those granted; the PUT (`{"granted": [...]}`, admin only) grants them and reloads the plugin. See [05-sandbox](plugin-dev/05-sandbox.md#capability-per-plugin) |
+| `GET/PUT /plugins/:id/capabilities` | The Linux capabilities the plugin requests and those granted; the PUT (`{"granted": [...]}`, admin only) grants them and reloads the plugin. See [05-sandbox](plugin-dev/05-sandbox.md) |
 | `GET/POST /workflows`, `GET/PUT/DELETE /workflows/:id` | Workflow CRUD (see below for node IDs in the PUT) |
 | `PUT /workflows/:id/enabled` | `{"enabled": bool}`: changes only the flag, without touching nodes, edges and triggers |
 | `POST /workflows/:id/run` | Synchronous execution; optional body `{"params": {...}}` with the [parameter](#parameters) values |
@@ -776,9 +776,9 @@ Access rules (`middleware/guard.go`):
 | `GET/POST /workflows/:id/triggers`, `DELETE /triggers/:triggerId` | Cron triggers (`{cron_expr, params, assets}`, see [Triggers](#triggers)) |
 | `GET /findings…`, `GET /dashboard/summary` | Findings and summary: see [Findings API](#findings-api) |
 | `GET /reports/findings.pdf`, `GET /reports/findings.html` | Findings reports: see [Reports](#reports) |
-| `GET /metrics` (also outside `/api`) | Metrics in Prometheus format: see [docs/OPERATIONS.md](OPERATIONS.md#metriche-prometheus) |
+| `GET /metrics` (also outside `/api`) | Metrics in Prometheus format: see [docs/OPERATIONS.md](OPERATIONS.md) |
 | `GET /audit?page=&size=` | Audit log, most recent first |
-| `GET /admin/backup?runs=&audit=` | Database backup (JSON Lines gzip), administrator only and always in the audit log: see [Backup and restore](OPERATIONS.md#backup-e-ripristino) |
+| `GET /admin/backup?runs=&audit=` | Database backup (JSON Lines gzip), administrator only and always in the audit log: see [Backup and restore](OPERATIONS.md) |
 | `GET /openapi.yaml` | The API's OpenAPI 3.1 spec ([docs/openapi.yaml](openapi.yaml)) |
 | `GET /health` (outside `/api`) | `{"status":"ok","db":"ok"}`, 503 if the DB does not respond |
 
@@ -790,7 +790,7 @@ opens only them), `API_TOKEN` or `ADMIN_TOKEN` as Bearer. The same ones stay
 at `GET /api/metrics` with the `/api` rules. There are finished runs and their
 duration, node executions per plugin, plugin sandbox failures, HTTP requests
 per route template, open findings by severity: the list is in
-[docs/OPERATIONS.md](OPERATIONS.md#metriche-prometheus).
+[docs/OPERATIONS.md](OPERATIONS.md).
 
 Every POST, PUT, PATCH and DELETE on `/api` ends up in the audit log, even
 when it is rejected (401, 403, 415), and so does every request to
@@ -938,7 +938,7 @@ the findings a scanner passes to the next node have no `owner` or
 `finding-events@builtin` (what the run changed) and `sla-breaches@builtin` (the
 overdue ones) emit each finding with the `owner`, `tags` and `criticality` of
 its host, so `list-ops` with `where` routes the notifications by owner
-([example](PLUGINS.md#avvisare-solo-delle-novità-per-proprietario)). risk-score
+([example](PLUGINS.md)). risk-score
 instead takes the criticality from its config (`asset_criticality`), not from
 this page.
 
@@ -1073,7 +1073,7 @@ reject with a comment, and the history of the decisions; the signed links open
 `/approve`, the only page without login), audit and settings (API tokens,
 theme and, for the administrator, the agent node's LLM model: OpenAI or
 compatible endpoint, model and API key, with the connection test; see
-[docs/plugins/agent.md](plugins/agent.md#modello-llm)). With SSO the console
+[docs/plugins/agent.md](plugins/agent.md)). With SSO the console
 opens a sign-in screen ("Accedi con SSO", or "Usa un token API"); the user menu
 shows name, email and role and allows signing out. The actions the role cannot
 perform are hidden or disabled: the viewer sees everything read-only, the
@@ -1132,10 +1132,10 @@ Contributions are welcome, and **writing a plugin is the most useful
 contribution**: the whole project exists to be extended. The starting point is
 the development guide in [`docs/plugin-dev/`](plugin-dev/README.md); the
 process, conventions and PR checklist are in
-[`CONTRIBUTING.md`](../CONTRIBUTING.md) (in English). The project follows a
-[code of conduct](../CODE_OF_CONDUCT.md) and, being open-core, asks every
-contributor to sign the [CLA](../CLA.md) once. Vulnerabilities must be reported
-privately following [`.github/SECURITY.md`](../.github/SECURITY.md), never in a
+[`CONTRIBUTING.md`](https://github.com/R3n3r0/checkmate-core/blob/main/CONTRIBUTING.md) (in English). The project follows a
+[code of conduct](https://github.com/R3n3r0/checkmate-core/blob/main/CODE_OF_CONDUCT.md) and, being open-core, asks every
+contributor to sign the [CLA](https://github.com/R3n3r0/checkmate-core/blob/main/CLA.md) once. Vulnerabilities must be reported
+privately following [`.github/SECURITY.md`](https://github.com/R3n3r0/checkmate-core/blob/main/.github/SECURITY.md), never in a
 public issue.
 
 ## License

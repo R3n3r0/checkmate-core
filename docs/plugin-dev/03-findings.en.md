@@ -520,7 +520,7 @@ For exposure-graph `exposes` and `routes-to` are reachability edges; `runs`
 makes the workload inherit the image's weaknesses; `member-of` connects a
 group's members; all the others, including those it does not know, are control
 edges, traversed only by a compromised entity (see the
-[reference](../plugins/exposure-graph.md#cosa-fa)).
+[reference](../plugins/exposure-graph.md)).
 
 A plugin can use other kebab-case types: whoever does not know them draws them
 as generic edges. The ones already in use: `has-address` (node → IP, from
@@ -544,7 +544,7 @@ r := findingkit.RaccogliRelazioni(in.Data, findingkit.PortaRelazioni)
 ```
 
 `RenderGrafo` produces the render of the `graph` UI
-([02-contract.md](02-contract.md#ui-e-render)): the console draws nodes and
+([02-contract.md](02-contract.md)): the console draws nodes and
 edges with their type, up to 500 nodes and 2000 edges.
 
 ## Kind catalog

@@ -112,7 +112,7 @@ node inside the flow's JSON and is treated as untrusted data:
 
 - allowed types: `application/pdf` (the content must begin with `%PDF-`),
   `text/html`, `text/csv`, `application/json` (must be valid JSON: it is the
-  SBOM from [sbom-generate](sbom-generate.md)), `application/zip` (the
+  SBOM from sbom-generate), `application/zip` (the
   evidence-pack bundle, must begin with `PK\x03\x04`); the others make the node
   fail;
 - at most 10 MiB decoded (the base64 length is checked before decoding it);
@@ -262,7 +262,7 @@ service's auto-resolve.
 `counts` always has the five severities; `findings` has at most `max_items`
 elements, with `port`, `protocol`, `detail` (≤ 1000 characters) and
 `references` only if present. Evidence is not sent: to send the complete
-findings to a SIEM there is [siem-forward](siem-forward.md), which also signs
+findings to a SIEM there is siem-forward, which also signs
 the requests.
 
 ## The alert message
@@ -324,7 +324,7 @@ notification lost silently is worse than no notification.
 - **Secret-host binding**: the password in `smtp_password_env` only goes to an
   `smtp_host` to which the operator has bound it in `PLUGIN_SECRET_HOSTS`
   (`NOTIFY_SMTP_PW@smtp.example.com`, see
-  [SECURITY](../SECURITY.md#legame-segreto-host)); without the binding the mail
+  [SECURITY](../SECURITY.md)); without the binding the mail
   is not sent. `url_env` does not need binding: the variable contains the whole
   URL, host included. The PagerDuty routing key only goes to PagerDuty.
 - Errors do not report the URL (Slack's contain the token); of the response

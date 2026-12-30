@@ -101,7 +101,7 @@ host are rejected with an error.
 | output `result` | `apisurfaceresult` | `url`, `requests`, `probes`, `specs` (url, format, version, title, `api_version`, operations, anonymous, `security_schemes`, `servers` with `in_scope`, `truncated`), `graphql` (path, endpoint, introspection, ide, types, query, mutation, subscription), `docs_ui`, `relations`, `warnings`, `findings`, `error` or `incomplete` |
 | output `operations` | `any` | REST operations (`kind: rest`, spec, method, path, url, `operation_id`, `anonymous`, `security`, `deprecated`, `no_required_params`, `probe`) and GraphQL fields of the root types (`kind: graphql`, method `QUERY`/`MUTATION`/`SUBSCRIPTION`) |
 | output `spec` | `any` | The first specification found, as in `result.specs`. Emitted only if there is one |
-| output `relations` | `relations` | Relations for the graph ([03-findings.md](../plugin-dev/03-findings.md#relazioni)) |
+| output `relations` | `relations` | Relations for the graph ([03-findings.md](../plugin-dev/03-findings.md)) |
 | output `findings` | `findings` | `api-exposure` findings |
 
 The relations:
@@ -188,7 +188,7 @@ web-crawl ──scripts──▶ js-secrets ──endpoints──▶ api-surface
 
 For a known GraphQL backend, few requests: one REST specification, two
 GraphQL paths. Open introspection and an exposed IDE become findings, and
-[compliance-map](compliance-map.md) maps them to the OWASP controls before the
+compliance-map maps them to the OWASP controls before the
 [report](markdown-report.md).
 
 ### Known specification of an internal API
@@ -201,7 +201,7 @@ A precise specification (Spring with springdoc) on an internal API with a
 non-public certificate. The operations table and the graph show what the
 API exposes; [finding-filter](finding-filter.md) keeps the anonymous
 writes (`op-unauth/POST*`, `op-unauth/DELETE*`…) and
-[jira-ticket](jira-ticket.md) opens a ticket for each.
+jira-ticket opens a ticket for each.
 
 ## Limits
 
@@ -240,7 +240,7 @@ writes (`op-unauth/POST*`, `op-unauth/DELETE*`…) and
 
 - [http-exposure](http-exposure.md), [js-secrets](js-secrets.md),
   [web-crawl](web-crawl.md): where the specifications and the endpoints come from.
-- [auth-surface](auth-surface.md): the login pages and the JWTs of the same
+- auth-surface: the login pages and the JWTs of the same
   site.
-- [finding-correlate](finding-correlate.md), [compliance-map](compliance-map.md),
+- [finding-correlate](finding-correlate.md), compliance-map,
   [remediation-advisor](remediation-advisor.md): analysis and remediation.

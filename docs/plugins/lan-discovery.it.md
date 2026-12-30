@@ -142,7 +142,7 @@ lan-discovery ──findings──▶ risk-score ──prioritized──▶ noti
 
 `devices` elenca i dispositivi; [list-ops](list-ops.md) con `where type
 equals printer` tiene le stampanti e [split](split.md) le passa una alla
-volta a [printer-bmc-audit](printer-bmc-audit.md), che legge IPP e la porta
+volta a printer-bmc-audit, che legge IPP e la porta
 raw senza login (con `host_path` `ip`).
 
 ```
@@ -158,7 +158,7 @@ lan-discovery ──devices──▶ list-ops (where type = printer) ──▶ s
 Due minuti di ascolto sulla rete degli utenti, con la sola sonda NBNS. Gli
 host che risolvono nomi con LLMNR o NBT-NS diventano finding medium;
 [finding-correlate](finding-correlate.md) li unisce a quelli di
-[smb-audit](smb-audit.md) sulla firma SMB non obbligatoria, il presupposto
+smb-audit sulla firma SMB non obbligatoria, il presupposto
 del relay NTLM. L'ascolto della 137 vuole `CAP_NET_BIND_SERVICE` concessa al
 plugin: senza, il `result` lo dice e l'uscita `findings` non c'è (togliere
 `nbns` da `passive_protocols` per ascoltare solo LLMNR e mDNS).
@@ -223,19 +223,19 @@ lan-discovery ──services──▶ cve-lookup ──findings──▶ kev-che
   al checksum del binario. In Docker il container deve avere
   `cap_add: [NET_BIND_SERVICE]` (vedi `docker-compose.yml`). Senza
   concessione le sonde attive e l'ascolto di LLMNR e mDNS funzionano lo
-  stesso. Vedi [05-sandbox.md](../plugin-dev/05-sandbox.md#capability-per-plugin).
+  stesso. Vedi [05-sandbox.md](../plugin-dev/05-sandbox.md).
 
 ## Plugin collegati
 
-- [printer-bmc-audit](printer-bmc-audit.md): il controllo delle stampanti e
+- printer-bmc-audit: il controllo delle stampanti e
   dei BMC trovati.
-- [smb-audit](smb-audit.md), [finding-correlate](finding-correlate.md): per
+- smb-audit, [finding-correlate](finding-correlate.md): per
   il rischio di relay NTLM (LLMNR/NBT-NS più firma SMB non obbligatoria).
-- [port-scan](port-scan.md), [remote-access-audit](remote-access-audit.md):
+- [port-scan](port-scan.md), remote-access-audit:
   sugli `hosts` trovati, con [split](split.md).
 - [cve-lookup](cve-lookup.md), [kev-check](kev-check.md): sulle `services`.
-- [snmp-check](snmp-check.md): l'altro protocollo con cui i dispositivi di
+- snmp-check: l'altro protocollo con cui i dispositivi di
   rete si descrivono.
 - [risk-score](risk-score.md), [remediation-advisor](remediation-advisor.md),
-  [compliance-map](compliance-map.md): per ordinare, correggere e mappare i
+  compliance-map: per ordinare, correggere e mappare i
   finding.

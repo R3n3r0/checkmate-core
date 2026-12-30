@@ -29,7 +29,7 @@ release dell'host, pacchetto sorgente, versione installata), in ordine di
 fiducia:
 
 1. le **evidenze** del finding: `package`, `version` ed `ecosystem` di
-   `package-vuln` ([osv-lookup](osv-lookup.md), [container-scan](container-scan.md));
+   `package-vuln` ([osv-lookup](osv-lookup.md), container-scan);
 2. l'**inventario** dei pacchetti sulla porta `packages`
    ([ssh-host-inventory](ssh-host-inventory.md) con `osv_names: source`,
    [package-inventory](package-inventory.md)): ecosistema (`Debian:12`,
@@ -65,7 +65,7 @@ dell'esito e scende di 0,05 per ogni passaggio dedotto invece che osservato
 (release dal dist tag, epoca della versione presa da quella corretta,
 distribuzione ricostruita da RHEL come Rocky e AlmaLinux). Con la versione dal
 banner la riduzione è una sola. Un finding con più CVE (un plugin di Nessus
-da [scanner-import](scanner-import.md)) è un falso positivo solo se lo è per
+da scanner-import) è un falso positivo solo se lo è per
 **tutte**: una sola CVE confermata o non valutabile basta a non proporlo.
 
 Per Red Hat la versione corretta si sceglie nel **flusso** dell'host: un
@@ -79,7 +79,7 @@ Togliere un finding dalla lista dei nodi a valle, o segnarlo da solo come
 falso positivo, potrebbe nascondere un vero positivo alle notifiche: un
 banner si può cambiare, un pacchetto aggiornato non vuol dire un processo
 riavviato. E un plugin non vede né imposta il triage
-([03-findings.md](../plugin-dev/03-findings.md#il-triage)). Per questo:
+([03-findings.md](../plugin-dev/03-findings.md)). Per questo:
 
 - il plugin **non ha** un'uscita con i finding filtrati né regole per
   [finding-filter](finding-filter.md); i nodi di notifica vanno collegati
@@ -154,7 +154,7 @@ Un finding derivato per proposta:
 | `evidence` | `origin_fingerprint`, `members`, `origin_kind`, `origin_key`, `origin_severity`, `verdict`, `likelihood`, `confidence`, `cves`, `distro`, `distro_source`, `package`, `installed`, `version_source`, `source`, `proposed_triage`, `proposed_reason`, `per_cve` |
 | `references` | la pagina della CVE presso la distribuzione |
 
-È il primo dei [quattro modelli](../plugin-dev/03-findings.md#i-quattro-modelli):
+È il primo dei [quattro modelli](../plugin-dev/03-findings.md):
 kind derivato, i finding d'origine restano dello scanner. Il titolo non
 contiene la probabilità. Il finding si risolve quando la proposta non vale più
 (il finding d'origine sparisce, la fonte cambia idea) in un run completo.
@@ -258,14 +258,14 @@ server.
 ## Plugin collegati
 
 - [cve-lookup](cve-lookup.md), [osv-lookup](osv-lookup.md),
-  [scanner-import](scanner-import.md), [container-scan](container-scan.md):
+  scanner-import, container-scan:
   le sorgenti delle CVE.
 - [ssh-host-inventory](ssh-host-inventory.md),
   [package-inventory](package-inventory.md): l'inventario dei pacchetti.
 - [nmap-scan](nmap-scan.md), [banner-grab](banner-grab.md): i banner.
-- [csaf-advisory](csaf-advisory.md): gli advisory dei vendor, con le regole VEX
+- csaf-advisory: gli advisory dei vendor, con le regole VEX
   per finding-filter quando l'identità del prodotto è certa.
-- [finding-events](finding-events.md), [jira-ticket](jira-ticket.md),
+- [finding-events](finding-events.md), jira-ticket,
   [markdown-report](markdown-report.md): far arrivare le proposte a chi le
   verifica.
 - [remediation-advisor](remediation-advisor.md): i passi per verificare un

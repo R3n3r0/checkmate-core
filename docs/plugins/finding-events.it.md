@@ -78,7 +78,7 @@ volta, prima del primo); quelli in fila partono uno dopo l'altro.
 | `host` | stringa | — | Solo quell'host, come nella pagina Finding |
 | `ignore_evidence` | booleano | false | Se attivo, `changed` riporta solo i cambi di gravità o titolo |
 | `max_findings` | intero | 500 | 1–5000. Oltre, si tengono i più gravi e `result.truncated` lo dice |
-| `include_suppressed` | booleano | false | Se attivo, emette anche `new`, `reopened` e `changed` dei finding soppressi dal [triage](../plugin-dev/03-findings.md#il-triage) (falsi positivi, rischi accettati non scaduti). `resolved` li riporta sempre, così un incidente aperto prima si chiude; `result.suppressed` conta quelli tolti |
+| `include_suppressed` | booleano | false | Se attivo, emette anche `new`, `reopened` e `changed` dei finding soppressi dal [triage](../plugin-dev/03-findings.md) (falsi positivi, rischi accettati non scaduti). `resolved` li riporta sempre, così un incidente aperto prima si chiude; `result.suppressed` conta quelli tolti |
 
 I valori oltre il massimo vengono rifiutati, non ridotti; i campi sconosciuti
 pure. La config si verifica quando si salva il workflow.
@@ -235,5 +235,5 @@ pubblici e avvisa ogni team solo delle novità sui suoi host.
   `event`.
 - [sla-breaches](sla-breaches.md): anche i suoi ritardi portano `owner`,
   `tags` e `criticality`.
-- [jira-ticket](jira-ticket.md), [github-issue](github-issue.md): un ticket
+- jira-ticket, [github-issue](github-issue.md): un ticket
   solo per i finding nuovi.

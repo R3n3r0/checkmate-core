@@ -33,7 +33,7 @@ titles are summaries written here in English, not the text of the regulations.
 ### Where a control's status comes from
 
 - **Findings-linked controls** (most of them): from the indicative mapping of
-  [compliance-map](compliance-map.md). If the `compliance` input carries the
+  compliance-map. If the `compliance` input carries the
   run's compliance-map report, the status comes from there (source
   "compliance-map (current run)"). Otherwise from the open `compliance`
   findings in the scope's history (source "history"). If neither is present,
@@ -60,7 +60,7 @@ exclude accepted risks and false positives, as in the console.
 
 The node is a **view**: it does not emit the `findings` output, so it does not
 open, resolve or become the owner of any finding (see
-[Findings](../plugin-dev/03-findings.md#i-quattro-modelli)).
+[Findings](../plugin-dev/03-findings.md)).
 
 ## Configuration
 
@@ -172,10 +172,10 @@ tls-check ─findings─▶ ┘
 
 ## Related plugins
 
-- [compliance-map](compliance-map.md): the mapping of findings onto controls,
+- compliance-map: the mapping of findings onto controls,
   DORA included; its `report` feeds the `compliance` input.
 - [notify](notify.md): sends the ZIP by email (`application/zip` allowed on the
   `attachment` input).
-- [findings-report](findings-report.md) and [exec-brief](exec-brief.md): the
+- [findings-report](findings-report.md) and exec-brief: the
   periodic reports on the state of the findings, without a signature.
 - [sla-breaches](sla-breaches.md): the overdue findings, one by one.

@@ -10,7 +10,7 @@ host would consider this node the owner of those findings.
 ## Input
 
 Port `findings` (type `findings`), required: as in
-[jira-ticket](jira-ticket.md#ingresso).
+jira-ticket.
 
 ## The report
 
@@ -114,5 +114,5 @@ subdomain-enum ──subdomain──▶ tls-check ──findings──▶ collec
 [collect](collect.md) for a single report after a loop,
 [finding-filter](finding-filter.md) to remove the accepted risks,
 [risk-score](risk-score.md) and [remediation-advisor](remediation-advisor.md)
-for priority and plan, [llm-triage](llm-triage.md) for a summary written by a
+for priority and plan, llm-triage for a summary written by a
 model.

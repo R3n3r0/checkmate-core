@@ -102,7 +102,7 @@ l'uscita `findings` manca.
 - `references`: `https://check.spamhaus.org/` per le liste Spamhaus
 
 I finding in ingresso passano invariati. Le regole del passaggio sono in
-[kev-check: Passaggio dei finding e proprietà](kev-check.md#passaggio-dei-finding-e-proprietà).
+[kev-check: Passaggio dei finding e proprietà](kev-check.md).
 Un finding `reputation` si risolve quando un run completo non lo trova più,
 cioè quando l'asset è stato tolto dalla lista.
 
@@ -201,7 +201,7 @@ nmap-scan ──findings──▶ dnsbl-check ──findings──▶ markdown-r
 ## Plugin collegati
 
 - [asn-lookup](asn-lookup.md), [threat-intel](threat-intel.md),
-  [shodan-host](shodan-host.md): rete, minacce ed esposizione degli stessi
+  shodan-host: rete, minacce ed esposizione degli stessi
   asset, con gli stessi ingressi.
 - [smtp-check](smtp-check.md) e [dns-mail](dns-mail.md): la configurazione
   dei server e dei record di posta.

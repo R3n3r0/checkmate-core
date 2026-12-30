@@ -30,7 +30,7 @@ le altre schede rimandano qui.
   descritta) e `cves` (tutte quelle nel KEV).
 
 Tutti gli altri finding passano invariati. La regola è
-[nel catalogo dei kind](../plugin-dev/03-findings.md#le-cve-di-un-finding).
+[nel catalogo dei kind](../plugin-dev/03-findings.md).
 
 ## Ingresso
 
@@ -242,7 +242,7 @@ package-inventory ──packages──▶ osv-lookup ──findings──▶ kev
 ## Plugin collegati
 
 - [cve-lookup](cve-lookup.md), [osv-lookup](osv-lookup.md),
-  [shodan-host](shodan-host.md): le sorgenti dei finding CVE.
+  shodan-host: le sorgenti dei finding CVE.
 - [epss-score](epss-score.md): l'altro arricchimento sulle CVE, da mettere
   in catena.
 - [risk-score](risk-score.md): usa KEV ed EPSS per ordinare i finding.

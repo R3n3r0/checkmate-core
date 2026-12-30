@@ -130,5 +130,5 @@ Draft: `nmap-scan(target: 10.0.0.0/24) → filter → jira-ticket`, with
 ## Related plugins
 
 - [agent](agent.md): the same model, but at run time inside a workflow.
-- The recipes in [ROADMAP-PLUGINS.md](../ROADMAP-PLUGINS.md#5-ricette-end-to-end)
+- The recipes in [ROADMAP-PLUGINS.md](../ROADMAP-PLUGINS.md)
   are good requests to start from.

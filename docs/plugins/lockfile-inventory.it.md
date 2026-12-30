@@ -10,7 +10,7 @@ directory montata si leggono senza rete.
 Legge i lockfile e i manifest delle dipendenze di un'applicazione e ne
 ricava l'inventario dei pacchetti, con nome, versione, ecosistema OSV e
 purl, nella stessa forma di [package-inventory](package-inventory.md) e
-[sbom-import](sbom-import.md): collegato a [osv-lookup](osv-lookup.md)
+sbom-import: collegato a [osv-lookup](osv-lookup.md)
 controlla le dipendenze senza installare né eseguire nulla.
 
 | File | Ecosistema | Cosa si legge |
@@ -187,7 +187,7 @@ l'asset `billing-api`.
 - [osv-lookup](osv-lookup.md): cerca le vulnerabilità dei pacchetti.
 - [vuln-priority-intel](vuln-priority-intel.md), [kev-check](kev-check.md),
   [epss-score](epss-score.md): prioritizzano le CVE trovate.
-- [sbom-import](sbom-import.md), [package-inventory](package-inventory.md):
+- sbom-import, [package-inventory](package-inventory.md):
   gli altri inventari nella stessa forma.
 - [http-exposure](http-exposure.md), [http](http.md), [extract](extract.md):
   da dove arrivano i lockfile.

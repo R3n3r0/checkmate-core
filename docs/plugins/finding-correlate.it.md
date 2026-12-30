@@ -34,7 +34,7 @@ che stanno in `evidence.assets`.
 | `secrets-and-db` | asset | `http-exposure` di segreti (`/.env*`, `/.git/*`, `*.sql*`, `/backup*`, `/dump*`) ≥ medium + un `db-exposure` o `open-port` su una porta di database | critical |
 | `cleartext-auth` | asset | Almeno due kind fra Telnet aperto (`open-port` `tcp/23`), `ftp` `cleartext-only`/`anonymous-login`, `smtp` `auth-cleartext`/`starttls-missing`, `snmp` `community/*` | la massima, alzata di un livello |
 | `cve-spread` | cve | La stessa CVE su almeno 3 asset (`cve_spread_min_assets`) | la massima dei membri |
-| `secret-in-production` | secret | Lo stesso segreto (stessa impronta `evidence.hash` di `secretmask`) in un `js-secret` di [js-secrets](js-secrets.md) e in un `code-secret` di [repo-scan](repo-scan.md) o [iac-scan](iac-scan.md) (solo con l'impronta del segreto vero, non della riga redatta) | critical |
+| `secret-in-production` | secret | Lo stesso segreto (stessa impronta `evidence.hash` di `secretmask`) in un `js-secret` di [js-secrets](js-secrets.md) e in un `code-secret` di [repo-scan](repo-scan.md) o iac-scan (solo con l'impronta del segreto vero, non della riga redatta) | critical |
 
 Le regole stanno in `plugins/correlate/rules.json`, nello stesso formato
 delle regole dell'utente.
@@ -187,4 +187,4 @@ punteggio dell'asset, perché sono finding come gli altri).
 [risk-score](risk-score.md) per il punteggio dopo la correlazione,
 [finding-filter](finding-filter.md) per le eccezioni,
 [collect](collect.md) per correlare i finding di un ciclo,
-[jira-ticket](jira-ticket.md) per un ticket per issue.
+jira-ticket per un ticket per issue.

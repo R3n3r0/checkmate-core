@@ -248,7 +248,7 @@ button that applies the configuration.
 
 ## Security
 
-The trust boundary is described in [SECURITY.md](../SECURITY.md#nodo-agente-le-tool-call-le-sceglie-un-llm).
+The trust boundary is described in [SECURITY.md](../SECURITY.md).
 In short: the model is considered untrusted. What counts is `allowed_tools`
 (no `llm`, no `alert`, no `exploit`, never the agent itself),
 `targets` checked on every target argument, the argument schema

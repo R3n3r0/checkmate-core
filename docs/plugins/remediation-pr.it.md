@@ -47,7 +47,7 @@ Le correzioni sono di due tipi:
   dichiarato nel manifest: una dipendenza transitiva si corregge
   aggiornando chi la richiede, e il nodo lo dice.
 - **Patch dell'infrastruttura come codice** per i finding `iac-misconfig`
-  di [iac-scan](iac-scan.md), da un piccolo insieme di **modelli
+  di iac-scan, da un piccolo insieme di **modelli
   revisionati** (`plugins/remediationpr/modelli.json`): container
   privilegiato (`KSV-0017`), `allowPrivilegeEscalation` (`KSV-0001`), i
   quattro flag del blocco dell'accesso pubblico S3 (`AWS-0086`, `0087`,
@@ -100,7 +100,7 @@ del branch, il branch viene tolto, perché non blocchi il run successivo.
 | `branch_prefix` | stringa | `checkmate/fix-` | Lettere, cifre, `.`, `_`, `/`, `-`, al massimo 40 caratteri |
 | `labels` | lista | — | Fino a 10 etichette, ≤ 50 caratteri, senza virgole |
 | `allow_insecure_http` | booleano | false | Solo laboratorio |
-| `ca_file`, `server_name`, `insecure_skip_verify` | | | Come in [jira-ticket](jira-ticket.md#configurazione), per un server con CA interna |
+| `ca_file`, `server_name`, `insecure_skip_verify` | | | Come in jira-ticket, per un server con CA interna |
 | `retries` | intero | 2 | Massimo 5. Ritentativi su 429 e 5xx (le scritture solo su 429, 503 o se la richiesta non è partita) |
 | `timeout_ms` | intero | 120000 | Massimo 300000 |
 
@@ -179,7 +179,7 @@ remediation-pr (dry_run) ──plan──▶ approval-gate ──approved──�
 {"provider": "gitlab", "base_url": "https://gitlab.example.com/api/v4", "repo": "platform/infra", "base_branch": "main", "token_env": "GITLAB_REMEDIATION_TOKEN", "min_severity": "medium"}
 ```
 
-Le configurazioni errate di [iac-scan](iac-scan.md) con un modello
+Le configurazioni errate di iac-scan con un modello
 revisionato (container privilegiati, blocco dell'accesso pubblico S3)
 diventano merge request in bozza sul branch `main`, dopo l'approvazione
 (un secondo nodo con `"mode": "apply"`).
@@ -210,7 +210,7 @@ iac-scan ──findings──▶ remediation-pr (dry_run) ──plan──▶ ap
 
 ## Sicurezza
 
-- **Legame segreto-host**: il token va solo all'host di `base_url`; `api.github.com` e `gitlab.com`, i default, sono sempre ammessi. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md#legame-segreto-host)): senza legame il segreto non parte e il nodo fallisce.
+- **Legame segreto-host**: il token va solo all'host di `base_url`; `api.github.com` e `gitlab.com`, i default, sono sempre ammessi. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md)): senza legame il segreto non parte e il nodo fallisce.
 - Nessuna scrittura senza approvazione: la porta `plan` ha
   `RequiresApproval` e l'host lo verifica sia alla creazione del workflow
   sia prima di ogni esecuzione. Le porte si leggono per nome esatto, senza
@@ -237,7 +237,7 @@ iac-scan ──findings──▶ remediation-pr (dry_run) ──plan──▶ ap
 - [osv-lookup](osv-lookup.md), [repo-scan](repo-scan.md),
   [lockfile-inventory](lockfile-inventory.md): le vulnerabilità delle
   dipendenze.
-- [iac-scan](iac-scan.md): le configurazioni errate dell'infrastruttura.
+- iac-scan: le configurazioni errate dell'infrastruttura.
 - [vuln-priority-intel](vuln-priority-intel.md), [kev-check](kev-check.md):
   per proporre prima le correzioni che contano.
 - [github-issue](github-issue.md): un issue per ciò che non si corregge con

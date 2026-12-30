@@ -27,7 +27,7 @@ Findings page creates the workflow and the trigger with the current filters.
 
 The node is a **view**: it does not emit the `findings` output, so it does not
 open, resolve or become the owner of any finding (see
-[Findings](../plugin-dev/03-findings.md#i-quattro-modelli)).
+[Findings](../plugin-dev/03-findings.md)).
 
 ## Configuration
 
@@ -42,7 +42,7 @@ open, resolve or become the owner of any finding (see
 | `owner` | string | — | Exact host owner; `-` for hosts without one |
 | `criticality` | string | — | Minimum host criticality: `low` … `critical`; `-` for hosts without one |
 | `overdue` | boolean | `false` | Only findings open past the SLA deadline |
-| `triage` | string | `active` | `active` excludes findings suppressed by [triage](../plugin-dev/03-findings.md#il-triage) (accepted risks not yet expired and false positives), like the console's default view; `all` keeps them; `suppressed` only those; or a state (`none`, `acknowledged`, `accepted_risk`, `false_positive`, `fixed_pending_verification`). Applies to totals, comparison and attachment |
+| `triage` | string | `active` | `active` excludes findings suppressed by [triage](../plugin-dev/03-findings.md) (accepted risks not yet expired and false positives), like the console's default view; `all` keeps them; `suppressed` only those; or a state (`none`, `acknowledged`, `accepted_risk`, `false_positive`, `fixed_pending_verification`). Applies to totals, comparison and attachment |
 | `include_resolved_days` | integer | 0 | 0–365. Adds the findings resolved in the last N days. Not with `overdue` |
 | `compare_days` | integer | 7 | 1–365. The comparison period and the new/resolved window |
 | `max_findings` | integer | 500 | 1–5000. Findings listed in the HTML and PDF, most severe first |

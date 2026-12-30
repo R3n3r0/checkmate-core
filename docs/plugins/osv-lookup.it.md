@@ -165,9 +165,9 @@ lodash,4.17.15,npm
 
 - [package-inventory](package-inventory.md): l'inventario dei pacchetti
   installati.
-- [sbom-import](sbom-import.md): l'inventario da una SBOM CycloneDX o SPDX,
+- sbom-import: l'inventario da una SBOM CycloneDX o SPDX,
   nella stessa forma.
-- [container-scan](container-scan.md): le vulnerabilità di un'immagine
+- container-scan: le vulnerabilità di un'immagine
   container analizzata con trivy, con lo stesso kind `package-vuln`.
 - [kev-check](kev-check.md), [epss-score](epss-score.md): arricchiscono le
   vulnerabilità con un ID CVE.

@@ -57,7 +57,7 @@ becomes, only once:
 
 Connected to a scanner's `findings` output, `out` is a list of lists of
 findings: the nodes that read findings ([markdown-report](markdown-report.md),
-[risk-score](risk-score.md), [jira-ticket](jira-ticket.md)…) accept it as is.
+[risk-score](risk-score.md), jira-ticket…) accept it as is.
 
 ## Examples
 
@@ -83,7 +83,7 @@ A comparison against a table of expected values: `collect` gathers the
 `result` outputs of `port-scan`, a second `csv` in `table` mode gives the
 expected values, and `expect` compares them only once. The nodes beyond collect
 can also receive data from outside the loop; the complete rules of loops are in
-[Iterations](../plugin-dev/02-contract.md#iterazioni-items-itemsport-e-collects).
+[Iterations](../plugin-dev/02-contract.md).
 
 ## Limits
 

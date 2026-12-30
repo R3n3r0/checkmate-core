@@ -36,7 +36,7 @@ active scanners, the rest ends up in `out_of_scope` and is never touched.
    also brings its host with it. `host:port` counts as the host. Incoming
    CIDR networks are not expanded: they are counted and flagged.
 3. **Labels the IPs** with provider, service and region from the provider
-   lists of [plugins/cloudranges](../PLUGINS.md#librerie-condivise), from the
+   lists of [plugins/cloudranges](../PLUGINS.md), from the
    embedded snapshot only: the plugin does not go out on the network.
 4. **Applies the scope.** Exclusions always win.
 
@@ -162,7 +162,7 @@ subdomain-enum ──subdomains──▶ surface-scope.sources ──host──�
 ```
 
 The names from subdomain-enum on `sources`, the `hosts` output of
-[cloud-inventory](cloud-inventory.md) (with `iterate` off) on `sources_b`.
+cloud-inventory (with `iterate` off) on `sources_b`.
 The scope keeps the company's domain and networks and discards the Cloudflare
 and Fastly IPs even if they fall within the CIDRs. `derive_urls` adds
 `https://<name>` for each name; `split` sends the URLs one at a time to
@@ -238,7 +238,7 @@ internet-search-discovery ──candidates──▶ surface-scope.search ──h
 
 ## Related plugins
 
-- [subdomain-enum](subdomain-enum.md), [cloud-inventory](cloud-inventory.md):
+- [subdomain-enum](subdomain-enum.md), cloud-inventory:
   the typical discovery sources;
   [internet-search-discovery](internet-search-discovery.md) for Shodan and
   Censys, on the `search` input.

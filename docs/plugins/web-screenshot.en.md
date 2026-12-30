@@ -11,7 +11,7 @@ docker build -t checkmate --build-arg WEB_SCREENSHOT=1 .
 ```
 
 and without that argument the plugin binary is not in the image (about 300 MB
-less). See [DOCKER.md](../DOCKER.md#chromium-per-web-screenshot).
+less). See [DOCKER.md](../DOCKER.md).
 
 ## What it does
 
@@ -22,12 +22,12 @@ finds, a server's default page, an administration panel, a forgotten or
 compromised site.
 
 It is a **view**, not a scanner: it emits no findings. Exposed panels and
-login pages are recognized by [auth-surface](auth-surface.md) (a decision of
-the [roadmap](../ROADMAP-PLUGINS.md#3-deduplica-e-decisioni-trasversali));
+login pages are recognized by auth-surface (a decision of
+the [roadmap](../ROADMAP-PLUGINS.md));
 here there is only the image.
 
 It was promoted from the roadmap's "To evaluate" tier
-([roadmap](../ROADMAP-PLUGINS.md#44-tier-da-valutare-rischio-costo-o-fonte-incerta))
+([roadmap](../ROADMAP-PLUGINS.md))
 on the three conditions written there.
 
 1. **netguard proxy.** Chromium opens connections itself: without a proxy it
@@ -111,7 +111,7 @@ because of an invalid config.
 ## Findings
 
 None: web-screenshot is a view. For findings on the same pages,
-[auth-surface](auth-surface.md) (logins and exposed panels),
+auth-surface (logins and exposed panels),
 [web-fingerprint](web-fingerprint.md) (technologies and end of support),
 [http-headers](http-headers.md) and [web-misconfig](web-misconfig.md).
 
@@ -143,7 +143,7 @@ subdomain-enum ──▶ surface-scope ──urls──▶ web-screenshot
 Two internal administration consoles with a self-signed certificate:
 `ignore_tls_errors` photographs them anyway, and with JavaScript off the
 browser does not run the panels' code. The full page, in PNG.
-[auth-surface](auth-surface.md) on the same addresses says whether the panel
+auth-surface on the same addresses says whether the panel
 is exposed without protections.
 
 ```
@@ -217,7 +217,7 @@ in layers:
 
 - [surface-scope](surface-scope.md) (`urls`), [web-crawl](web-crawl.md)
   (`page`): where the URLs come from.
-- [auth-surface](auth-surface.md): the findings on the panels and logins the
+- auth-surface: the findings on the panels and logins the
   images show.
 - [web-fingerprint](web-fingerprint.md), [http-headers](http-headers.md),
   [web-misconfig](web-misconfig.md): the other checks on the same pages.

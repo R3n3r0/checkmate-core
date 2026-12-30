@@ -174,7 +174,7 @@ Un battito a fine run, con corpo fisso:
 
 ## Sicurezza
 
-- **Legame segreto-host**: in alternativa a `HTTP_SECRET_HOSTS`, i legami valgono anche da `PLUGIN_SECRET_HOSTS`, con le stesse forme degli altri plugin. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md#legame-segreto-host)): senza legame il segreto non parte e il nodo fallisce.
+- **Legame segreto-host**: in alternativa a `HTTP_SECRET_HOSTS`, i legami valgono anche da `PLUGIN_SECRET_HOSTS`, con le stesse forme degli altri plugin. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md)): senza legame il segreto non parte e il nodo fallisce.
 - Le connessioni passano da netguard: niente endpoint di metadata cloud né
   link-local, nemmeno attraverso un redirect o un DNS che cambia risposta.
   Con `NETGUARD_BLOCK_PRIVATE=1` sono bloccati anche loopback e reti private.
@@ -193,5 +193,5 @@ Un battito a fine run, con corpo fisso:
 [map-fields](map-fields.md) e [template](template.md) per preparare il
 corpo, [merge](merge.md) per mandare due rami insieme. Per le destinazioni
 che hanno un plugin dedicato conviene quello: `notify`,
-[jira-ticket](jira-ticket.md), [github-issue](github-issue.md),
-[siem-forward](siem-forward.md).
+jira-ticket, [github-issue](github-issue.md),
+siem-forward.

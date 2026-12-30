@@ -2,7 +2,7 @@
 
 Il runtime subprocess non sa in che linguaggio è scritto il plugin: avvia un
 eseguibile e gli parla JSON su stdio. Qualunque programma che rispetti il
-protocollo di [04-runtimes.md](04-runtimes.md#il-protocollo-su-stdio) è un
+protocollo di [04-runtimes.md](04-runtimes.md) è un
 plugin. Il runtime `.so` invece è solo Go.
 
 ## Il protocollo in una pagina
@@ -218,7 +218,7 @@ Lo stderr (`py-resolve: avviato`) è comparso nei log dell'host come
 `[plugin .../py_resolve.py] py-resolve: avviato`. Non è stato verificato
 dentro un rootfs Linux (vedi sotto).
 
-Per ripeterlo, il test end-to-end di [06-testing.md](06-testing.md#a-mano-senza-pluginhost)
+Per ripeterlo, il test end-to-end di [06-testing.md](06-testing.md)
 funziona così com'è sostituendo `buildSelf(t)` con il percorso dello script;
 dentro questo repository anche `TestViaHost` con
 `pluginhost.LoadSubprocessWithLimits("docs/plugin-dev/examples/python/py_resolve.py", ...)`.

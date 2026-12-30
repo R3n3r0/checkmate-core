@@ -81,7 +81,7 @@ DB_PASSWORD=change-me
 
 Le tabelle vengono create e migrate automaticamente all'avvio. Lo stesso file di
 backup si ripristina su tutti e tre i dialetti — vedi la
-[guida Docker](DOCKER.md#postgres-e-mysql) e
+[guida Docker](DOCKER.md) e
 [Operatività](OPERATIONS.md) per i dettagli.
 
 ## Esporre il server

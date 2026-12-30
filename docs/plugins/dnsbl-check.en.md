@@ -102,7 +102,7 @@ is missing.
 - `references`: `https://check.spamhaus.org/` for the Spamhaus lists
 
 Input findings pass through unchanged. The passthrough rules are in
-[kev-check: Finding passthrough and ownership](kev-check.md#passaggio-dei-finding-e-proprietà).
+[kev-check: Finding passthrough and ownership](kev-check.md).
 A `reputation` finding resolves when a complete run no longer finds it,
 i.e. when the asset has been removed from the list.
 
@@ -203,7 +203,7 @@ nmap-scan ──findings──▶ dnsbl-check ──findings──▶ markdown-r
 ## Related plugins
 
 - [asn-lookup](asn-lookup.md), [threat-intel](threat-intel.md),
-  [shodan-host](shodan-host.md): network, threats and exposure of the same
+  shodan-host: network, threats and exposure of the same
   assets, with the same inputs.
 - [smtp-check](smtp-check.md) and [dns-mail](dns-mail.md): the configuration
   of the mail servers and mail records.

@@ -6,9 +6,9 @@ runtime subprocess. Non richiede comandi di sistema: basta un rootfs base.
 ## Cosa fa
 
 Confronta i dispositivi che l'EDR e l'MDM conoscono con gli host che gli
-scanner hanno visto in rete ([smb-audit](smb-audit.md),
+scanner hanno visto in rete (smb-audit,
 [port-scan](port-scan.md), un [csv](csv.md)) e con i computer di Active
-Directory ([ad-ldap-audit](ad-ldap-audit.md)). Dice quali host non hanno un
+Directory (ad-ldap-audit). Dice quali host non hanno un
 agente, quali l'hanno fermo o compromesso, dove l'antivirus è disattivato e
 quali dispositivi non sono conformi.
 
@@ -126,7 +126,7 @@ permette di applicarne la config al nodo.
 
 `hosts` di smb-audit va in `discovered`, `computers` di ad-ldap-audit in
 `computers`. Con `expected_inputs: 2` i finding non si risolvono se uno dei
-due rami non arriva. [servicenow-ticket](servicenow-ticket.md) apre un ticket
+due rami non arriva. servicenow-ticket apre un ticket
 per ogni host senza agente.
 
 ```
@@ -204,15 +204,15 @@ ad-ldap-audit ──computers──▶ endpoint-coverage ──findings──▶
 
 ## Plugin collegati
 
-- [ad-ldap-audit](ad-ldap-audit.md): i computer del dominio per l'ingresso
+- ad-ldap-audit: i computer del dominio per l'ingresso
   `computers`.
-- [smb-audit](smb-audit.md), [port-scan](port-scan.md): gli host visti in
+- smb-audit, [port-scan](port-scan.md): gli host visti in
   rete per l'ingresso `discovered`.
 - [split](split.md), [nmap-scan](nmap-scan.md): approfondire gli host
   scoperti.
 - [finding-correlate](finding-correlate.md),
-  [servicenow-ticket](servicenow-ticket.md): unire un host senza EDR a
+  servicenow-ticket: unire un host senza EDR a
   SMBv1 o a una CVE sullo stesso host, e aprire il ticket.
-- [compliance-map](compliance-map.md),
+- compliance-map,
   [remediation-advisor](remediation-advisor.md): controlli dei framework e
   passi di correzione per `endpoint-coverage`.

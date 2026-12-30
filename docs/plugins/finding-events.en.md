@@ -78,7 +78,7 @@ the first one); those in sequence run one after another.
 | `host` | string | — | Only that host, as in the Finding page |
 | `ignore_evidence` | boolean | false | If set, `changed` reports only severity or title changes |
 | `max_findings` | integer | 500 | 1–5000. Beyond that, the most severe are kept and `result.truncated` says so |
-| `include_suppressed` | boolean | false | If set, also emits `new`, `reopened` and `changed` for findings suppressed by [triage](../plugin-dev/03-findings.md#il-triage) (false positives, accepted risks not yet expired). `resolved` always reports them, so an incident opened earlier closes; `result.suppressed` counts the ones removed |
+| `include_suppressed` | boolean | false | If set, also emits `new`, `reopened` and `changed` for findings suppressed by [triage](../plugin-dev/03-findings.md) (false positives, accepted risks not yet expired). `resolved` always reports them, so an incident opened earlier closes; `result.suppressed` counts the ones removed |
 
 Values above the maximum are rejected, not clamped; unknown fields too. The
 config is checked when the workflow is saved.
@@ -234,5 +234,5 @@ sites and alerts each team only about what's new on its hosts.
 - [list-ops](list-ops.md): routing by `owner`, `criticality` or `event`.
 - [sla-breaches](sla-breaches.md): its breaches also carry `owner`, `tags` and
   `criticality`.
-- [jira-ticket](jira-ticket.md), [github-issue](github-issue.md): one ticket
+- jira-ticket, [github-issue](github-issue.md): one ticket
   only for new findings.

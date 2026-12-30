@@ -108,7 +108,7 @@ Un finding derivato per asset e CVE con decisione almeno `min_decision`:
 | `evidence` | `decision`, `exploitation`, `exploitation_source` (`adp`, `cisa-kev`, `vulncheck-kev`), `adp_exploitation`, `automatable`, `technical_impact`, `mission_wellbeing`, `mission_source`, `ransomware`, `cisa_kev`, `vulncheck_kev`, `cves`, `ssvc_version`, `ssvc_timestamp`, `members` (impronte, al massimo 200), `member_count`, `attribution` se ha contribuito VulnCheck |
 | `references` | la pagina SSVC della CISA, Vulnrichment, il catalogo KEV, VulnCheck KEV se usato |
 
-È il primo dei [quattro modelli](../plugin-dev/03-findings.md#i-quattro-modelli):
+È il primo dei [quattro modelli](../plugin-dev/03-findings.md):
 kind derivato, i membri restano dello scanner. La key è la CVE e **non**
 cambia con la decisione: quando la decisione cambia (la CISA aggiorna l'ADP,
 la CVE entra nel KEV) cambia il titolo e il finding risulta "cambiato", non
@@ -208,12 +208,12 @@ aperti.
 ## Plugin collegati
 
 - [cve-lookup](cve-lookup.md), [osv-lookup](osv-lookup.md),
-  [container-scan](container-scan.md), [nuclei-scan](nuclei-scan.md),
-  [shodan-host](shodan-host.md): le sorgenti delle CVE.
+  container-scan, [nuclei-scan](nuclei-scan.md),
+  shodan-host: le sorgenti delle CVE.
 - [kev-check](kev-check.md), [epss-score](epss-score.md),
-  [exploit-intel](exploit-intel.md): arricchiscono anche i finding `ssvc`.
+  exploit-intel: arricchiscono anche i finding `ssvc`.
 - [risk-score](risk-score.md), [remediation-advisor](remediation-advisor.md),
-  [compliance-map](compliance-map.md): leggono i finding `ssvc` come gli
+  compliance-map: leggono i finding `ssvc` come gli
   altri.
 - [finding-filter](finding-filter.md), [notify](notify.md): instradare Act e
   Attend.

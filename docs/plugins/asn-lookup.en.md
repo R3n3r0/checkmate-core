@@ -46,7 +46,7 @@ rejected with an error.
 
 | Port | Type | Content |
 |---|---|---|
-| input `assets` | `any` | IPs or names, in the forms of [dnsbl-check](dnsbl-check.md#ingresso) |
+| input `assets` | `any` | IPs or names, in the forms of [dnsbl-check](dnsbl-check.md) |
 | input `findings` | `findings` | Findings to take the assets from. They pass downstream unchanged |
 | output `result` | `any` | One row per asset and IP: `asset`, `ip`, `asn` (`AS3333`, plus ASNs separated by a space), `holder`, `prefix`, `country`, `status`, `reason` |
 | output `findings` | `findings` | The input findings plus the `exposure` findings. Absent if a request failed |
@@ -84,7 +84,7 @@ Removing the rule closes the open `exposure` findings at the next run: the
 check has been done and finds nothing.
 
 The input findings pass through unchanged. The pass-through rules are in
-[kev-check: Finding pass-through and ownership](kev-check.md#passaggio-dei-finding-e-proprietà).
+[kev-check: Finding pass-through and ownership](kev-check.md).
 
 ## Examples
 
@@ -171,7 +171,7 @@ nmap-scan ──findings──▶ asn-lookup ──findings──▶ markdown-re
 ## Related plugins
 
 - [dnsbl-check](dnsbl-check.md), [threat-intel](threat-intel.md),
-  [shodan-host](shodan-host.md): reputation and exposure of the same
+  shodan-host: reputation and exposure of the same
   assets, with the same inputs.
 - [subdomain-enum](subdomain-enum.md): to discover the assets to check.
 - [risk-score](risk-score.md), [markdown-report](markdown-report.md): to

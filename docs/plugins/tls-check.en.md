@@ -52,7 +52,7 @@ credentials, path or query.
 `result` contains `host`, `port`, `sni`, `reachable`, `error`, `tls_version`,
 `cipher_suite`, `subject`, `issuer`, `sans`, `serial`, `fingerprint_sha256` and
 `fingerprint_sha1` (fingerprints of the leaf certificate, which
-[cti-ioc-match](cti-ioc-match.md) compares against x509 indicators), `not_before`,
+cti-ioc-match compares against x509 indicators), `not_before`,
 `not_after`, `days_left`, `key_type`, `key_bits`, `signature_algorithm`,
 `chain_valid`, `chain_error`, `hostname_valid`, `hostname_error`, `chain`
 (at most 10 certificates), `tls10` and `tls11` (`{accepted, detail}`) and

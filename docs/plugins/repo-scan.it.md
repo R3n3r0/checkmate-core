@@ -79,7 +79,7 @@ opengrep riceve solo file locali, mai un nome del registry né `auto`.
 |---|---|---|---|
 | `repo_url` | stringa | — | `https://host/percorso(.git)`. Niente credenziali nella URL, niente query né frammento. Vuoto = dal nodo a monte |
 | `source_path` | stringa | — | Campo da cui leggere la URL se in ingresso arriva un oggetto (senza: `repo_url` dell'oggetto) |
-| `asset` | stringa | — | Asset dei finding. Vuoto = la URL senza `.git`, come [iac-scan](iac-scan.md) |
+| `asset` | stringa | — | Asset dei finding. Vuoto = la URL senza `.git`, come iac-scan |
 | `branch`, `tag` | stringa | — | Al massimo uno. Vuoto = il branch di default |
 | `history_depth` | intero | 50 | 1–1000 commit, dal più recente. 1 = solo HEAD |
 | `secrets` | booleano | true | Segreti con Betterleaks |
@@ -239,7 +239,7 @@ csv (repo) ──out──▶ repo-scan ──findings──▶ collect ──�
 
 ## Sicurezza
 
-- **Legame segreto-host**: il token va solo all'host del repository; `github.com` e `gitlab.com` sono sempre ammessi. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md#legame-segreto-host)): senza legame il segreto non parte e il nodo fallisce.
+- **Legame segreto-host**: il token va solo all'host del repository; `github.com` e `gitlab.com` sono sempre ammessi. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md)): senza legame il segreto non parte e il nodo fallisce.
 - Nessun argomento arbitrario arriva alle righe di comando: opzioni
   tipizzate, i percorsi sono quelli della cartella del run e il bersaglio è
   sempre dopo `--`. Betterleaks gira **senza `--validation`**: nessuna
@@ -271,7 +271,7 @@ csv (repo) ──out──▶ repo-scan ──findings──▶ collect ──�
 - [js-secrets](js-secrets.md) e [finding-correlate](finding-correlate.md):
   lo stesso segreto nel bundle pubblico e nel repository
   (`secret-in-production`).
-- [iac-scan](iac-scan.md): le configurazioni dell'infrastruttura come codice
+- iac-scan: le configurazioni dell'infrastruttura come codice
   dello stesso repository, con lo stesso asset.
 - [lockfile-inventory](lockfile-inventory.md): lo stesso parser dei lockfile,
   da URL o da un mount.
@@ -280,5 +280,5 @@ csv (repo) ──out──▶ repo-scan ──findings──▶ collect ──�
   pacchetti.
 - [remediation-pr](remediation-pr.md): la PR di bump, dopo
   [approval-gate](approval-gate.md).
-- [sarif-export](sarif-export.md), [github-issue](github-issue.md):
+- sarif-export, [github-issue](github-issue.md):
   i risultati nella code scanning o negli issue.

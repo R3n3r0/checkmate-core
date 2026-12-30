@@ -17,7 +17,7 @@ punteggio(finding) = peso(gravità) × sfruttabilità × esposizione × criticit
 | Fattore | Valore | Note |
 |---|---|---|
 | peso | info 0, low 1, medium 4, high 7, critical 10 | Sostituibili con `severity_weights` |
-| sfruttabilità | 1, ×`kev_factor` (2) se `evidence.kev` è vero, altrimenti ×`exploit_factor` (1,5) se `evidence.exploit_public` è vero; poi ×(1 + EPSS) se c'è `evidence.epss` | `kev` vale vero per `true`, `"true"`, `"yes"`, un numero ≠ 0 o un oggetto non vuoto (i dettagli del catalogo KEV). `exploit_public` lo mette [exploit-intel](exploit-intel.md) quando esiste un exploit pubblico (Exploit-DB, Metasploit, PoC su GitHub): conta meno del KEV, che dice che la CVE è già sfruttata, e con il KEV non si somma. `epss-score` è una probabilità 0–1; un valore fra 1 e 100 vale come percentuale; un oggetto con `score` o `epss` è accettato. I fattori si moltiplicano |
+| sfruttabilità | 1, ×`kev_factor` (2) se `evidence.kev` è vero, altrimenti ×`exploit_factor` (1,5) se `evidence.exploit_public` è vero; poi ×(1 + EPSS) se c'è `evidence.epss` | `kev` vale vero per `true`, `"true"`, `"yes"`, un numero ≠ 0 o un oggetto non vuoto (i dettagli del catalogo KEV). `exploit_public` lo mette exploit-intel quando esiste un exploit pubblico (Exploit-DB, Metasploit, PoC su GitHub): conta meno del KEV, che dice che la CVE è già sfruttata, e con il KEV non si somma. `epss-score` è una probabilità 0–1; un valore fra 1 e 100 vale come percentuale; un oggetto con `score` o `epss` è accettato. I fattori si moltiplicano |
 | esposizione | ×`exposure_internet` (2) se sullo stesso host c'è un finding `internet-exposure` senza porta o sulla stessa porta; altrimenti ×`exposure_open_port` (1,5) se c'è un `open-port` sulla stessa porta dello stesso host; altrimenti ×1 | Si prende il fattore più alto, non il prodotto |
 | criticità | da `asset_criticality`; senza un pattern, dalla criticità dell'host nella pagina Asset (pesata con `asset_meta_weights`); altrimenti `default_criticality` (1) | Vince il pattern più specifico, vedi sotto |
 
@@ -54,7 +54,7 @@ azzera il punteggio dell'asset (per esempio un laboratorio).
 
 **Criticità dalla pagina Asset.** Il plugin chiede all'host il contesto
 `asset_meta` (vedi
-[02-contract.md](../plugin-dev/02-contract.md#contesto-asset_meta)): riceve
+[02-contract.md](../plugin-dev/02-contract.md)): riceve
 proprietario, tag e criticità che l'operatore, o
 [asset-meta-sync](asset-meta-sync.md) da una CMDB, ha dato agli host dei
 finding in ingresso. Per un host **senza un pattern** in `asset_criticality`
@@ -108,8 +108,8 @@ Ogni ingresso accetta una lista di finding, la lista di liste di `collect` o
 l'oggetto di `merge`. I doppioni si tolgono con la regola dell'host (a parità
 di impronta vince la gravità più alta). I finding `risk` in ingresso (di un
 altro `risk-score`) vengono ignorati, come i `root-cause` di
-[llm-root-cause](llm-root-cause.md) e i `risk-quant` di
-[fair-quant](fair-quant.md), che sono lo stesso rischio in valuta.
+llm-root-cause e i `risk-quant` di
+fair-quant, che sono lo stesso rischio in valuta.
 
 La UI è una tabella delle prime 100 voci: `score`, `severity`, `asset`,
 `kind`, `key`, `explanation`.
@@ -175,7 +175,7 @@ high (7) × exploit pubblico ×1.5 × porta 80 aperta ×1.5 = 15.75
 - La formula usa solo ciò che sta nei finding: un servizio esposto su
   Internet che nessun plugin riporta come `internet-exposure` conta come
   "porta aperta" (o per niente, senza `open-port`).
-- `internet-exposure` lo emette [shodan-host](shodan-host.md), un finding
+- `internet-exposure` lo emette shodan-host, un finding
   per porta che Shodan vede aperta (key `tcp/443`): per avere il fattore
   ×`exposure_internet` si collega la sua uscita `findings` a `findings_b` (o
   `findings_c`). Senza shodan-host, o senza la sua chiave API, l'esposizione
@@ -188,6 +188,6 @@ high (7) × exploit pubblico ×1.5 × porta 80 aperta ×1.5 = 15.75
 ## Vedi anche
 
 [kev-check](kev-check.md), [epss-score](epss-score.md) ed
-[exploit-intel](exploit-intel.md) per i dati di sfruttamento, [remediation-advisor](remediation-advisor.md) per il piano,
+exploit-intel per i dati di sfruttamento, [remediation-advisor](remediation-advisor.md) per il piano,
 [finding-correlate](finding-correlate.md) per le issue prima del punteggio,
 [finding-filter](finding-filter.md) per le eccezioni.

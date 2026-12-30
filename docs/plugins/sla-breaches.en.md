@@ -30,7 +30,7 @@ even for findings already open: the deadlines are not stored, they are computed.
 Findings that a person has marked in the console as **accepted
 risk** (not expired) or **false positive** are never overdue and the
 node does not emit them (see "Triage" in
-[03-findings](../plugin-dev/03-findings.md#il-triage)).
+[03-findings](../plugin-dev/03-findings.md)).
 
 With a cron trigger and [notify](notify.md) downstream, the workflow alerts every
 day (or every week) about the overdue fixes.
@@ -123,7 +123,7 @@ sla-breaches ──findings──▶ notify
 {"workflow_id": 3, "kind": "cve", "max_findings": 200}
 ```
 
-Only the `cve` findings of workflow 3. [jira-ticket](jira-ticket.md) opens an
+Only the `cve` findings of workflow 3. jira-ticket opens an
 issue for each overdue CVE, without duplicates: the fingerprint of the
 `sla-breach` finding is the same at every run.
 
@@ -172,8 +172,8 @@ sla-breaches ──findings──▶ finding-filter ──kept──▶ markdown
 
 ## Related plugins
 
-- [notify](notify.md), [jira-ticket](jira-ticket.md),
-  [github-issue](github-issue.md), [siem-forward](siem-forward.md):
+- [notify](notify.md), jira-ticket,
+  [github-issue](github-issue.md), siem-forward:
   they deliver the breaches.
 - [finding-filter](finding-filter.md): risks accepted by rule, to be
   removed before delivery; those accepted case by case in the

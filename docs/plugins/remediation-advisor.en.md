@@ -24,7 +24,7 @@ one wins:
 
 On a tie, the first in order wins (user entries first, then the bundled ones).
 Every kind in the catalog in
-[03-findings.md](../plugin-dev/03-findings.md#catalogo-dei-kind) has a generic
+[03-findings.md](../plugin-dev/03-findings.md) has a generic
 entry; a test verifies it. Findings of a kind without an entry end up in
 `without_kb` and in the report, with the finding's title and detail.
 
@@ -87,7 +87,7 @@ of other nodes: if it emitted any, a change to the knowledge base or to the
 order would produce "new" and "resolved" events that correspond to nothing on
 the asset, and re-emitting the upstream findings would take them away from the
 scanners (see
-[03-findings.md](../plugin-dev/03-findings.md#plugin-che-arricchiscono-o-analizzano-i-finding)).
+[03-findings.md](../plugin-dev/03-findings.md)).
 The plan is recomputed on every run, and it is in the run history.
 
 ## Workflow examples
@@ -118,4 +118,4 @@ http-headers ──findings──▶ finding-filter ──kept──▶ remediat
 
 [risk-score](risk-score.md) for the priority order on input,
 [finding-filter](finding-filter.md) to remove accepted risks,
-[llm-triage](llm-triage.md) for a summary to pair with the plan.
+llm-triage for a summary to pair with the plan.

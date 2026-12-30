@@ -36,7 +36,7 @@ attivi, il resto finisce in `out_of_scope` e non viene mai toccato.
    porta con sé anche il suo host. `host:porta` vale l'host. Le reti CIDR in
    ingresso non si espandono: sono contate e segnalate.
 3. **Etichetta gli IP** con provider, servizio e regione dagli elenchi dei
-   provider di [plugins/cloudranges](../PLUGINS.md#librerie-condivise), dal
+   provider di [plugins/cloudranges](../PLUGINS.md), dal
    solo snapshot incorporato: il plugin non esce in rete.
 4. **Applica lo scope.** Le esclusioni vincono sempre.
 
@@ -160,7 +160,7 @@ subdomain-enum ──subdomains──▶ surface-scope.sources ──host──�
 ```
 
 I nomi di subdomain-enum su `sources`, l'uscita `hosts` di
-[cloud-inventory](cloud-inventory.md) (con `iterate` spento) su `sources_b`.
+cloud-inventory (con `iterate` spento) su `sources_b`.
 Lo scope tiene il dominio e le reti dell'azienda e scarta gli IP di
 Cloudflare e Fastly anche se rientrano nei CIDR. `derive_urls` aggiunge
 `https://<nome>` per ogni nome; `split` manda le URL una alla volta a
@@ -234,7 +234,7 @@ internet-search-discovery ──candidates──▶ surface-scope.search ──h
 
 ## Plugin collegati
 
-- [subdomain-enum](subdomain-enum.md), [cloud-inventory](cloud-inventory.md):
+- [subdomain-enum](subdomain-enum.md), cloud-inventory:
   le fonti di discovery tipiche; [internet-search-discovery](internet-search-discovery.md)
   per Shodan e Censys, sull'ingresso `search`.
 - [port-scan](port-scan.md), [tls-check](tls-check.md),

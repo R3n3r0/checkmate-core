@@ -35,13 +35,13 @@ vedere i finding, che cambia la lista per i nodi a valle (notifiche,
 ticket). Per decidere su un finding preciso, dopo averlo guardato, c'è il
 triage della console (rischio accettato con scadenza, falso positivo), che
 cambia dashboard, scadenze SLA e `sla-breaches` ma non la lista del run:
-vedi «Il triage» in [03-findings.md](../plugin-dev/03-findings.md#il-triage).
+vedi «Il triage» in [03-findings.md](../plugin-dev/03-findings.md).
 
 ## Perché la lista esce su `kept` e non su `findings`
 
 L'host legge i finding solo dalla porta che si chiama `findings`, e chi la
 emette diventa proprietario delle impronte che contiene (vedi
-[03-findings.md](../plugin-dev/03-findings.md#plugin-che-arricchiscono-o-analizzano-i-finding)).
+[03-findings.md](../plugin-dev/03-findings.md)).
 Se il filtro emettesse lì la lista filtrata:
 
 - **soppressione**: i finding soppressi risulterebbero "non visti" dal
@@ -109,7 +109,7 @@ indica la regola.
 |---|---|---|
 | ingresso `findings` | `findings` | Finding da filtrare (obbligatorio) |
 | ingresso `findings_b`, `findings_c` | `findings` | Altri rami |
-| ingresso `rules` | `rules` | Regole prodotte da un altro nodo, per esempio `vex_rules` di [csaf-advisory](csaf-advisory.md) (le dichiarazioni VEX del vendor). Stessa forma e stessa validazione di quelle della config (motivo obbligatorio, scadenza per `suppress`); si applicano dopo di esse |
+| ingresso `rules` | `rules` | Regole prodotte da un altro nodo, per esempio `vex_rules` di csaf-advisory (le dichiarazioni VEX del vendor). Stessa forma e stessa validazione di quelle della config (motivo obbligatorio, scadenza per `suppress`); si applicano dopo di esse |
 | uscita `kept` | `findings` | La lista filtrata |
 | uscita `suppressed` | `suppressed` | I finding soppressi (con `fingerprint`) e `suppressed_rule`, `suppressed_reason`, `suppressed_owner`, `suppressed_expires` |
 | uscita `expired_rules` | `rules` | Le regole scadute: `rule` (indice), `action`, `reason`, `owner`, `expires`, `match`, `would_match`. **Assente** se nessuna regola è scaduta |
@@ -168,6 +168,6 @@ esempi nel dettaglio del plugin la contengono già in questa forma.
 ## Vedi anche
 
 [risk-score](risk-score.md), [markdown-report](markdown-report.md),
-[jira-ticket](jira-ticket.md), [github-issue](github-issue.md) e
-[siem-forward](siem-forward.md), i nodi da mettere dopo `kept`;
+jira-ticket, [github-issue](github-issue.md) e
+siem-forward, i nodi da mettere dopo `kept`;
 [filter](filter.md) e [list-ops](list-ops.md) per dati che non sono finding.

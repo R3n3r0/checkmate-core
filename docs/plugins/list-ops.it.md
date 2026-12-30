@@ -29,7 +29,7 @@ Un'operazione per nodo:
 | `op` | vedi sopra | — | Obbligatorio |
 | `path` | testo | vuoto | Percorso della lista dentro il dato. Vuoto = il dato è la lista |
 | `key` | testo | vuoto | Campo dell'elemento per `where`, `dedup`, `sort`. Vuoto = l'elemento intero |
-| `cmp` | `exists` \| `not_empty` \| `equals` \| `contains` \| `gt` \| `gte` \| `lt` \| `lte` | `not_empty` | Condizione di `where`, come in [filter](filter.md#cosa-fa) |
+| `cmp` | `exists` \| `not_empty` \| `equals` \| `contains` \| `gt` \| `gte` \| `lt` \| `lte` | `not_empty` | Condizione di `where`, come in [filter](filter.md) |
 | `value` | testo | — | Termine di confronto di `where`: per `gt`, `gte`, `lt`, `lte` un numero (`0.5`) o una gravità (`high`) |
 | `fields` | oggetto | — | Per `select`: nome in uscita → percorso nell'elemento |
 | `from` | intero | 0 | Per `slice` |

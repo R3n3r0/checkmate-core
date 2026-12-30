@@ -23,7 +23,7 @@ un'azione sola) e ordina il piano.
 
 A parità vince la prima nell'ordine (prima le voci dell'utente, poi quelle
 incluse). Ogni kind del catalogo in
-[03-findings.md](../plugin-dev/03-findings.md#catalogo-dei-kind) ha una voce
+[03-findings.md](../plugin-dev/03-findings.md) ha una voce
 generica; un test lo verifica. I finding di un kind senza voce finiscono in
 `without_kb` e nel report, con titolo e dettaglio del finding.
 
@@ -85,7 +85,7 @@ Nessuno. Un piano non è un'osservazione su un asset ma una vista sui finding
 di altri nodi: se ne emettesse, un cambio della base di conoscenza o
 dell'ordine produrrebbe eventi "nuovo" e "risolto" che non corrispondono a
 nulla sull'asset, e riemettere i finding a monte li toglierebbe agli scanner
-(vedi [03-findings.md](../plugin-dev/03-findings.md#plugin-che-arricchiscono-o-analizzano-i-finding)).
+(vedi [03-findings.md](../plugin-dev/03-findings.md)).
 Il piano si ricalcola a ogni run, ed è nello storico dei run.
 
 ## Esempi di workflow
@@ -115,4 +115,4 @@ http-headers ──findings──▶ finding-filter ──kept──▶ remediat
 
 [risk-score](risk-score.md) per l'ordine di priorità in ingresso,
 [finding-filter](finding-filter.md) per togliere i rischi accettati,
-[llm-triage](llm-triage.md) per una sintesi da affiancare al piano.
+llm-triage per una sintesi da affiancare al piano.

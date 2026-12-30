@@ -16,7 +16,7 @@ API: `GET https://api.first.org/data/v1/epss?cve=CVE-…,CVE-…`, a blocchi di
 È un plugin di arricchimento: passa a valle tutti i finding in ingresso. Le
 regole (quando esce `findings`, chi diventa proprietario dei finding, i
 limiti) sono in
-[kev-check: Passaggio dei finding e proprietà](kev-check.md#passaggio-dei-finding-e-proprietà).
+[kev-check: Passaggio dei finding e proprietà](kev-check.md).
 
 ## Quali finding riguarda
 
@@ -117,7 +117,7 @@ default.
 shodan-host ──findings──▶ epss-score ──findings──▶ finding-filter ──kept──▶ notify
 ```
 
-[shodan-host](shodan-host.md) dà le CVE che Internet vede,
+shodan-host dà le CVE che Internet vede,
 [finding-filter](finding-filter.md) toglie i rischi accettati prima
 dell'avviso.
 
@@ -128,7 +128,7 @@ dell'avviso.
 ```
 
 La porta `matched` porta solo le CVE oltre soglia: collegata a
-[jira-ticket](jira-ticket.md) apre un issue solo per quelle, mentre
+jira-ticket apre un issue solo per quelle, mentre
 `findings` prosegue con la lista completa.
 
 ```
@@ -155,9 +155,9 @@ cve-lookup ──findings──▶ epss-score ──matched──▶ jira-ticket
 ## Plugin collegati
 
 - [cve-lookup](cve-lookup.md), [osv-lookup](osv-lookup.md),
-  [shodan-host](shodan-host.md): le sorgenti dei finding CVE.
+  shodan-host: le sorgenti dei finding CVE.
 - [kev-check](kev-check.md): le CVE sfruttate attivamente, da mettere in
   catena prima o dopo.
 - [risk-score](risk-score.md): usa EPSS e KEV per ordinare i finding.
-- [jira-ticket](jira-ticket.md), [markdown-report](markdown-report.md),
+- jira-ticket, [markdown-report](markdown-report.md),
   `notify`: ticket, report e avvisi.

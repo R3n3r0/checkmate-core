@@ -118,7 +118,7 @@ checks in the host:
   allowed tool looked at every exact destination; otherwise they come out on
   `agent_findings` and the host resolves nothing. A manipulated model can
   therefore make a run miss a finding (by not calling a tool), but not make it
-  get resolved. See [plugins/agent.md](plugins/agent.md#finding-e-proprietà).
+  get resolved. See [plugins/agent.md](plugins/agent.md).
 - **Endpoint and key.** The agent talks only to an OpenAI or compatible
   endpoint, chosen in Settings → LLM Model (agent) or, if it is not there,
   with `OPENAI_BASE_URL`/`OPENAI_API_KEY` from the host's environment (not
@@ -147,7 +147,7 @@ and can be misleading; every execution costs tokens at the provider.
 
 The agent's endpoint, model and API key are changed from the console
 (`GET`/`PUT /api/settings/llm`, `POST /api/settings/llm/test`, reference in
-[plugins/agent.md](plugins/agent.md#modello-llm)).
+[plugins/agent.md](plugins/agent.md)).
 
 - **Who.** Reading: every authenticated role (the response never contains the
   key, only whether it is set and the last 4 digits, none for keys under 12
@@ -330,12 +330,12 @@ relations come from plugins, third-party ones too: fingerprints, types and
 labels are validated when they arrive and again when they are re-read from the
 database, and the attributes do not enter the findings. The path search is
 limited (`max_depth` ≤ 6, `max_paths`, `max_findings`, timeout ≤ 120 s) and
-does no network traffic ([reference](plugins/exposure-graph.md#sicurezza)).
+does no network traffic ([reference](plugins/exposure-graph.md)).
 
 ## Approvals and signed links
 
 `approval-gate@builtin` stops a run until a person decides
-([reference](plugins/approval-gate.md#sicurezza)). The choices:
+([reference](plugins/approval-gate.md)). The choices:
 
 - from the console only someone with the request's role decides (operator or
   admin, never viewer) and, if the node lists emails, an SSO session with one
@@ -405,7 +405,7 @@ request in the same table before the node starts. The choices:
 ## Per-plugin capabilities
 
 `PLUGIN_UID=0` makes all plugins root; the per-plugin grant
-([05-sandbox](plugin-dev/05-sandbox.md#capability-per-plugin)) gives a single
+([05-sandbox](plugin-dev/05-sandbox.md)) gives a single
 plugin, which declares it, a single capability from a closed list
 (`CAP_NET_BIND_SERVICE`, `CAP_NET_RAW`): no `CAP_NET_ADMIN`, `CAP_SYS_ADMIN`
 or `CAP_SYS_PTRACE`, which open a way out of the sandbox. Only the

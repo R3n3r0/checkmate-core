@@ -163,7 +163,7 @@ js-secrets ──findings──▶ finding-filter ──kept──▶ notify
 [web-crawl](web-crawl.md) con `iterate` spento passa la lista `scripts` di
 tutte le pagine; `site` dice a quale sito attribuire i finding e
 `cdn_allowlist` ammette il CDN dove l'applicazione pubblica i propri bundle.
-[risk-score](risk-score.md) ordina gli asset e [jira-ticket](jira-ticket.md)
+[risk-score](risk-score.md) ordina gli asset e jira-ticket
 apre i ticket.
 
 ```
@@ -230,5 +230,5 @@ js-secrets ──hosts──▶ split ──out──▶ subdomain-takeover
 - [subdomain-takeover](subdomain-takeover.md), [split](split.md): per gli
   host trovati.
 - [finding-filter](finding-filter.md), [notify](notify.md),
-  [jira-ticket](jira-ticket.md), [risk-score](risk-score.md),
+  jira-ticket, [risk-score](risk-score.md),
   [remediation-advisor](remediation-advisor.md): per trattare i finding.

@@ -120,7 +120,7 @@ rootfs non partono.
 | File aperti | 4096 | `RLIMIT_NOFILE` | `too many open files`: pesa sul parallelismo delle connessioni |
 | Dimensione dei file | 1 GiB (`PLUGIN_FILE_SIZE_MB`) | `RLIMIT_FSIZE` | `SIGXFSZ` oltre |
 | Processi e thread | 256 | `pids.max` di un cgroup v2, solo con `PLUGIN_CGROUP_PARENT` | `fork`/`clone` falliscono; senza il cgroup non c'è limite |
-| Messaggi | 32 MiB | Lettura dello stdout | Vedi [04-runtimes.md](04-runtimes.md#limiti-dei-messaggi) |
+| Messaggi | 32 MiB | Lettura dello stdout | Vedi [04-runtimes.md](04-runtimes.md) |
 
 `PLUGIN_MEMORY_MB`, `PLUGIN_CPU_SECONDS` e `PLUGIN_FILE_SIZE_MB` valgono per
 tutti i plugin (0 = nessun limite) e per i comandi che avviano, che ereditano
@@ -212,7 +212,7 @@ il segreto e verifica il legame insieme. Un segreto che va solo a host fissi
 nel codice (l'API di un servizio SaaS) non ne ha bisogno. Nei test, un
 `TestMain` può legare le variabili del pacchetto con `NOME@*`, e un test
 dedicato verifica il rifiuto senza legame. Le forme ammesse sono in
-[SECURITY](../SECURITY.md#legame-segreto-host).
+[SECURITY](../SECURITY.md).
 
 ## Rete in uscita: netguard
 
@@ -249,7 +249,7 @@ Cosa fa:
 - con gli ambiti autorizzati dell'esecuzione (`Input.NetScope`, che l'SDK
   imposta da sé) rifiuta, o in `registra` scrive nel log, ogni connessione
   verso un host fuori, confrontando il nome prima di risolverlo
-  ([02-contract.md](02-contract.md#ambiti-autorizzati-e-netguard)).
+  ([02-contract.md](02-contract.md)).
 
 Per connessioni TCP non HTTP: `netguard.Dialer(timeout)`. Per verificare un
 indirizzo già in mano: `netguard.Verifica(ip)`. Gli errori di blocco
@@ -340,8 +340,8 @@ Limiti:
   `PLUGIN_NETGUARD_PROXY=0` lo spegne per tutti i plugin, e gli strumenti
   tornano a fare rete da soli con il solo controllo preventivo.
 
-Lo usano [container-scan](../plugins/container-scan.md) e
-[iac-scan](../plugins/iac-scan.md) (sempre) e
+Lo usano container-scan e
+iac-scan (sempre) e
 [nuclei-scan](../plugins/nuclei-scan.md) (con `netguard_proxy`).
 
 ## Binari statici

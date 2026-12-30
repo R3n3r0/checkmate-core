@@ -129,7 +129,7 @@ apply its config to the node.
 The `packages` output carries the `Debian:12` ecosystem and the source names:
 [osv-lookup](osv-lookup.md) looks up the vulnerabilities,
 [kev-check](kev-check.md) and [risk-score](risk-score.md) rank them,
-[jira-ticket](jira-ticket.md) opens the tickets.
+jira-ticket opens the tickets.
 
 ```
 ssh-host-inventory ──packages──▶ osv-lookup ──findings──▶ kev-check ──▶ risk-score ──▶ jira-ticket
@@ -195,11 +195,11 @@ csv (host) ──out──▶ ssh-host-inventory ──findings──▶ collect
 - `/proc/net` does not say which process is listening; nor does `ss` without
   root.
 - The inventory is the host's, not that of the containers running on it: for
-  images there is [container-scan](container-scan.md).
+  images there is container-scan.
 
 ## Security
 
-- **Secret-host binding**: the password goes only to the bound hosts (for a fleet, `NAME@*.corp.example.com` or `NAME@10.0.0.0/8`); the private key and passphrase do not travel, because the server receives only a signature. The variable must be bound to the host in `PLUGIN_SECRET_HOSTS` (`NAME@host`, see [SECURITY](../SECURITY.md#legame-segreto-host)): without a binding the secret does not leave and the node fails.
+- **Secret-host binding**: the password goes only to the bound hosts (for a fleet, `NAME@*.corp.example.com` or `NAME@10.0.0.0/8`); the private key and passphrase do not travel, because the server receives only a signature. The variable must be bound to the host in `PLUGIN_SECRET_HOSTS` (`NAME@host`, see [SECURITY](../SECURITY.md)): without a binding the secret does not leave and the node fails.
 - **Host key required**, from known_hosts or from fingerprints: no trust on
   first connection (TOFU). The negotiation is restricted to the key types
   known for the host, so a new ed25519 key does not error out a known_hosts
@@ -231,10 +231,10 @@ csv (host) ──out──▶ ssh-host-inventory ──findings──▶ collect
   machine where checkmate runs.
 - [port-scan](port-scan.md), [expect](expect.md): comparison between the
   listening ports and the reachable ones.
-- [ssh-audit](ssh-audit.md): the algorithms offered by sshd, seen from
+- ssh-audit: the algorithms offered by sshd, seen from
   outside and without credentials.
-- [smb-audit](smb-audit.md), [ad-ldap-audit](ad-ldap-audit.md): `os-eol` for
+- smb-audit, ad-ldap-audit: `os-eol` for
   Windows with the same Key shape.
-- [compliance-map](compliance-map.md),
+- compliance-map,
   [remediation-advisor](remediation-advisor.md): framework checks and
   remediation steps for `host-config` and `os-eol`.

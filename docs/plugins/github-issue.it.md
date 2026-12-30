@@ -13,7 +13,7 @@ abbastanza da meritare un plugin a parte (lavoro futuro).
 ## Ingresso
 
 Porta `findings` (tipo `findings`), obbligatoria: come
-[jira-ticket](jira-ticket.md#ingresso). I finding si trattano in ordine di
+jira-ticket. I finding si trattano in ordine di
 gravità decrescente.
 
 ## Configurazione
@@ -34,7 +34,7 @@ gravità decrescente.
 | `max_findings` | intero | 200 | Massimo 2000. Ognuno costa una richiesta di ricerca |
 | `dry_run` | booleano | false | Cerca ma non scrive |
 | `allow_insecure_http` | booleano | false | Solo laboratorio |
-| `ca_file`, `server_name`, `insecure_skip_verify` | | | Come in [jira-ticket](jira-ticket.md#configurazione), per un Enterprise Server con CA interna |
+| `ca_file`, `server_name`, `insecure_skip_verify` | | | Come in jira-ticket, per un Enterprise Server con CA interna |
 | `retries` | intero | 2 | Massimo 5. Ritentativi su 429 e 5xx |
 | `timeout_ms` | intero | 120000 | Massimo 300000 |
 
@@ -69,7 +69,7 @@ e `checkmate-sev-<gravità>`, e nel corpo un marcatore nascosto:
   richieste al minuto) e indicizza con qualche ritardo: un issue appena
   creato può non essere trovato dal run immediatamente successivo.
 
-Le decisioni sono quelle di [jira-ticket](jira-ticket.md#deduplicazione),
+Le decisioni sono quelle di jira-ticket,
 con in più `on_closed: reopen`, che riapre l'issue chiuso, ne riscrive
 titolo e corpo e lascia un commento.
 
@@ -116,8 +116,8 @@ Nel nodo: `token_env: GITHUB_ISSUE_TOKEN`.
 
 ## Sicurezza
 
-- **Legame segreto-host**: il token va solo all'host di `base_url`; `api.github.com`, il default, è sempre ammesso. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md#legame-segreto-host)): senza legame il segreto non parte e il nodo fallisce.
-Valgono le note di [jira-ticket](jira-ticket.md#sicurezza): token solo da
+- **Legame segreto-host**: il token va solo all'host di `base_url`; `api.github.com`, il default, è sempre ammesso. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md)): senza legame il segreto non parte e il nodo fallisce.
+Valgono le note di jira-ticket: token solo da
 variabile d'ambiente e mai in uscite o errori, `base_url` da limitare con
 `GITHUB_ISSUE_ALLOWED_HOSTS`, netguard, niente redirect, `https`
 obbligatorio, risposte lette per al massimo 2 MiB (ricerche) e 256 KiB, e
@@ -180,8 +180,8 @@ subdomain-enum ──subdomain──▶ http-headers ──findings──▶ col
 
 ## Vedi anche
 
-[jira-ticket](jira-ticket.md) per Jira, [finding-filter](finding-filter.md)
+jira-ticket per Jira, [finding-filter](finding-filter.md)
 per le eccezioni prima dei ticket, [collect](collect.md) per i finding di un
-ciclo, [siem-forward](siem-forward.md) per un evento per finding,
-[ticket-sync](ticket-sync.md) per chiudere e riaprire gli issue dagli eventi
+ciclo, siem-forward per un evento per finding,
+ticket-sync per chiudere e riaprire gli issue dagli eventi
 di [finding-events](finding-events.md).

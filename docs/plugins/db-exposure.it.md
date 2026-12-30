@@ -223,7 +223,7 @@ subdomain-enum ──subdomain──▶ db-exposure ──findings──▶ coll
 
 - [port-scan](port-scan.md), [nmap-scan](nmap-scan.md): per scoprire prima
   quali porte sono aperte.
-- [shodan-host](shodan-host.md): per vedere se gli stessi servizi risultano
+- shodan-host: per vedere se gli stessi servizi risultano
   esposti su Internet.
 - [http-exposure](http-exposure.md): pannelli e file esposti sui servizi web.
 - [risk-score](risk-score.md), [finding-filter](finding-filter.md),

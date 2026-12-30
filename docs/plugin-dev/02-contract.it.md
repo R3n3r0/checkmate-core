@@ -33,11 +33,11 @@ type Plugin interface {
 | `Outputs` | `outputs` | `[]Port` | Porte d'uscita | Flow: edge da porte esistenti |
 | `UI` | `ui` | `ResultUI` | Come la console mostra il risultato | — |
 | `Requires` | `requires` | `[]string` | Comandi di sistema che servono al plugin (es. `nmap`) | Host, dopo l'handshake: devono esistere ed essere eseguibili nel rootfs del plugin, altrimenti il plugin non viene caricato |
-| `Capabilities` | `capabilities` | `[]string` | Capability Linux che servono al plugin: solo `CAP_NET_BIND_SERVICE` e `CAP_NET_RAW` | Host, all'installazione: una capability fuori elenco rifiuta il plugin. Le altre il plugin le riceve solo se un amministratore le concede ([05-sandbox.md](05-sandbox.md#capability-per-plugin)) |
+| `Capabilities` | `capabilities` | `[]string` | Capability Linux che servono al plugin: solo `CAP_NET_BIND_SERVICE` e `CAP_NET_RAW` | Host, all'installazione: una capability fuori elenco rifiuta il plugin. Le altre il plugin le riceve solo se un amministratore le concede ([05-sandbox.md](05-sandbox.md)) |
 | `Collects` | `collects` | bool | Il nodo chiude un'iterazione: gira una volta alla fine e riceve liste | Engine del flow |
 | `State` | `state` | bool | Il plugin usa lo [stato persistente](#stato-persistente) del nodo: riceve `Input.State` e può restituire `Output.State` | Service dei workflow: senza la dichiarazione un `Output.State` fa fallire il nodo |
 | `Context` | `context` | `[]string` | Contesti in sola lettura chiesti all'host oltre ai dati delle porte; oggi solo `asset_meta` ([Contesto asset_meta](#contesto-asset_meta)) | Registry: i valori sconosciuti vengono tolti |
-| `NetguardProxy` | `netguard_proxy` | bool | Il plugin lancia strumenti che fanno rete da soli e chiede un proxy netguard per ogni esecuzione: la URL arriva in `Input.Proxy` ([05-sandbox.md](05-sandbox.md#proxy-netguard-per-gli-strumenti-esterni)) | Host: avvia e chiude il proxy attorno a ogni Execute |
+| `NetguardProxy` | `netguard_proxy` | bool | Il plugin lancia strumenti che fanno rete da soli e chiede un proxy netguard per ogni esecuzione: la URL arriva in `Input.Proxy` ([05-sandbox.md](05-sandbox.md)) | Host: avvia e chiude il proxy attorno a ogni Execute |
 | `RawNetwork` | `raw_network` | bool | Il plugin fa rete anche fuori da netguard: socket raw, pacchetti costruiti a mano, strumenti esterni lanciati senza il proxy netguard (nmap). Gli [ambiti autorizzati](#ambiti-autorizzati-e-netguard) non valgono per quelle connessioni | Policy: con il team in `applica` il nodo parte solo se il controllo preventivo dei bersagli è pulito, altrimenti regola `bersagli:fuori-da-netguard` |
 | `Effects` | `effects` | `[]Effect` | Cosa fa il plugin fuori dal suo processo: reti, disturbo del bersaglio, dati di tutti, scritture esterne, segreti ([Effetti](#effetti)) | Registry: valori sconosciuti e doppioni tolti, `none` insieme ad altri scartato. Senza effetti il plugin si tratta come `net:public` + `net:private` + `intrusive`. Lo usano l'accesso dei team (`reads:all-data`) e la policy; chi fa più di quanto dichiara lo fermano netguard e il sandbox |
 
@@ -254,7 +254,7 @@ plugin non manda codice nel browser: solo dati.
 | `severity` | `{"severity": "high", "title": "...", "text": "..."}` | `severity` obbligatorio, gli altri facoltativi |
 | `text` | `{"text": "..."}` | |
 | `json` | ignorato | La console mostra `Output.Data` formattato |
-| `graph` | `{"nodes": [{"id", "label", "kind"}], "edges": [{"source", "target", "type"}]}` oppure `{"relations": [...]}` | La console disegna il grafo (nodi e archi, con il tipo sull'arco). Con `relations` (lo schema di [03-findings.md](03-findings.md#relazioni)) i nodi si ricavano dalle impronte. Al massimo 500 nodi e 2000 archi: oltre, o senza nodi, la console ripiega sul JSON. `findingkit.RenderGrafo` produce la prima forma da una lista di relazioni |
+| `graph` | `{"nodes": [{"id", "label", "kind"}], "edges": [{"source", "target", "type"}]}` oppure `{"relations": [...]}` | La console disegna il grafo (nodi e archi, con il tipo sull'arco). Con `relations` (lo schema di [03-findings.md](03-findings.md)) i nodi si ricavano dalle impronte. Al massimo 500 nodi e 2000 archi: oltre, o senza nodi, la console ripiega sul JSON. `findingkit.RenderGrafo` produce la prima forma da una lista di relazioni |
 | `gallery` | `{"rows": [{"url", "error", ...}], "images": [{"url", "final_url", "title", "status", "content_type", "base64"}]}` | Immagini (web-screenshot). La console mostra solo `image/png` e `image/jpeg` con la firma giusta nei primi byte, come `data:` URI, al massimo 50 immagini da 3 MiB; le righe con `error` sotto le immagini. Senza immagini né errori ripiega sul JSON |
 
 Se `Render` non ha la forma attesa (per esempio una tabella senza righe), la
@@ -704,4 +704,4 @@ Cosa deve fare chi scrive un plugin:
 un'altra versione, sia nell'handshake sia nel manifest. Cambia solo con
 modifiche incompatibili del contratto o del protocollo: aggiungere un campo
 facoltativo al manifest non la cambia, perché i plugin vecchi lo omettono e
-JSON lo ignora. Vedi [07-packaging.md](07-packaging.md#versioni-e-compatibilità).
+JSON lo ignora. Vedi [07-packaging.md](07-packaging.md).

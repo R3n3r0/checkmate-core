@@ -106,7 +106,7 @@ A finding derived per asset and CVE with a decision of at least `min_decision`:
 | `evidence` | `decision`, `exploitation`, `exploitation_source` (`adp`, `cisa-kev`, `vulncheck-kev`), `adp_exploitation`, `automatable`, `technical_impact`, `mission_wellbeing`, `mission_source`, `ransomware`, `cisa_kev`, `vulncheck_kev`, `cves`, `ssvc_version`, `ssvc_timestamp`, `members` (fingerprints, at most 200), `member_count`, `attribution` if VulnCheck contributed |
 | `references` | CISA's SSVC page, Vulnrichment, the KEV catalog, VulnCheck KEV if used |
 
-It is the first of the [four models](../plugin-dev/03-findings.md#i-quattro-modelli):
+It is the first of the [four models](../plugin-dev/03-findings.md):
 derived kind, the members stay the scanner's. The key is the CVE and does
 **not** change with the decision: when the decision changes (CISA updates the
 ADP, the CVE enters the KEV) the title changes and the finding shows up as
@@ -208,12 +208,12 @@ arrive the node does not emit `findings` and the `ssvc` findings stay open.
 ## Related plugins
 
 - [cve-lookup](cve-lookup.md), [osv-lookup](osv-lookup.md),
-  [container-scan](container-scan.md), [nuclei-scan](nuclei-scan.md),
-  [shodan-host](shodan-host.md): the sources of the CVEs.
+  container-scan, [nuclei-scan](nuclei-scan.md),
+  shodan-host: the sources of the CVEs.
 - [kev-check](kev-check.md), [epss-score](epss-score.md),
-  [exploit-intel](exploit-intel.md): they enrich the `ssvc` findings too.
+  exploit-intel: they enrich the `ssvc` findings too.
 - [risk-score](risk-score.md), [remediation-advisor](remediation-advisor.md),
-  [compliance-map](compliance-map.md): they read the `ssvc` findings like the
+  compliance-map: they read the `ssvc` findings like the
   others.
 - [finding-filter](finding-filter.md), [notify](notify.md): to route Act and
   Attend.

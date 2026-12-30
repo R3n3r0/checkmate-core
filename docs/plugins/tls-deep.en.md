@@ -157,10 +157,10 @@ apply its config to the node.
 {"host_path": "host", "jarm": false, "delay_ms": 50}
 ```
 
-[cloud-inventory](cloud-inventory.md) sends one public asset per turn; tls-deep
+cloud-inventory sends one public asset per turn; tls-deep
 reads its host and enumerates its suites on every address. The weak suites
-become `tls-cipher`, which [compliance-map](compliance-map.md) maps back to PCI
-DSS 4.2.1, and [defectdojo-push](defectdojo-push.md) brings them into the
+become `tls-cipher`, which compliance-map maps back to PCI
+DSS 4.2.1, and defectdojo-push brings them into the
 vulnerability management program.
 
 ```
@@ -246,5 +246,5 @@ the findings per host, the [report](markdown-report.md) gathers them.
 - [smtp-check](smtp-check.md), [ftp-check](ftp-check.md): STARTTLS absent or
   cleartext credentials.
 - [threat-intel](threat-intel.md): the other abuse.ch sources.
-- [cloud-inventory](cloud-inventory.md), [compliance-map](compliance-map.md),
+- cloud-inventory, compliance-map,
   [remediation-advisor](remediation-advisor.md).

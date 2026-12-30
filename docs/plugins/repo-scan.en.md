@@ -79,7 +79,7 @@ opengrep receives only local files, never a registry name or `auto`.
 |---|---|---|---|
 | `repo_url` | string | — | `https://host/path(.git)`. No credentials in the URL, no query or fragment. Empty = from the upstream node |
 | `source_path` | string | — | Field to read the URL from if an object arrives as input (without it: the object's `repo_url`) |
-| `asset` | string | — | The findings' asset. Empty = the URL without `.git`, like [iac-scan](iac-scan.md) |
+| `asset` | string | — | The findings' asset. Empty = the URL without `.git`, like iac-scan |
 | `branch`, `tag` | string | — | At most one. Empty = the default branch |
 | `history_depth` | integer | 50 | 1–1000 commits, from the most recent. 1 = HEAD only |
 | `secrets` | boolean | true | Secrets with Betterleaks |
@@ -239,7 +239,7 @@ csv (repo) ──out──▶ repo-scan ──findings──▶ collect ──�
 
 ## Security
 
-- **Secret-host binding**: the token goes only to the repository's host; `github.com` and `gitlab.com` are always allowed. The variable must be bound to the host in `PLUGIN_SECRET_HOSTS` (`NAME@host`, see [SECURITY](../SECURITY.md#legame-segreto-host)): without the binding the secret does not leave and the node fails.
+- **Secret-host binding**: the token goes only to the repository's host; `github.com` and `gitlab.com` are always allowed. The variable must be bound to the host in `PLUGIN_SECRET_HOSTS` (`NAME@host`, see [SECURITY](../SECURITY.md)): without the binding the secret does not leave and the node fails.
 - No arbitrary argument reaches the command lines: typed
   options, the paths are those of the run's folder, and the target is
   always after `--`. Betterleaks runs **without `--validation`**: no
@@ -271,7 +271,7 @@ csv (repo) ──out──▶ repo-scan ──findings──▶ collect ──�
 - [js-secrets](js-secrets.md) and [finding-correlate](finding-correlate.md):
   the same secret in the public bundle and in the repository
   (`secret-in-production`).
-- [iac-scan](iac-scan.md): the infrastructure-as-code configurations
+- iac-scan: the infrastructure-as-code configurations
   of the same repository, with the same asset.
 - [lockfile-inventory](lockfile-inventory.md): the same lockfile parser,
   from a URL or from a mount.
@@ -280,5 +280,5 @@ csv (repo) ──out──▶ repo-scan ──findings──▶ collect ──�
   vulnerabilities.
 - [remediation-pr](remediation-pr.md): the bump PR, after
   [approval-gate](approval-gate.md).
-- [sarif-export](sarif-export.md), [github-issue](github-issue.md):
+- sarif-export, [github-issue](github-issue.md):
   the results in code scanning or in issues.

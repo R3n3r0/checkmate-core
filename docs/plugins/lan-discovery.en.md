@@ -140,7 +140,7 @@ lan-discovery ──findings──▶ risk-score ──prioritized──▶ noti
 
 `devices` lists the devices; [list-ops](list-ops.md) with `where type equals
 printer` keeps the printers and [split](split.md) passes them one at a time to
-[printer-bmc-audit](printer-bmc-audit.md), which reads IPP and the raw port
+printer-bmc-audit, which reads IPP and the raw port
 without login (with `host_path` `ip`).
 
 ```
@@ -156,7 +156,7 @@ lan-discovery ──devices──▶ list-ops (where type = printer) ──▶ s
 Two minutes of listening on the users' network, with the NBNS probe alone. Hosts
 that resolve names with LLMNR or NBT-NS become medium findings;
 [finding-correlate](finding-correlate.md) joins them with those of
-[smb-audit](smb-audit.md) on non-mandatory SMB signing, the precondition for
+smb-audit on non-mandatory SMB signing, the precondition for
 NTLM relay. Listening on 137 requires `CAP_NET_BIND_SERVICE` granted to the
 plugin: without it, the `result` says so and the `findings` output is absent
 (remove `nbns` from `passive_protocols` to listen only to LLMNR and mDNS).
@@ -221,18 +221,18 @@ lan-discovery ──services──▶ cve-lookup ──findings──▶ kev-che
   checksum. In Docker the container must have
   `cap_add: [NET_BIND_SERVICE]` (see `docker-compose.yml`). Without the grant the
   active probes and the listening of LLMNR and mDNS still work. See
-  [05-sandbox.md](../plugin-dev/05-sandbox.md#capability-per-plugin).
+  [05-sandbox.md](../plugin-dev/05-sandbox.md).
 
 ## Related plugins
 
-- [printer-bmc-audit](printer-bmc-audit.md): the check of the printers and BMCs
+- printer-bmc-audit: the check of the printers and BMCs
   found.
-- [smb-audit](smb-audit.md), [finding-correlate](finding-correlate.md): for the
+- smb-audit, [finding-correlate](finding-correlate.md): for the
   risk of NTLM relay (LLMNR/NBT-NS plus non-mandatory SMB signing).
-- [port-scan](port-scan.md), [remote-access-audit](remote-access-audit.md): on
+- [port-scan](port-scan.md), remote-access-audit: on
   the `hosts` found, with [split](split.md).
 - [cve-lookup](cve-lookup.md), [kev-check](kev-check.md): on the `services`.
-- [snmp-check](snmp-check.md): the other protocol with which network devices
+- snmp-check: the other protocol with which network devices
   describe themselves.
 - [risk-score](risk-score.md), [remediation-advisor](remediation-advisor.md),
-  [compliance-map](compliance-map.md): to sort, fix and map the findings.
+  compliance-map: to sort, fix and map the findings.

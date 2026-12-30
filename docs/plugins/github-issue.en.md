@@ -14,7 +14,7 @@ deserve a separate plugin (future work).
 ## Input
 
 Port `findings` (type `findings`), required: same as
-[jira-ticket](jira-ticket.md#ingresso). Findings are processed in order of
+jira-ticket. Findings are processed in order of
 decreasing severity.
 
 ## Configuration
@@ -35,7 +35,7 @@ decreasing severity.
 | `max_findings` | integer | 200 | Maximum 2000. Each one costs a search request |
 | `dry_run` | boolean | false | Searches but does not write |
 | `allow_insecure_http` | boolean | false | Lab only |
-| `ca_file`, `server_name`, `insecure_skip_verify` | | | As in [jira-ticket](jira-ticket.md#configurazione), for an Enterprise Server with an internal CA |
+| `ca_file`, `server_name`, `insecure_skip_verify` | | | As in jira-ticket, for an Enterprise Server with an internal CA |
 | `retries` | integer | 2 | Maximum 5. Retries on 429 and 5xx |
 | `timeout_ms` | integer | 120000 | Maximum 300000 |
 
@@ -70,7 +70,7 @@ and `checkmate-sev-<severity>`, and in the body a hidden marker:
   per minute) and indexes with some delay: an issue just created may not be
   found by the run that follows immediately after.
 
-The decisions are those of [jira-ticket](jira-ticket.md#deduplicazione), plus
+The decisions are those of jira-ticket, plus
 `on_closed: reopen`, which reopens the closed issue, rewrites its title and
 body and leaves a comment.
 
@@ -117,8 +117,8 @@ In the node: `token_env: GITHUB_ISSUE_TOKEN`.
 
 ## Security
 
-- **Secret-host binding**: the token goes only to the `base_url` host; `api.github.com`, the default, is always allowed. The variable must be bound to the host in `PLUGIN_SECRET_HOSTS` (`NAME@host`, see [SECURITY](../SECURITY.md#legame-segreto-host)): without a binding the secret is not sent and the node fails.
-The notes from [jira-ticket](jira-ticket.md#sicurezza) apply: token only from
+- **Secret-host binding**: the token goes only to the `base_url` host; `api.github.com`, the default, is always allowed. The variable must be bound to the host in `PLUGIN_SECRET_HOSTS` (`NAME@host`, see [SECURITY](../SECURITY.md)): without a binding the secret is not sent and the node fails.
+The notes from jira-ticket apply: token only from
 an environment variable and never in outputs or errors, `base_url` to be
 limited with `GITHUB_ISSUE_ALLOWED_HOSTS`, netguard, no redirects, `https`
 mandatory, responses read for at most 2 MiB (searches) and 256 KiB, and
@@ -181,8 +181,8 @@ subdomain-enum ──subdomain──▶ http-headers ──findings──▶ col
 
 ## See also
 
-[jira-ticket](jira-ticket.md) for Jira, [finding-filter](finding-filter.md)
+jira-ticket for Jira, [finding-filter](finding-filter.md)
 for the exceptions before the tickets, [collect](collect.md) for the findings
-of one cycle, [siem-forward](siem-forward.md) for one event per finding,
-[ticket-sync](ticket-sync.md) to close and reopen issues from the events of
+of one cycle, siem-forward for one event per finding,
+ticket-sync to close and reopen issues from the events of
 [finding-events](finding-events.md).

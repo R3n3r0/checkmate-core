@@ -127,7 +127,7 @@ and you would get no finding: with `insecure_tls` the headers are read anyway.
 The certificate must be checked separately with [tls-check](tls-check.md).
 [finding-filter](finding-filter.md) removes the accepted exceptions (for
 example a CSRF cookie that must stay readable by the page, hence without
-`HttpOnly`) and [jira-ticket](jira-ticket.md) opens a ticket for the rest.
+`HttpOnly`) and jira-ticket opens a ticket for the rest.
 
 ```
 http-headers ──findings──▶ finding-filter ──kept──▶ jira-ticket
@@ -158,7 +158,7 @@ http-headers ──findings──▶ risk-score ──▶ markdown-report
 Without `url`, the URL comes from the upstream node:
 [subdomain-enum](subdomain-enum.md) sends one subdomain per round (a bare
 name, so `https://` is assumed), `http-headers` runs once for each, `collect`
-gathers the findings and [compliance-map](compliance-map.md) maps them back to
+gathers the findings and compliance-map maps them back to
 the framework controls.
 
 ```
@@ -231,6 +231,6 @@ indicate a port, connects to 443.
   the same URL.
 - [subdomain-enum](subdomain-enum.md): to check all the subdomains.
 - [remediation-advisor](remediation-advisor.md),
-  [compliance-map](compliance-map.md), [risk-score](risk-score.md),
-  [finding-filter](finding-filter.md), [jira-ticket](jira-ticket.md),
+  compliance-map, [risk-score](risk-score.md),
+  [finding-filter](finding-filter.md), jira-ticket,
   [markdown-report](markdown-report.md): to process the findings downstream.

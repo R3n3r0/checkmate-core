@@ -246,7 +246,7 @@ pulsante che applica la configurazione.
 
 ## Sicurezza
 
-Il confine di fiducia è descritto in [SECURITY.md](../SECURITY.md#nodo-agente-le-tool-call-le-sceglie-un-llm).
+Il confine di fiducia è descritto in [SECURITY.md](../SECURITY.md).
 In breve: il modello è considerato non fidato. Contano `allowed_tools`
 (niente `llm`, niente `alert`, niente `exploit`, mai l'agente stesso),
 `targets` verificato su ogni argomento-bersaglio, lo schema degli argomenti

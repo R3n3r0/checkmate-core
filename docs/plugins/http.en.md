@@ -174,7 +174,7 @@ A heartbeat at the end of the run, with a fixed body:
 
 ## Security
 
-- **Secret-host binding**: as an alternative to `HTTP_SECRET_HOSTS`, bindings also apply from `PLUGIN_SECRET_HOSTS`, with the same forms as the other plugins. The variable must be bound to the host in `PLUGIN_SECRET_HOSTS` (`NAME@host`, see [SECURITY](../SECURITY.md#legame-segreto-host)): without a binding the secret does not go out and the node fails.
+- **Secret-host binding**: as an alternative to `HTTP_SECRET_HOSTS`, bindings also apply from `PLUGIN_SECRET_HOSTS`, with the same forms as the other plugins. The variable must be bound to the host in `PLUGIN_SECRET_HOSTS` (`NAME@host`, see [SECURITY](../SECURITY.md)): without a binding the secret does not go out and the node fails.
 - Connections go through netguard: no cloud metadata endpoints and no
   link-local, not even through a redirect or a DNS that changes its answer.
   With `NETGUARD_BLOCK_PRIVATE=1`, loopback and private networks are blocked too.
@@ -193,5 +193,5 @@ A heartbeat at the end of the run, with a fixed body:
 [map-fields](map-fields.md) and [template](template.md) to prepare the
 body, [merge](merge.md) to send two branches together. For destinations
 that have a dedicated plugin, prefer it: `notify`,
-[jira-ticket](jira-ticket.md), [github-issue](github-issue.md),
-[siem-forward](siem-forward.md).
+jira-ticket, [github-issue](github-issue.md),
+siem-forward.

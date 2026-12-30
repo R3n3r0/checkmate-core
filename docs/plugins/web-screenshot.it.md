@@ -11,7 +11,7 @@ docker build -t checkmate --build-arg WEB_SCREENSHOT=1 .
 ```
 
 e senza quell'argomento il binario del plugin non è nell'immagine (circa
-300 MB in meno). Vedi [DOCKER.md](../DOCKER.md#chromium-per-web-screenshot).
+300 MB in meno). Vedi [DOCKER.md](../DOCKER.md).
 
 ## Cosa fa
 
@@ -22,12 +22,12 @@ discovery trova, la pagina di default di un server, un pannello di
 amministrazione, un sito dimenticato o compromesso.
 
 È una **vista**, non uno scanner: non emette finding. I pannelli esposti e le
-pagine di login li riconosce [auth-surface](auth-surface.md) (decisione della
-[roadmap](../ROADMAP-PLUGINS.md#3-deduplica-e-decisioni-trasversali)); qui c'è
+pagine di login li riconosce auth-surface (decisione della
+[roadmap](../ROADMAP-PLUGINS.md)); qui c'è
 solo l'immagine.
 
 È stato promosso dal tier «Da valutare» della
-[roadmap](../ROADMAP-PLUGINS.md#44-tier-da-valutare-rischio-costo-o-fonte-incerta)
+[roadmap](../ROADMAP-PLUGINS.md)
 alle tre condizioni scritte lì.
 
 1. **Proxy netguard.** Chromium apre le connessioni da sé: senza un proxy
@@ -111,7 +111,7 @@ una config non valida.
 ## Finding
 
 Nessuno: web-screenshot è una vista. Per i finding sulle stesse pagine,
-[auth-surface](auth-surface.md) (login e pannelli esposti),
+auth-surface (login e pannelli esposti),
 [web-fingerprint](web-fingerprint.md) (tecnologie e fine del supporto),
 [http-headers](http-headers.md) e [web-misconfig](web-misconfig.md).
 
@@ -143,7 +143,7 @@ subdomain-enum ──▶ surface-scope ──urls──▶ web-screenshot
 Due console di amministrazione interne con un certificato autofirmato:
 `ignore_tls_errors` le fotografa lo stesso, e con JavaScript spento il browser
 non esegue il codice dei pannelli. La pagina intera, in PNG.
-[auth-surface](auth-surface.md) sugli stessi indirizzi dice se il pannello è
+auth-surface sugli stessi indirizzi dice se il pannello è
 esposto senza protezioni.
 
 ```
@@ -217,7 +217,7 @@ strati:
 
 - [surface-scope](surface-scope.md) (`urls`), [web-crawl](web-crawl.md)
   (`page`): da dove arrivano le URL.
-- [auth-surface](auth-surface.md): i finding sui pannelli e i login che le
+- auth-surface: i finding sui pannelli e i login che le
   immagini mostrano.
 - [web-fingerprint](web-fingerprint.md), [http-headers](http-headers.md),
   [web-misconfig](web-misconfig.md): gli altri controlli sulle stesse pagine.

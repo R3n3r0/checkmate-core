@@ -57,7 +57,7 @@ diventa, una volta sola:
 
 Collegato all'uscita `findings` di uno scanner, `out` è una lista di liste di
 finding: i nodi che leggono finding ([markdown-report](markdown-report.md),
-[risk-score](risk-score.md), [jira-ticket](jira-ticket.md)…) la accettano
+[risk-score](risk-score.md), jira-ticket…) la accettano
 così com'è.
 
 ## Esempi
@@ -84,7 +84,7 @@ Un confronto con una tabella di attesi: `collect` raccoglie i `result` di
 `port-scan`, un secondo `csv` in modo `table` dà gli attesi, ed `expect` li
 confronta una volta sola. I nodi oltre collect possono ricevere dati anche
 da fuori dal ciclo; le regole complete dei cicli sono in
-[Iterazioni](../plugin-dev/02-contract.md#iterazioni-items-itemsport-e-collects).
+[Iterazioni](../plugin-dev/02-contract.md).
 
 ## Limiti
 

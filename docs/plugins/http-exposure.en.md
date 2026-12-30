@@ -167,7 +167,7 @@ With a path in the URL the paths are appended to it
 always live at the root, are not requested here. `checks` limits the scan to
 repositories, secrets and dumps, all of `high` severity.
 [finding-filter](finding-filter.md) removes any accepted exceptions and
-[jira-ticket](jira-ticket.md) opens a ticket for each exposed resource.
+jira-ticket opens a ticket for each exposed resource.
 
 ```
 http-exposure ──findings──▶ finding-filter ──kept──▶ jira-ticket
@@ -293,5 +293,5 @@ must be listed in `PLUGIN_ENV_ALLOW`.
 - [tls-check](tls-check.md): the site's certificate.
 - [subdomain-enum](subdomain-enum.md): to check all the subdomains.
 - [risk-score](risk-score.md), [finding-filter](finding-filter.md),
-  [remediation-advisor](remediation-advisor.md), [jira-ticket](jira-ticket.md),
+  [remediation-advisor](remediation-advisor.md), jira-ticket,
   [markdown-report](markdown-report.md): to process the findings downstream.

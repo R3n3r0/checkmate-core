@@ -112,7 +112,7 @@ nodo a monte dentro il JSON del flow e si tratta come dato non fidato:
 
 - tipi ammessi: `application/pdf` (il contenuto deve cominciare con
   `%PDF-`), `text/html`, `text/csv`, `application/json` (deve essere un
-  JSON valido: è la SBOM di [sbom-generate](sbom-generate.md)),
+  JSON valido: è la SBOM di sbom-generate),
   `application/zip` (il pacchetto di evidence-pack, deve cominciare con
   `PK\x03\x04`); gli altri fanno fallire il nodo;
 - al massimo 10 MiB decodificati (la lunghezza del base64 si controlla prima
@@ -263,7 +263,7 @@ risolvono in PagerDuty o con l'auto-resolve del servizio.
 `counts` ha sempre le cinque gravità; `findings` ha al massimo `max_items`
 elementi, con `port`, `protocol`, `detail` (≤ 1000 caratteri) e
 `references` solo se ci sono. Le evidenze non partono: per mandare i finding
-completi a un SIEM c'è [siem-forward](siem-forward.md), che firma anche le
+completi a un SIEM c'è siem-forward, che firma anche le
 richieste.
 
 ## Il messaggio dell'allarme
@@ -324,7 +324,7 @@ non è valida: una notifica persa in silenzio è peggio di nessuna notifica.
 - **Legame segreto-host**: la password di `smtp_password_env` va solo a uno
   `smtp_host` a cui l'operatore l'ha legata in `PLUGIN_SECRET_HOSTS`
   (`NOTIFY_SMTP_PW@smtp.example.com`, vedi
-  [SECURITY](../SECURITY.md#legame-segreto-host)); senza legame la mail non
+  [SECURITY](../SECURITY.md)); senza legame la mail non
   parte. `url_env` non serve legarla: la variabile contiene la URL intera,
   host compreso. La routing key di PagerDuty va solo a PagerDuty.
 - Gli errori non riportano la URL (quelle di Slack contengono il token); del

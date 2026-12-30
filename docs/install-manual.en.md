@@ -81,7 +81,7 @@ DB_PASSWORD=change-me
 
 The tables are created and migrated automatically at startup. The same backup
 file restores across all three dialects — see the
-[Docker guide](DOCKER.md#postgres-and-mysql) and
+[Docker guide](DOCKER.md) and
 [Operations](OPERATIONS.md) for details.
 
 ## Exposing the server

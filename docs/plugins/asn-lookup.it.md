@@ -46,7 +46,7 @@ rifiutati con un errore.
 
 | Porta | Tipo | Contenuto |
 |---|---|---|
-| ingresso `assets` | `any` | IP o nomi, nelle forme di [dnsbl-check](dnsbl-check.md#ingresso) |
+| ingresso `assets` | `any` | IP o nomi, nelle forme di [dnsbl-check](dnsbl-check.md) |
 | ingresso `findings` | `findings` | Finding da cui prendere gli asset. Passano a valle invariati |
 | uscita `result` | `any` | Una riga per asset e IP: `asset`, `ip`, `asn` (`AS3333`, più ASN separati da spazio), `holder`, `prefix`, `country`, `status`, `reason` |
 | uscita `findings` | `findings` | I finding in ingresso più i finding `exposure`. Assente se una richiesta è fallita |
@@ -84,7 +84,7 @@ Togliere la regola chiude i finding `exposure` aperti al run successivo: il
 controllo è fatto e non trova nulla.
 
 I finding in ingresso passano invariati. Le regole del passaggio sono in
-[kev-check: Passaggio dei finding e proprietà](kev-check.md#passaggio-dei-finding-e-proprietà).
+[kev-check: Passaggio dei finding e proprietà](kev-check.md).
 
 ## Esempi
 
@@ -171,7 +171,7 @@ nmap-scan ──findings──▶ asn-lookup ──findings──▶ markdown-re
 ## Plugin collegati
 
 - [dnsbl-check](dnsbl-check.md), [threat-intel](threat-intel.md),
-  [shodan-host](shodan-host.md): reputazione ed esposizione degli stessi
+  shodan-host: reputazione ed esposizione degli stessi
   asset, con gli stessi ingressi.
 - [subdomain-enum](subdomain-enum.md): per scoprire gli asset da controllare.
 - [risk-score](risk-score.md), [markdown-report](markdown-report.md): per

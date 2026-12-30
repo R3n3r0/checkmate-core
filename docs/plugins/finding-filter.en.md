@@ -33,13 +33,13 @@ findings, that changes the list for downstream nodes (notifications, tickets).
 To decide on a specific finding, after looking at it, there is the console
 triage (accepted risk with expiry, false positive), which changes the
 dashboard, SLA deadlines and `sla-breaches` but not the run's list: see "Triage"
-in [03-findings.md](../plugin-dev/03-findings.md#il-triage).
+in [03-findings.md](../plugin-dev/03-findings.md).
 
 ## Why the list goes out on `kept` and not on `findings`
 
 The host reads the findings only from the port named `findings`, and whoever
 emits it becomes the owner of the fingerprints it contains (see
-[03-findings.md](../plugin-dev/03-findings.md#plugin-che-arricchiscono-o-analizzano-i-finding)).
+[03-findings.md](../plugin-dev/03-findings.md)).
 If the filter emitted the filtered list there:
 
 - **suppression**: the suppressed findings would appear "not seen" by the
@@ -106,7 +106,7 @@ that names the rule.
 |---|---|---|
 | input `findings` | `findings` | Findings to filter (required) |
 | input `findings_b`, `findings_c` | `findings` | Other branches |
-| input `rules` | `rules` | Rules produced by another node, for example `vex_rules` from [csaf-advisory](csaf-advisory.md) (the vendor's VEX statements). Same shape and same validation as the config ones (reason required, expiry for `suppress`); they are applied after them |
+| input `rules` | `rules` | Rules produced by another node, for example `vex_rules` from csaf-advisory (the vendor's VEX statements). Same shape and same validation as the config ones (reason required, expiry for `suppress`); they are applied after them |
 | output `kept` | `findings` | The filtered list |
 | output `suppressed` | `suppressed` | The suppressed findings (with `fingerprint`) and `suppressed_rule`, `suppressed_reason`, `suppressed_owner`, `suppressed_expires` |
 | output `expired_rules` | `rules` | The expired rules: `rule` (index), `action`, `reason`, `owner`, `expires`, `match`, `would_match`. **Absent** if no rule has expired |
@@ -164,6 +164,6 @@ in the plugin detail already contain it in this shape.
 ## See also
 
 [risk-score](risk-score.md), [markdown-report](markdown-report.md),
-[jira-ticket](jira-ticket.md), [github-issue](github-issue.md) and
-[siem-forward](siem-forward.md), the nodes to place after `kept`;
+jira-ticket, [github-issue](github-issue.md) and
+siem-forward, the nodes to place after `kept`;
 [filter](filter.md) and [list-ops](list-ops.md) for data that is not findings.

@@ -32,11 +32,11 @@ type Plugin interface {
 | `Outputs` | `outputs` | `[]Port` | Output ports | Flow: edges from existing ports |
 | `UI` | `ui` | `ResultUI` | How the console shows the result | — |
 | `Requires` | `requires` | `[]string` | System commands the plugin needs (e.g. `nmap`) | Host, after the handshake: they must exist and be executable in the plugin's rootfs, otherwise the plugin is not loaded |
-| `Capabilities` | `capabilities` | `[]string` | Linux capabilities the plugin needs: only `CAP_NET_BIND_SERVICE` and `CAP_NET_RAW` | Host, at install time: a capability outside this list rejects the plugin. The plugin receives the others only if an administrator grants them ([05-sandbox.md](05-sandbox.md#capability-per-plugin)) |
+| `Capabilities` | `capabilities` | `[]string` | Linux capabilities the plugin needs: only `CAP_NET_BIND_SERVICE` and `CAP_NET_RAW` | Host, at install time: a capability outside this list rejects the plugin. The plugin receives the others only if an administrator grants them ([05-sandbox.md](05-sandbox.md)) |
 | `Collects` | `collects` | bool | The node closes an iteration: it runs once at the end and receives lists | Flow engine |
 | `State` | `state` | bool | The plugin uses the node's [persistent state](#persistent-state): it receives `Input.State` and may return `Output.State` | Workflows service: without the declaration an `Output.State` makes the node fail |
 | `Context` | `context` | `[]string` | Read-only contexts requested from the host beyond the port data; today only `asset_meta` ([asset_meta context](#asset_meta-context)) | Registry: unknown values are stripped |
-| `NetguardProxy` | `netguard_proxy` | bool | The plugin launches tools that do networking on their own and requests a netguard proxy for every execution: the URL arrives in `Input.Proxy` ([05-sandbox.md](05-sandbox.md#proxy-netguard-per-gli-strumenti-esterni)) | Host: starts and shuts down the proxy around each Execute |
+| `NetguardProxy` | `netguard_proxy` | bool | The plugin launches tools that do networking on their own and requests a netguard proxy for every execution: the URL arrives in `Input.Proxy` ([05-sandbox.md](05-sandbox.md)) | Host: starts and shuts down the proxy around each Execute |
 | `RawNetwork` | `raw_network` | bool | The plugin does networking outside netguard too: raw sockets, hand-crafted packets, external tools launched without the netguard proxy (nmap). The [authorized scopes](#authorized-scopes-and-netguard) do not apply to those connections | Policy: with the team in `enforce` the node starts only if the pre-flight target check is clean, otherwise the `targets:outside-netguard` rule applies |
 | `Effects` | `effects` | `[]Effect` | What the plugin does outside its process: networks, disturbing the target, everyone's data, external writes, secrets ([Effects](#effects)) | Registry: unknown values and duplicates stripped, `none` together with others discarded. Without effects the plugin is treated as `net:public` + `net:private` + `intrusive`. It is used by team access (`reads:all-data`) and by the policy; a plugin that does more than it declares is stopped by netguard and the sandbox |
 
@@ -252,7 +252,7 @@ plugin does not send code to the browser: only data.
 | `severity` | `{"severity": "high", "title": "...", "text": "..."}` | `severity` required, the others optional |
 | `text` | `{"text": "..."}` | |
 | `json` | ignored | The console shows `Output.Data` formatted |
-| `graph` | `{"nodes": [{"id", "label", "kind"}], "edges": [{"source", "target", "type"}]}` or `{"relations": [...]}` | The console draws the graph (nodes and edges, with the type on the edge). With `relations` (the schema of [03-findings.md](03-findings.md#relazioni)) the nodes are derived from the fingerprints. At most 500 nodes and 2000 edges: beyond that, or without nodes, the console falls back to JSON. `findingkit.RenderGrafo` produces the first shape from a list of relations |
+| `graph` | `{"nodes": [{"id", "label", "kind"}], "edges": [{"source", "target", "type"}]}` or `{"relations": [...]}` | The console draws the graph (nodes and edges, with the type on the edge). With `relations` (the schema of [03-findings.md](03-findings.md)) the nodes are derived from the fingerprints. At most 500 nodes and 2000 edges: beyond that, or without nodes, the console falls back to JSON. `findingkit.RenderGrafo` produces the first shape from a list of relations |
 | `gallery` | `{"rows": [{"url", "error", ...}], "images": [{"url", "final_url", "title", "status", "content_type", "base64"}]}` | Images (web-screenshot). The console shows only `image/png` and `image/jpeg` with the right signature in the first bytes, as `data:` URIs, at most 50 images of 3 MiB; the rows with `error` below the images. Without images or errors it falls back to JSON |
 
 If `Render` does not have the expected shape (for example a table without rows), the
@@ -701,4 +701,4 @@ What whoever writes a plugin must do:
 another version, both in the handshake and in the manifest. It changes only with
 incompatible changes to the contract or the protocol: adding an optional field
 to the manifest does not change it, because old plugins omit it and
-JSON ignores it. See [07-packaging.md](07-packaging.md#versioni-e-compatibilità).
+JSON ignores it. See [07-packaging.md](07-packaging.md).

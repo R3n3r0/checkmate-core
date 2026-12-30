@@ -50,7 +50,7 @@ mai una URL con credenziali, path o query.
 `result` contiene `host`, `port`, `sni`, `reachable`, `error`, `tls_version`,
 `cipher_suite`, `subject`, `issuer`, `sans`, `serial`, `fingerprint_sha256` e
 `fingerprint_sha1` (impronte del certificato foglia, che
-[cti-ioc-match](cti-ioc-match.md) confronta con gli indicatori x509), `not_before`,
+cti-ioc-match confronta con gli indicatori x509), `not_before`,
 `not_after`, `days_left`, `key_type`, `key_bits`, `signature_algorithm`,
 `chain_valid`, `chain_error`, `hostname_valid`, `hostname_error`, `chain`
 (al massimo 10 certificati), `tls10` e `tls11` (`{accepted, detail}`) e

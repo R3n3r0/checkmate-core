@@ -58,7 +58,7 @@ the node's result all the same. To pass the whole lists downstream
 (`subdomains`, `findings`), set `iterate: false`.
 
 The name arrives as a string, so [nmap-scan](nmap-scan.md),
-[tls-check](tls-check.md), [ssh-audit](ssh-audit.md), [reach](reach.md) and
+[tls-check](tls-check.md), ssh-audit, [reach](reach.md) and
 the plugins with an `assets` input ([dnsbl-check](dnsbl-check.md),
 [asn-lookup](asn-lookup.md), [threat-intel](threat-intel.md)) use it without
 `host_path`.

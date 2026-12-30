@@ -15,7 +15,7 @@ Compone un **grafo di esposizione** e ci cerca i **percorsi d'attacco
 dall'internet ai crown jewel**:
 
 - i **nodi** sono gli host dei finding, le entità delle
-  [relazioni](../plugin-dev/03-findings.md#relazioni) (servizi, workload,
+  [relazioni](../plugin-dev/03-findings.md) (servizi, workload,
   immagini, identità, ruoli, bucket...), le zone di rete della config e
   l'origine, `internet`;
 - i **finding** non sono nodi: sono le **debolezze** dell'entità a cui
@@ -145,7 +145,7 @@ run e l'altro cambia dettaglio ed evidence, non il finding. Un percorso che
 attraversa un altro entry point (arrivandoci non più forte di come ci si
 arriva dall'internet) lascia il posto a quello che parte da lì.
 
-È un kind derivato ([03-findings](../plugin-dev/03-findings.md#i-quattro-modelli)):
+È un kind derivato ([03-findings](../plugin-dev/03-findings.md)):
 il nodo non riemette i finding da cui parte, che restano dello scanner. Il
 percorso nasce al primo run che lo trova e si risolve al primo run riuscito
 in cui non c'è più: la debolezza è corretta o segnata nel triage, l'host non
@@ -167,7 +167,7 @@ permette di applicarne la config al nodo.
 Con un trigger cron ogni notte il nodo ricostruisce il grafo dallo storico di
 tutti i workflow e dalle relazioni materializzate. Bersagli sono gli host con
 criticità high o critical. [finding-filter](finding-filter.md) tiene i
-percorsi critical e [jira-ticket](jira-ticket.md) apre un issue per percorso,
+percorsi critical e jira-ticket apre un issue per percorso,
 senza doppioni: la key resta la stessa finché il percorso esiste.
 
 ```
@@ -197,7 +197,7 @@ api-surface ──findings, relations──▶ exposure-graph ──findings─�
 
 Gli host pubblici della DMZ con debolezze high raggiungono gli altri host
 della stessa zona: i percorsi verso gli host con tag `crown-jewel` passano a
-[llm-triage](llm-triage.md), che li spiega, e [notify](notify.md) li manda per
+llm-triage, che li spiega, e [notify](notify.md) li manda per
 email.
 
 ```
@@ -207,7 +207,7 @@ exposure-graph ──findings──▶ llm-triage ──▶ notify (channel: ema
 ### Dal cluster alla CVE sfruttata (R5)
 
 Con l'inventario Kubernetes (k8s-audit, che esporta `relations`), le CVE
-delle immagini ([container-scan](container-scan.md), [kev-check](kev-check.md))
+delle immagini (container-scan, [kev-check](kev-check.md))
 e `target_kinds: ["workload", "secret"]`, il nodo risponde alla domanda "in
 produzione girano immagini con CVE KEV dietro un LoadBalancer pubblico?":
 il percorso è internet → service → workload, e il workload eredita le CVE
@@ -255,16 +255,16 @@ dell'immagine che esegue.
 
 ## Plugin collegati
 
-- [shodan-host](shodan-host.md), [surface-scope](surface-scope.md),
-  [edge-shield](edge-shield.md), [cloud-inventory](cloud-inventory.md):
+- shodan-host, [surface-scope](surface-scope.md),
+  [edge-shield](edge-shield.md), cloud-inventory:
   i finding che rendono un host un entry point.
 - [api-surface](api-surface.md): relazioni sito → API → operazioni. Gli
   inventari Kubernetes e cloud della roadmap (k8s-audit, cspm-check) emettono
   le relazioni fra workload, nodi, identità e risorse.
-- [asset-meta-sync](asset-meta-sync.md), [cmdb-import](cmdb-import.md):
+- [asset-meta-sync](asset-meta-sync.md), cmdb-import:
   criticità e tag degli host, cioè i crown jewel.
-- [finding-filter](finding-filter.md), [jira-ticket](jira-ticket.md),
-  [notify](notify.md), [llm-triage](llm-triage.md): consegna e spiegazione dei
+- [finding-filter](finding-filter.md), jira-ticket,
+  [notify](notify.md), llm-triage: consegna e spiegazione dei
   percorsi.
 - [finding-correlate](finding-correlate.md), [risk-score](risk-score.md):
   correlazioni e priorità per host del run corrente, complementari ai

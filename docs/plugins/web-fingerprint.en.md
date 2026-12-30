@@ -149,7 +149,7 @@ web-fingerprint ──services──▶ cve-lookup ──findings──▶ kev-c
 [web-crawl](web-crawl.md) sends one page per round; web-fingerprint recognizes
 the technologies of each and, with the embedded table and no network, emits
 `eol-software` for the expired versions. [finding-filter](finding-filter.md)
-removes the accepted exceptions and [jira-ticket](jira-ticket.md) opens a
+removes the accepted exceptions and jira-ticket opens a
 ticket for each.
 
 ```
@@ -163,7 +163,7 @@ web-crawl ──page──▶ web-fingerprint ──findings──▶ finding-fi
 ```
 
 With `min_confidence` 80 only the technologies declared by a header, a meta
-generator or a bundle header remain. [compliance-map](compliance-map.md) maps
+generator or a bundle header remain. compliance-map maps
 `web-technology` and `eol-software` to the software inventory and supported
 software controls.
 
@@ -231,11 +231,11 @@ web-fingerprint ──technologies──▶ filter ──▶ nuclei-scan (tags: 
 
 - [web-crawl](web-crawl.md): to analyze every page of a site.
 - [cve-lookup](cve-lookup.md), [kev-check](kev-check.md),
-  [epss-score](epss-score.md), [exploit-intel](exploit-intel.md),
+  [epss-score](epss-score.md), exploit-intel,
   [risk-score](risk-score.md): the CVE chain on the `services` output.
 - [banner-grab](banner-grab.md) and [nmap-scan](nmap-scan.md): the same for
   non-HTTP services.
 - [http-headers](http-headers.md): flags the versions revealed in the headers.
 - [nuclei-scan](nuclei-scan.md): templates targeted at the technologies found.
 - [remediation-advisor](remediation-advisor.md),
-  [compliance-map](compliance-map.md), [jira-ticket](jira-ticket.md).
+  compliance-map, jira-ticket.

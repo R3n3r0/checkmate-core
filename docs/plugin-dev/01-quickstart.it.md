@@ -30,7 +30,7 @@ Opzioni del generatore:
 | Flag | Default | Significato |
 |---|---|---|
 | `-name` | — | Nome del plugin in kebab-case (`my-check`), al massimo 64 caratteri. Diventa `Manifest.Name` |
-| `-category` | — | Una delle categorie di [02-contract.md](02-contract.md#category) |
+| `-category` | — | Una delle categorie di [02-contract.md](02-contract.md) |
 | `-dir` | `plugins/<nome con _>` | Directory da creare |
 | `-findings` | spento | Aggiunge l'uscita `findings` e un finding d'esempio |
 | `-module` | `go-va-continous-scanner` | Modulo che contiene `plugincontract`, per i plugin fuori da questo repository |
@@ -164,7 +164,7 @@ Le porte e i campi di `constant` si leggono da `GET /api/plugins`, come per
 ogni plugin. La risposta del run contiene lo stato del run e un `node_runs`
 per ogni esecuzione di nodo: `my-check` compare tre volte, con `iteration`
 `0`, `1`, `2`, e `collect` una volta sola con la lista dei tre `result`. Come
-funzionano iterazioni e raccolte: [02-contract.md](02-contract.md#iterazioni-items-itemsport-e-collects).
+funzionano iterazioni e raccolte: [02-contract.md](02-contract.md).
 
 Lo stesso workflow si disegna dalla console web su <http://localhost:8080/>:
 il form del nodo `my-check` è generato da `configSchema`.

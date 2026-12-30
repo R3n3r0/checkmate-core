@@ -43,7 +43,7 @@ cliente dell'hosting.
    `max_rdap` richieste per run, una ogni 250 ms.
 3. **Cloud.** Prefissi e IP sono etichettati con il provider, il servizio e
    la regione dagli elenchi di
-   [plugins/cloudranges](../PLUGINS.md#librerie-condivise) (AWS, GCP, Azure,
+   [plugins/cloudranges](../PLUGINS.md) (AWS, GCP, Azure,
    Cloudflare, Fastly, Oracle; `cloud_providers` per restringere,
    `cloud_ranges_offline` per lo snapshot incorporato).
 4. **Indirizzi dei blocchi piccoli.** I prefissi IPv4 da `/ptr_max_prefix`
@@ -229,9 +229,9 @@ netblock-recon ──result──▶ markdown-report
 
 - [surface-scope](surface-scope.md): dove vanno sempre nomi e IP.
 - [asn-lookup](asn-lookup.md): il percorso inverso, da un IP al suo ASN.
-- [subdomain-enum](subdomain-enum.md), [ct-monitor](ct-monitor.md): la
+- [subdomain-enum](subdomain-enum.md), ct-monitor: la
   discovery dai nomi.
-- [dangling-dns](dangling-dns.md), [cloud-inventory](cloud-inventory.md): gli
+- [dangling-dns](dangling-dns.md), cloud-inventory: gli
   IP cloud.
 - [port-scan](port-scan.md), [finding-events](finding-events.md),
   [markdown-report](markdown-report.md).

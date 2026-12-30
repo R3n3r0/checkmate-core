@@ -159,13 +159,13 @@ installano caricando il binario (`POST /api/plugins/install`).
 | `/var/lib/mysql` (servizio `mysql`) | `mysql-data` | Profilo `mysql` |
 
 Il backup di un'istanza è il backup del database (vedi
-[OPERATIONS.md](OPERATIONS.md#backup-e-ripristino)) più `secret.key` e
+[OPERATIONS.md](OPERATIONS.md)) più `secret.key` e
 `plugins/` di `/data`.
 
 ## Variabili d'ambiente
 
-Tutte quelle del server (elenco nel [README](../README.md#configurazione)) e
-in [.env.example](../.env.example), con questi default nell'immagine:
+Tutte quelle del server (elenco nel [README](https://github.com/R3n3r0/checkmate-core/blob/main/README.md)) e
+in [.env.example](https://github.com/R3n3r0/checkmate-core/blob/main/.env.example), con questi default nell'immagine:
 
 | Variabile | Default nell'immagine |
 |---|---|
@@ -203,7 +203,7 @@ esecuzioni di plugin/nodi contemporanee, e un **rate limiter per principal**
 sugli endpoint che avviano esecuzioni e sulla prova LLM,
 `RATE_LIMIT_AVVII_PER_MINUTO` (default 120, 0 = disattivato) con burst
 `RATE_LIMIT_AVVII_BURST`, che oltre la soglia risponde `429` con `Retry-After`.
-Entrambi in [.env.example](../.env.example).
+Entrambi in [.env.example](https://github.com/R3n3r0/checkmate-core/blob/main/.env.example).
 
 `PLUGIN_ENV_ALLOW` include `TRIVY_CACHE_DIR`, così trivy usa la cache del
 volume senza `cache_dir` nella config del nodo: chi cambia la lista deve
@@ -215,7 +215,7 @@ di Kubernetes) partono solo verso gli host a cui sono legati in
 `PLUGIN_SECRET_HOSTS`, nel `.env`: per esempio
 `PLUGIN_SECRET_HOSTS=JIRA_TOKEN@jira.example.com,SSH_PW@*.corp.example.com`.
 Non va in `PLUGIN_ENV_ALLOW`. Le forme ammesse sono in
-[SECURITY](SECURITY.md#legame-segreto-host).
+[SECURITY](SECURITY.md).
 
 Variabili dell'entrypoint:
 
@@ -260,7 +260,7 @@ trampolino ([plugin-dev/05-sandbox.md](plugin-dev/05-sandbox.md)):
 | `cap_add: SETUID`, `SETGID` | Passare a `PLUGIN_UID`/`PLUGIN_GID` (nobody) e svuotare i gruppi supplementari |
 | `cap_add: KILL` | Terminare i plugin, che girano con un altro uid (timeout, chiusura) |
 | `cap_drop: ALL` | Tutte le altre capability di default (`CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `MKNOD`, `NET_RAW`, ...) non servono: il server non legge file altrui né crea device |
-| `cap_add: NET_BIND_SERVICE`, `NET_RAW` (commentate) | Solo se un amministratore concede quella capability a un plugin ([05-sandbox.md](plugin-dev/05-sandbox.md#capability-per-plugin)): il server può dare al plugin solo ciò che ha, e un plugin con una capability che il container non ha non parte. Gli altri plugin restano senza |
+| `cap_add: NET_BIND_SERVICE`, `NET_RAW` (commentate) | Solo se un amministratore concede quella capability a un plugin ([05-sandbox.md](plugin-dev/05-sandbox.md)): il server può dare al plugin solo ciò che ha, e un plugin con una capability che il container non ha non parte. Gli altri plugin restano senza |
 | `cap_add: NET_ADMIN` (commentata) | Solo con `PLUGIN_NETNS=on` ([network namespace per esecuzione](DESIGN-SANDBOX-RETE.md)): serve all'**host** per portare su `lo` (e in futuro veth/nft) nel netns dedicato al plugin. Non la riceve nessun plugin. Non allarga la superficie oltre `SYS_ADMIN`, che il container ha già ed è strettamente più potente. Senza, l'entrypoint declassa `PLUGIN_NETNS` a `off` con un avviso (`required` invece fa fallire l'avvio) |
 | `security_opt: apparmor:unconfined` | Il profilo AppArmor `docker-default` vieta `mount`: senza, il trampolino non monta `/proc` e nessun plugin parte. Serve sugli host con AppArmor (Ubuntu, Debian); su Docker Desktop e sugli host senza AppArmor non ha effetto. In alternativa un profilo derivato da `docker-default` che ammetta `mount fstype=proc` e il remount di `/sys/fs/cgroup` |
 | `security_opt: no-new-privileges:true` | Nessun processo del container può acquisire privilegi con un binario setuid. Non intralcia il sandbox, che parte già con le capability che gli servono |
@@ -303,7 +303,7 @@ Cosa resta aperto: la rete dei plugin è quella del container (niente
 `CLONE_NEWNET`, uno scanner deve raggiungere la rete). Un plugin raggiunge
 quindi gli altri servizi della rete di compose, compreso il database: per
 questo Postgres e MySQL hanno una password, e le chiamate verso destinazioni
-scelte dall'utente passano da netguard ([05-sandbox.md](plugin-dev/05-sandbox.md#rete-in-uscita-netguard)).
+scelte dall'utente passano da netguard ([05-sandbox.md](plugin-dev/05-sandbox.md)).
 
 ## Postgres e MySQL
 
@@ -335,7 +335,7 @@ si può passare anche con `DB_PASSWORD_FILE` o un secret di docker. SQLite non
 ha password e non è toccato dal controllo.
 
 Spostare un'istanza da SQLite a Postgres o MySQL:
-[OPERATIONS.md](OPERATIONS.md#da-sqlite-a-postgres-o-mysql).
+[OPERATIONS.md](OPERATIONS.md).
 
 ## Template di nuclei e database di trivy
 
@@ -444,7 +444,7 @@ docker compose up -d
 ```
 
 - Il database si migra da sé all'avvio. Prima di un aggiornamento conviene
-  un backup ([OPERATIONS.md](OPERATIONS.md#con-docker)).
+  un backup ([OPERATIONS.md](OPERATIONS.md)).
 - I plugin dell'immagine si riallineano da soli: il record di un plugin il
   cui binario è cambiato non supera la verifica d'integrità, viene
   disabilitato (nel log una riga `SICUREZZA: plugin ... NON caricato e
@@ -456,7 +456,7 @@ docker compose up -d
 - `secret.key` resta nel volume: le impostazioni cifrate restano leggibili.
 - Su MySQL la prima partenza dopo questa versione converte le colonne di
   testo lungo da `TEXT` a `LONGTEXT` (vedi
-  [OPERATIONS.md](OPERATIONS.md#da-sqlite-a-postgres-o-mysql)): su un
+  [OPERATIONS.md](OPERATIONS.md)): su un
   database grande l'`ALTER TABLE` richiede un po' di tempo.
 
 ## Test dell'immagine
@@ -520,7 +520,7 @@ riavviarlo.
 
 **`handshake ... EOF` per un plugin installato via API.** Il binario è
 dinamico e nel rootfs non c'è libc: va compilato con `CGO_ENABLED=0`
-([05-sandbox.md](plugin-dev/05-sandbox.md#binari-statici)).
+([05-sandbox.md](plugin-dev/05-sandbox.md)).
 
 **Spazio su disco.** La build usa le cache di BuildKit (moduli Go, build
 cache, npm): `docker builder prune` le libera. Le immagini ricostruite

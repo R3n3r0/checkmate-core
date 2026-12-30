@@ -30,7 +30,7 @@ anche per i finding già aperti: le scadenze non sono salvate, si calcolano.
 I finding che una persona ha segnato nella console come **rischio
 accettato** (non scaduto) o **falso positivo** non sono mai in ritardo e il
 nodo non li emette (vedi «Il triage» in
-[03-findings](../plugin-dev/03-findings.md#il-triage)).
+[03-findings](../plugin-dev/03-findings.md)).
 
 Con un trigger cron e [notify](notify.md) a valle, il workflow avvisa ogni
 giorno (o ogni settimana) delle correzioni in ritardo.
@@ -123,7 +123,7 @@ sla-breaches ──findings──▶ notify
 {"workflow_id": 3, "kind": "cve", "max_findings": 200}
 ```
 
-Solo i finding `cve` del workflow 3. [jira-ticket](jira-ticket.md) apre un
+Solo i finding `cve` del workflow 3. jira-ticket apre un
 issue per ogni CVE in ritardo, senza doppioni: l'impronta del finding
 `sla-breach` è la stessa a ogni run.
 
@@ -173,8 +173,8 @@ sla-breaches ──findings──▶ finding-filter ──kept──▶ markdown
 
 ## Plugin collegati
 
-- [notify](notify.md), [jira-ticket](jira-ticket.md),
-  [github-issue](github-issue.md), [siem-forward](siem-forward.md):
+- [notify](notify.md), jira-ticket,
+  [github-issue](github-issue.md), siem-forward:
   consegnano i ritardi.
 - [finding-filter](finding-filter.md): rischi accettati per regola, da
   togliere prima della consegna; quelli accettati caso per caso nella

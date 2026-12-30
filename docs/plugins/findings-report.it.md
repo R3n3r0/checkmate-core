@@ -27,7 +27,7 @@ della pagina Finding crea il workflow e il trigger con i filtri correnti.
 
 Il nodo è una **vista**: non emette l'uscita `findings`, quindi non apre, non
 risolve e non diventa proprietario di nessun finding (vedi
-[I finding](../plugin-dev/03-findings.md#i-quattro-modelli)).
+[I finding](../plugin-dev/03-findings.md)).
 
 ## Configurazione
 
@@ -42,7 +42,7 @@ risolve e non diventa proprietario di nessun finding (vedi
 | `owner` | stringa | — | Proprietario esatto dell'host; `-` per gli host senza |
 | `criticality` | stringa | — | Criticità minima dell'host: `low` … `critical`; `-` per gli host senza |
 | `overdue` | booleano | `false` | Solo i finding aperti oltre la scadenza SLA |
-| `triage` | stringa | `active` | `active` esclude i finding soppressi dal [triage](../plugin-dev/03-findings.md#il-triage) (rischi accettati non scaduti e falsi positivi), come la vista predefinita della console; `all` li tiene; `suppressed` solo quelli; oppure uno stato (`none`, `acknowledged`, `accepted_risk`, `false_positive`, `fixed_pending_verification`). Vale per totali, confronto e allegato |
+| `triage` | stringa | `active` | `active` esclude i finding soppressi dal [triage](../plugin-dev/03-findings.md) (rischi accettati non scaduti e falsi positivi), come la vista predefinita della console; `all` li tiene; `suppressed` solo quelli; oppure uno stato (`none`, `acknowledged`, `accepted_risk`, `false_positive`, `fixed_pending_verification`). Vale per totali, confronto e allegato |
 | `include_resolved_days` | intero | 0 | 0–365. Aggiunge i finding risolti negli ultimi N giorni. Non con `overdue` |
 | `compare_days` | intero | 7 | 1–365. Il periodo del confronto e dei nuovi/risolti |
 | `max_findings` | intero | 500 | 1–5000. Finding elencati nell'HTML e nel PDF, dal più grave |

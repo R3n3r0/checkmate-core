@@ -156,7 +156,7 @@ web-misconfig ──findings──▶ remediation-advisor ──report──▶ 
 An internal application reached by IP: directory listing under `/app` and the
 error page, accepting the invalid certificate and following the redirect (on
 the same origin) to the landing page. [finding-filter](finding-filter.md)
-removes the accepted exceptions and [jira-ticket](jira-ticket.md) opens a
+removes the accepted exceptions and jira-ticket opens a
 ticket for each problem.
 
 ```
@@ -224,5 +224,5 @@ subdomain-enum ──subdomain──▶ web-misconfig ──findings──▶ co
 - [tls-check](tls-check.md): the site's certificate.
 - [subdomain-enum](subdomain-enum.md): to check every subdomain.
 - [risk-score](risk-score.md), [finding-filter](finding-filter.md),
-  [remediation-advisor](remediation-advisor.md), [jira-ticket](jira-ticket.md),
+  [remediation-advisor](remediation-advisor.md), jira-ticket,
   [markdown-report](markdown-report.md): to process the findings downstream.

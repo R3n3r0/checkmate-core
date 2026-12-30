@@ -10,7 +10,7 @@ read without network.
 Reads the lockfiles and dependency manifests of an application and derives the
 package inventory from them, with name, version, OSV ecosystem and purl, in the
 same shape as [package-inventory](package-inventory.md) and
-[sbom-import](sbom-import.md): wired to [osv-lookup](osv-lookup.md) it checks the
+sbom-import: wired to [osv-lookup](osv-lookup.md) it checks the
 dependencies without installing or running anything.
 
 | File | Ecosystem | What is read |
@@ -185,7 +185,7 @@ parent, appear in `summary.unresolved`; the rest go to osv-lookup with the asset
 - [osv-lookup](osv-lookup.md): searches the packages' vulnerabilities.
 - [vuln-priority-intel](vuln-priority-intel.md), [kev-check](kev-check.md),
   [epss-score](epss-score.md): prioritize the CVEs found.
-- [sbom-import](sbom-import.md), [package-inventory](package-inventory.md): the
+- sbom-import, [package-inventory](package-inventory.md): the
   other inventories in the same shape.
 - [http-exposure](http-exposure.md), [http](http.md), [extract](extract.md):
   where the lockfiles come from.

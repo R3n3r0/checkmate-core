@@ -106,4 +106,4 @@ port-scan ──result──▶ list-ops {"op": "count", "path": "open"} ──o
 
 [list-ops](list-ops.md) per filtrare dentro una lista,
 [extract](extract.md) che salta il ramo quando un campo manca,
-[llm-router](llm-router.md) per far decidere il ramo a un modello.
+llm-router per far decidere il ramo a un modello.

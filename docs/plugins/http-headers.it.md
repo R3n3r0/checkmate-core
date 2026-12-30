@@ -128,7 +128,7 @@ fallirebbe, e non si avrebbe nessun finding: con `insecure_tls` gli header si
 leggono comunque. Il certificato va verificato a parte con
 [tls-check](tls-check.md). [finding-filter](finding-filter.md) toglie le
 eccezioni accettate (per esempio un cookie CSRF che deve restare leggibile
-dalla pagina, quindi senza `HttpOnly`) e [jira-ticket](jira-ticket.md) apre un
+dalla pagina, quindi senza `HttpOnly`) e jira-ticket apre un
 ticket per il resto.
 
 ```
@@ -161,7 +161,7 @@ Senza `url`, la URL arriva dal nodo a monte:
 [subdomain-enum](subdomain-enum.md) manda un sottodominio per giro (un nome
 nudo, quindi si assume `https://`), `http-headers` gira una volta per
 ciascuno, `collect` raccoglie i finding e
-[compliance-map](compliance-map.md) li riporta ai controlli dei framework.
+compliance-map li riporta ai controlli dei framework.
 
 ```
 subdomain-enum ──subdomain──▶ http-headers ──findings──▶ collect ──▶ compliance-map
@@ -233,6 +233,6 @@ porta, si collega alla 443.
   la stessa URL.
 - [subdomain-enum](subdomain-enum.md): per controllare tutti i sottodomini.
 - [remediation-advisor](remediation-advisor.md),
-  [compliance-map](compliance-map.md), [risk-score](risk-score.md),
-  [finding-filter](finding-filter.md), [jira-ticket](jira-ticket.md),
+  compliance-map, [risk-score](risk-score.md),
+  [finding-filter](finding-filter.md), jira-ticket,
   [markdown-report](markdown-report.md): per trattare i finding a valle.

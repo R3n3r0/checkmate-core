@@ -163,7 +163,7 @@ js-secrets ──findings──▶ finding-filter ──kept──▶ notify
 [web-crawl](web-crawl.md) with `iterate` off passes the `scripts` list from
 all the pages; `site` says which site to attribute the findings to and
 `cdn_allowlist` admits the CDN where the application publishes its own bundles.
-[risk-score](risk-score.md) ranks the assets and [jira-ticket](jira-ticket.md)
+[risk-score](risk-score.md) ranks the assets and jira-ticket
 opens the tickets.
 
 ```
@@ -230,5 +230,5 @@ js-secrets ──hosts──▶ split ──out──▶ subdomain-takeover
 - [subdomain-takeover](subdomain-takeover.md), [split](split.md): for the
   hosts found.
 - [finding-filter](finding-filter.md), [notify](notify.md),
-  [jira-ticket](jira-ticket.md), [risk-score](risk-score.md),
+  jira-ticket, [risk-score](risk-score.md),
   [remediation-advisor](remediation-advisor.md): to process the findings.

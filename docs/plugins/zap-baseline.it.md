@@ -162,8 +162,8 @@ permette di applicarne la config al nodo.
 
 `zap-baseline → finding-filter → jira-ticket → ticket-sync`: spider di due
 minuti e scansione passiva sul sito pubblico; [finding-filter](finding-filter.md)
-toglie le eccezioni accettate, [jira-ticket](jira-ticket.md) apre un ticket
-per regola e path, [ticket-sync](ticket-sync.md) lo chiude quando l'avviso
+toglie le eccezioni accettate, jira-ticket apre un ticket
+per regola e path, ticket-sync lo chiude quando l'avviso
 sparisce.
 
 ### API trovate da api-surface
@@ -175,7 +175,7 @@ sparisce.
 `api-surface → zap-baseline → compliance-map → markdown-report`: l'uscita
 `spec` di api-surface arriva alla porta `spec`, e zap-baseline ne importa le
 sole operazioni GET e HEAD, così la scansione passiva vede anche gli
-endpoint che lo spider non raggiunge. [compliance-map](compliance-map.md)
+endpoint che lo spider non raggiunge. compliance-map
 porta gli avvisi sui controlli OWASP.
 
 ### Tutti i sottodomini, un sito per giro
@@ -249,6 +249,6 @@ i siti e [notify](notify.md) li consegna.
 - [web-crawl](web-crawl.md), [http-headers](http-headers.md),
   [web-misconfig](web-misconfig.md): controlli web senza strumenti esterni.
 - [nuclei-scan](nuclei-scan.md): vulnerabilità note per template.
-- [finding-filter](finding-filter.md), [jira-ticket](jira-ticket.md),
-  [compliance-map](compliance-map.md), [remediation-advisor](remediation-advisor.md):
+- [finding-filter](finding-filter.md), jira-ticket,
+  compliance-map, [remediation-advisor](remediation-advisor.md):
   il seguito dei finding `dast-alert`.

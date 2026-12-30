@@ -29,7 +29,7 @@ One operation per node:
 | `op` | see above | — | Required |
 | `path` | text | empty | Path of the list within the data. Empty = the data is the list |
 | `key` | text | empty | Element field for `where`, `dedup`, `sort`. Empty = the whole element |
-| `cmp` | `exists` \| `not_empty` \| `equals` \| `contains` \| `gt` \| `gte` \| `lt` \| `lte` | `not_empty` | `where` condition, as in [filter](filter.md#cosa-fa) |
+| `cmp` | `exists` \| `not_empty` \| `equals` \| `contains` \| `gt` \| `gte` \| `lt` \| `lte` | `not_empty` | `where` condition, as in [filter](filter.md) |
 | `value` | text | — | Comparison term for `where`: for `gt`, `gte`, `lt`, `lte` a number (`0.5`) or a severity (`high`) |
 | `fields` | object | — | For `select`: output name → path within the element |
 | `from` | integer | 0 | For `slice` |

@@ -400,5 +400,5 @@ administrator, from the Plugins page or with
 `PUT /api/plugins/:id/capabilities`; the grant ends up in the log and
 in the audit, and holds until the binary changes. The container must have the
 capability (`cap_add` in compose, commented out by default: see
-[DOCKER.md](DOCKER.md#privilegi)). Details in
-[05-sandbox](plugin-dev/05-sandbox.md#capability-per-plugin).
+[DOCKER.md](DOCKER.md)). Details in
+[05-sandbox](plugin-dev/05-sandbox.md).

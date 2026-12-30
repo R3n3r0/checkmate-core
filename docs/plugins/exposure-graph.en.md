@@ -15,7 +15,7 @@ It assembles an **exposure graph** and searches it for the **attack paths from
 the internet to the crown jewels**:
 
 - the **nodes** are the hosts of the findings, the entities of the
-  [relations](../plugin-dev/03-findings.md#relazioni) (services, workloads,
+  [relations](../plugin-dev/03-findings.md) (services, workloads,
   images, identities, roles, buckets...), the network zones of the config and
   the origin, `internet`;
 - the **findings** are not nodes: they are the **weaknesses** of the entity
@@ -144,7 +144,7 @@ one run to another changes detail and evidence, not the finding. A path that
 crosses another entry point (reaching it no stronger than one reaches it from
 the internet) yields to the one that starts from there.
 
-It is a derived kind ([03-findings](../plugin-dev/03-findings.md#i-quattro-modelli)):
+It is a derived kind ([03-findings](../plugin-dev/03-findings.md)):
 the node does not re-emit the findings it starts from, which stay the
 scanner's. The path is born at the first run that finds it and resolves at the
 first successful run in which it is gone: the weakness is fixed or marked in
@@ -167,7 +167,7 @@ you apply their config to the node.
 With a cron trigger every night the node rebuilds the graph from the history of
 all workflows and from the materialized relations. The targets are the hosts
 with high or critical criticality. [finding-filter](finding-filter.md) keeps
-the critical paths and [jira-ticket](jira-ticket.md) opens one issue per path,
+the critical paths and jira-ticket opens one issue per path,
 without duplicates: the key stays the same as long as the path exists.
 
 ```
@@ -197,7 +197,7 @@ api-surface ──findings, relations──▶ exposure-graph ──findings─�
 
 The public DMZ hosts with high weaknesses reach the other hosts of the same
 zone: the paths toward the hosts with tag `crown-jewel` go to
-[llm-triage](llm-triage.md), which explains them, and [notify](notify.md) sends
+llm-triage, which explains them, and [notify](notify.md) sends
 them by email.
 
 ```
@@ -207,7 +207,7 @@ exposure-graph ──findings──▶ llm-triage ──▶ notify (channel: ema
 ### From the cluster to the exploited CVE (R5)
 
 With the Kubernetes inventory (k8s-audit, which exports `relations`), the image
-CVEs ([container-scan](container-scan.md), [kev-check](kev-check.md)) and
+CVEs (container-scan, [kev-check](kev-check.md)) and
 `target_kinds: ["workload", "secret"]`, the node answers the question "are
 images with KEV CVEs running in production behind a public LoadBalancer?": the
 path is internet → service → workload, and the workload inherits the CVEs of
@@ -252,16 +252,16 @@ the image it runs.
 
 ## Related plugins
 
-- [shodan-host](shodan-host.md), [surface-scope](surface-scope.md),
-  [edge-shield](edge-shield.md), [cloud-inventory](cloud-inventory.md): the
+- shodan-host, [surface-scope](surface-scope.md),
+  [edge-shield](edge-shield.md), cloud-inventory: the
   findings that make a host an entry point.
 - [api-surface](api-surface.md): relations site → API → operations. The
   Kubernetes and cloud inventories on the roadmap (k8s-audit, cspm-check) emit
   the relations between workloads, nodes, identities and resources.
-- [asset-meta-sync](asset-meta-sync.md), [cmdb-import](cmdb-import.md):
+- [asset-meta-sync](asset-meta-sync.md), cmdb-import:
   criticality and tags of the hosts, that is, the crown jewels.
-- [finding-filter](finding-filter.md), [jira-ticket](jira-ticket.md),
-  [notify](notify.md), [llm-triage](llm-triage.md): delivery and explanation of
+- [finding-filter](finding-filter.md), jira-ticket,
+  [notify](notify.md), llm-triage: delivery and explanation of
   the paths.
 - [finding-correlate](finding-correlate.md), [risk-score](risk-score.md):
   correlations and priority per host of the current run, complementary to the

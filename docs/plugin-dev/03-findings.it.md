@@ -524,7 +524,7 @@ Per exposure-graph `exposes` e `routes-to` sono archi di raggiungibilità;
 `runs` fa ereditare al workload le debolezze dell'immagine; `member-of`
 collega i membri di un gruppo; tutti gli altri, compresi quelli che non
 conosce, sono archi di controllo, attraversati solo da un'entità
-compromessa (vedi la [scheda](../plugins/exposure-graph.md#cosa-fa)).
+compromessa (vedi la [scheda](../plugins/exposure-graph.md)).
 
 Un plugin può usare altri tipi in kebab-case: chi non li conosce li disegna
 come archi generici. Quelli già in uso: `has-address` (nodo → IP, di
@@ -547,7 +547,7 @@ r := findingkit.RaccogliRelazioni(in.Data, findingkit.PortaRelazioni)
 // r.Scartate, r.Doppioni, r.Oltre (oltre 20000)
 ```
 
-`RenderGrafo` produce il render della UI `graph` ([02-contract.md](02-contract.md#ui-e-render)):
+`RenderGrafo` produce il render della UI `graph` ([02-contract.md](02-contract.md)):
 la console disegna nodi e archi con il loro tipo, fino a 500 nodi e 2000
 archi.
 

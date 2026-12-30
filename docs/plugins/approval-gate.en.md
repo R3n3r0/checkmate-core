@@ -109,7 +109,7 @@ lets you apply its config to the node.
 ```
 
 The high and critical from [kev-check](kev-check.md) go through an approval
-before becoming [Jira](jira-ticket.md) issues. `pending` goes to
+before becoming Jira issues. `pending` goes to
 [notify](notify.md) (Slack) with the link to the Approvals page, where an
 operator decides after logging in. Without a decision within 24 hours the request
 expires and the tickets do not start.
@@ -206,8 +206,8 @@ sla-breaches ──findings──▶ approval-gate ──pending──▶ notify
 
 - [notify](notify.md): delivers the request (`pending`) on Slack, Teams,
   email or webhook, and the outcomes.
-- [jira-ticket](jira-ticket.md), [github-issue](github-issue.md),
-  [servicenow-ticket](servicenow-ticket.md): actions to start only
+- jira-ticket, [github-issue](github-issue.md),
+  servicenow-ticket: actions to start only
   after the approval.
 - [remediation-pr](remediation-pr.md): the plan of the remediation PRs,
   computed in dry run, opens only after the approval.

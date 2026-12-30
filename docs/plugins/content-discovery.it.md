@@ -183,7 +183,7 @@ content-discovery ──urls──▶ http-exposure ──findings──▶ noti
 
 Le categorie più gravi del dizionario, più due voci proprie
 dell'applicazione. Pochi minuti anche su un sito lento;
-[jira-ticket](jira-ticket.md) apre un ticket per ogni file trovato.
+jira-ticket apre un ticket per ogni file trovato.
 
 ```
 content-discovery ──findings──▶ finding-filter ──kept──▶ jira-ticket
@@ -235,5 +235,5 @@ content-discovery ──findings──▶ finding-filter ──kept──▶ jir
 - [nuclei-scan](nuclei-scan.md), [http-headers](http-headers.md): da
   applicare alle URL trovate.
 - [risk-score](risk-score.md), [finding-filter](finding-filter.md),
-  [jira-ticket](jira-ticket.md), [markdown-report](markdown-report.md),
+  jira-ticket, [markdown-report](markdown-report.md),
   [notify](notify.md): per trattare i finding a valle.

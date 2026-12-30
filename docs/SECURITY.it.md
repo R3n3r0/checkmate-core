@@ -119,7 +119,7 @@ deterministici nell'host:
   ammesso ha guardato ogni destinazione esatta; altrimenti escono su
   `agent_findings` e l'host non risolve nulla. Un modello manipolato può
   quindi far mancare un finding a un run (non chiamando uno strumento), ma
-  non farlo risolvere. Vedi [plugins/agent.md](plugins/agent.md#finding-e-proprietà).
+  non farlo risolvere. Vedi [plugins/agent.md](plugins/agent.md).
 - **Endpoint e chiave.** L'agente parla solo con un endpoint OpenAI o
   compatibile, scelto in Impostazioni → Modello LLM (agente) o, se lì non c'è,
   con `OPENAI_BASE_URL`/`OPENAI_API_KEY` dell'ambiente dell'host (non
@@ -149,7 +149,7 @@ provider.
 
 Endpoint, modello e chiave API dell'agente si cambiano dalla console
 (`GET`/`PUT /api/settings/llm`, `POST /api/settings/llm/test`, scheda in
-[plugins/agent.md](plugins/agent.md#modello-llm)).
+[plugins/agent.md](plugins/agent.md)).
 
 - **Chi.** Leggere: ogni ruolo autenticato (la risposta non contiene mai la
   chiave, solo se c'è e le ultime 4 cifre, nessuna per chiavi sotto i 12
@@ -330,12 +330,12 @@ di terzi: impronte, tipi ed etichette si validano quando arrivano e di nuovo
 quando si rileggono dal database, e gli attributi non entrano nei finding.
 La ricerca dei percorsi è limitata (`max_depth` ≤ 6, `max_paths`,
 `max_findings`, timeout ≤ 120 s) e non fa traffico di rete
-([scheda](plugins/exposure-graph.md#sicurezza)).
+([scheda](plugins/exposure-graph.md)).
 
 ## Approvazioni e link firmati
 
 `approval-gate@builtin` ferma un run finché una persona decide
-([scheda](plugins/approval-gate.md#sicurezza)). Le scelte:
+([scheda](plugins/approval-gate.md)). Le scelte:
 
 - dalla console decide solo chi ha il ruolo della richiesta (operator o
   admin, mai viewer) e, se il nodo elenca delle email, una sessione SSO con
@@ -406,7 +406,7 @@ apre una richiesta nella stessa tabella prima che il nodo parta. Le scelte:
 ## Capability per singolo plugin
 
 `PLUGIN_UID=0` rende root tutti i plugin; la concessione per plugin
-([05-sandbox](plugin-dev/05-sandbox.md#capability-per-plugin)) dà a un solo
+([05-sandbox](plugin-dev/05-sandbox.md)) dà a un solo
 plugin, che la dichiara, una sola capability di un elenco chiuso
 (`CAP_NET_BIND_SERVICE`, `CAP_NET_RAW`): niente `CAP_NET_ADMIN`,
 `CAP_SYS_ADMIN` o `CAP_SYS_PTRACE`, che aprono un'uscita dal sandbox. La

@@ -183,5 +183,5 @@ va elencata in `PLUGIN_ENV_ALLOW`.
   porte aperte.
 - [cve-lookup](cve-lookup.md): CVE dei prodotti riconosciuti.
 - [tls-check](tls-check.md): per i servizi TLS, che banner-grab non apre.
-- [ssh-audit](ssh-audit.md), [smtp-check](smtp-check.md),
+- ssh-audit, [smtp-check](smtp-check.md),
   [ftp-check](ftp-check.md): verifiche più approfondite dei singoli servizi.

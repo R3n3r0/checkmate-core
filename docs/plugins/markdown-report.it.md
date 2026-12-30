@@ -10,7 +10,7 @@ l'host considererebbe questo nodo proprietario di quei finding.
 ## Ingresso
 
 Porta `findings` (tipo `findings`), obbligatoria: come
-[jira-ticket](jira-ticket.md#ingresso).
+jira-ticket.
 
 ## Il report
 
@@ -115,5 +115,5 @@ subdomain-enum ──subdomain──▶ tls-check ──findings──▶ collec
 [collect](collect.md) per un report unico dopo un ciclo,
 [finding-filter](finding-filter.md) per togliere i rischi accettati,
 [risk-score](risk-score.md) e [remediation-advisor](remediation-advisor.md)
-per priorità e piano, [llm-triage](llm-triage.md) per una sintesi scritta da
+per priorità e piano, llm-triage per una sintesi scritta da
 un modello.

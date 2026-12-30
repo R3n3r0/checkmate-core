@@ -47,7 +47,7 @@ For each name (at most `max_hosts`):
    response it is `unreachable` (no headers to read, no finding).
 4. **Origins** (`origin_check`, on by default). The candidate IPs arrive from
    the `origins` port (for example the assets of
-   [cloud-inventory](cloud-inventory.md)) and from `origins` in config. For
+   cloud-inventory) and from `origins` in config. For
    each `protected` name that responded and each candidate IP that is not
    already one of its addresses and is not in a provider's ranges, a GET `/`
    to the IP with the name's **SNI and Host**, then the comparison with the
@@ -155,7 +155,7 @@ subdomain-enum ──subdomains──▶ edge-shield ──unprotected──▶ 
 {"hosts": ["www.example.com", "shop.example.com"], "concurrency": 2}
 ```
 
-[cloud-inventory](cloud-inventory.md) with `iterate` off sends all the public
+cloud-inventory with `iterate` off sends all the public
 assets (output `assets`) to the `origins` port: each IP is probed with the
 SNI and Host of the two sites. A high `origin-bypass` ends up in
 [finding-correlate](finding-correlate.md) with the CVEs of the same server,
@@ -173,7 +173,7 @@ cloud-inventory ──assets──▶ edge-shield.origins ──findings──�
 
 The origin servers' IPs are already known. The site responds on 8443; the
 provider lists are read from the embedded snapshot, without downloading them.
-[jira-ticket](jira-ticket.md) opens a ticket for each bypass.
+jira-ticket opens a ticket for each bypass.
 
 ## Limits
 
@@ -215,7 +215,7 @@ provider lists are read from the embedded snapshot, without downloading them.
 
 - [subdomain-enum](subdomain-enum.md), [surface-scope](surface-scope.md):
   where the names come from.
-- [cloud-inventory](cloud-inventory.md): the candidate IPs as origin.
+- cloud-inventory: the candidate IPs as origin.
 - [nuclei-scan](nuclei-scan.md), [web-fingerprint](web-fingerprint.md):
   to run on the `unprotected` names.
 - [dangling-dns](dangling-dns.md): the same cloudranges lists, for the

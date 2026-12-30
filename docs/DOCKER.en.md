@@ -159,13 +159,13 @@ installed by uploading the binary (`POST /api/plugins/install`).
 | `/var/lib/mysql` (`mysql` service) | `mysql-data` | `mysql` profile |
 
 The backup of an instance is the backup of the database (see
-[OPERATIONS.md](OPERATIONS.md#backup-e-ripristino)) plus `secret.key` and
+[OPERATIONS.md](OPERATIONS.md)) plus `secret.key` and
 `plugins/` from `/data`.
 
 ## Environment variables
 
-All of the server's (list in the [README](../README.md#configurazione)) and
-in [.env.example](../.env.example), with these defaults in the image:
+All of the server's (list in the [README](https://github.com/R3n3r0/checkmate-core/blob/main/README.md)) and
+in [.env.example](https://github.com/R3n3r0/checkmate-core/blob/main/.env.example), with these defaults in the image:
 
 | Variable | Default in the image |
 |---|---|
@@ -203,7 +203,7 @@ simultaneous plugin/node executions, and a **per-principal rate limiter**
 on the endpoints that start executions and on the LLM test,
 `RATE_LIMIT_AVVII_PER_MINUTO` (default 120, 0 = disabled) with burst
 `RATE_LIMIT_AVVII_BURST`, which beyond the threshold replies `429` with `Retry-After`.
-Both in [.env.example](../.env.example).
+Both in [.env.example](https://github.com/R3n3r0/checkmate-core/blob/main/.env.example).
 
 `PLUGIN_ENV_ALLOW` includes `TRIVY_CACHE_DIR`, so trivy uses the volume's cache
 without `cache_dir` in the node config: whoever changes the list must
@@ -215,7 +215,7 @@ tokens) go out only to the hosts they are bound to in
 `PLUGIN_SECRET_HOSTS`, in the `.env`: for example
 `PLUGIN_SECRET_HOSTS=JIRA_TOKEN@jira.example.com,SSH_PW@*.corp.example.com`.
 It does not go in `PLUGIN_ENV_ALLOW`. The allowed forms are in
-[SECURITY](SECURITY.md#legame-segreto-host).
+[SECURITY](SECURITY.md).
 
 Entrypoint variables:
 
@@ -260,7 +260,7 @@ trampoline ([plugin-dev/05-sandbox.md](plugin-dev/05-sandbox.md)):
 | `cap_add: SETUID`, `SETGID` | Switch to `PLUGIN_UID`/`PLUGIN_GID` (nobody) and drop the supplementary groups |
 | `cap_add: KILL` | Terminate the plugins, which run with a different uid (timeout, shutdown) |
 | `cap_drop: ALL` | All the other default capabilities (`CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `MKNOD`, `NET_RAW`, ...) are not needed: the server does not read other users' files nor create devices |
-| `cap_add: NET_BIND_SERVICE`, `NET_RAW` (commented out) | Only if an administrator grants that capability to a plugin ([05-sandbox.md](plugin-dev/05-sandbox.md#capability-per-plugin)): the server can give a plugin only what it has, and a plugin with a capability the container does not have will not start. The other plugins remain without |
+| `cap_add: NET_BIND_SERVICE`, `NET_RAW` (commented out) | Only if an administrator grants that capability to a plugin ([05-sandbox.md](plugin-dev/05-sandbox.md)): the server can give a plugin only what it has, and a plugin with a capability the container does not have will not start. The other plugins remain without |
 | `cap_add: NET_ADMIN` (commented out) | Only with `PLUGIN_NETNS=on` ([per-execution network namespace](DESIGN-SANDBOX-RETE.md)): the **host** needs it to bring up `lo` (and in the future veth/nft) in the netns dedicated to the plugin. No plugin receives it. It does not widen the surface beyond `SYS_ADMIN`, which the container already has and which is strictly more powerful. Without it, the entrypoint downgrades `PLUGIN_NETNS` to `off` with a warning (`required` instead fails the startup) |
 | `security_opt: apparmor:unconfined` | The `docker-default` AppArmor profile forbids `mount`: without this, the trampoline does not mount `/proc` and no plugin starts. It is needed on hosts with AppArmor (Ubuntu, Debian); on Docker Desktop and on hosts without AppArmor it has no effect. Alternatively, a profile derived from `docker-default` that allows `mount fstype=proc` and the remount of `/sys/fs/cgroup` |
 | `security_opt: no-new-privileges:true` | No container process can gain privileges via a setuid binary. It does not get in the sandbox's way, which already starts with the capabilities it needs |
@@ -303,7 +303,7 @@ What remains open: the plugins' network is the container's (no
 `CLONE_NEWNET`, a scanner must reach the network). A plugin therefore reaches
 the other services on the compose network, including the database: for
 this reason Postgres and MySQL have a password, and the calls toward destinations
-chosen by the user go through netguard ([05-sandbox.md](plugin-dev/05-sandbox.md#rete-in-uscita-netguard)).
+chosen by the user go through netguard ([05-sandbox.md](plugin-dev/05-sandbox.md)).
 
 ## Postgres and MySQL
 
@@ -335,7 +335,7 @@ can also be passed with `DB_PASSWORD_FILE` or a docker secret. SQLite has no
 password and is not affected by the check.
 
 Moving an instance from SQLite to Postgres or MySQL:
-[OPERATIONS.md](OPERATIONS.md#da-sqlite-a-postgres-o-mysql).
+[OPERATIONS.md](OPERATIONS.md).
 
 ## nuclei templates and trivy database
 
@@ -444,7 +444,7 @@ docker compose up -d
 ```
 
 - The database migrates itself on startup. Before an upgrade it is worth
-  a backup ([OPERATIONS.md](OPERATIONS.md#con-docker)).
+  a backup ([OPERATIONS.md](OPERATIONS.md)).
 - The image's plugins realign themselves: the record of a plugin whose
   binary has changed does not pass the integrity check, it is
   disabled (in the log a line `SICUREZZA: plugin ... NON caricato e
@@ -456,7 +456,7 @@ docker compose up -d
 - `secret.key` stays in the volume: the encrypted settings remain readable.
 - On MySQL the first startup after this version converts the long-text
   columns from `TEXT` to `LONGTEXT` (see
-  [OPERATIONS.md](OPERATIONS.md#da-sqlite-a-postgres-o-mysql)): on a
+  [OPERATIONS.md](OPERATIONS.md)): on a
   large database the `ALTER TABLE` takes a while.
 
 ## Testing the image
@@ -520,7 +520,7 @@ restart it.
 
 **`handshake ... EOF` for a plugin installed via API.** The binary is
 dynamic and there is no libc in the rootfs: it must be compiled with `CGO_ENABLED=0`
-([05-sandbox.md](plugin-dev/05-sandbox.md#binari-statici)).
+([05-sandbox.md](plugin-dev/05-sandbox.md)).
 
 **Disk space.** The build uses the BuildKit caches (Go modules, build
 cache, npm): `docker builder prune` frees them. The rebuilt images

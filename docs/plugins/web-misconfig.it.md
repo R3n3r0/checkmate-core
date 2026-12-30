@@ -160,7 +160,7 @@ Un'applicazione interna raggiunta per IP: directory listing sotto `/app` e
 pagina di errore, accettando il certificato non valido e seguendo il redirect
 (sulla stessa origine) verso la pagina iniziale.
 [finding-filter](finding-filter.md) toglie le eccezioni accettate e
-[jira-ticket](jira-ticket.md) apre un ticket per ogni problema.
+jira-ticket apre un ticket per ogni problema.
 
 ```
 web-misconfig ──findings──▶ finding-filter ──kept──▶ jira-ticket
@@ -226,5 +226,5 @@ subdomain-enum ──subdomain──▶ web-misconfig ──findings──▶ co
 - [tls-check](tls-check.md): il certificato del sito.
 - [subdomain-enum](subdomain-enum.md): per controllare tutti i sottodomini.
 - [risk-score](risk-score.md), [finding-filter](finding-filter.md),
-  [remediation-advisor](remediation-advisor.md), [jira-ticket](jira-ticket.md),
+  [remediation-advisor](remediation-advisor.md), jira-ticket,
   [markdown-report](markdown-report.md): per trattare i finding a valle.

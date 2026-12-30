@@ -16,7 +16,7 @@ API: `GET https://api.first.org/data/v1/epss?cve=CVE-…,CVE-…`, in blocks of
 It is an enrichment plugin: it passes all the input findings downstream. The
 rules (when `findings` comes out, who becomes the owner of the findings, the
 limits) are in
-[kev-check: Finding passthrough and ownership](kev-check.md#passaggio-dei-finding-e-proprietà).
+[kev-check: Finding passthrough and ownership](kev-check.md).
 
 ## Which findings it concerns
 
@@ -114,7 +114,7 @@ brings many more CVEs to `high` than the default threshold.
 shodan-host ──findings──▶ epss-score ──findings──▶ finding-filter ──kept──▶ notify
 ```
 
-[shodan-host](shodan-host.md) gives the CVEs that the Internet sees,
+shodan-host gives the CVEs that the Internet sees,
 [finding-filter](finding-filter.md) removes the accepted risks before the
 alert.
 
@@ -125,7 +125,7 @@ alert.
 ```
 
 The `matched` port carries only the CVEs beyond threshold: connected to
-[jira-ticket](jira-ticket.md) it opens an issue only for those, while
+jira-ticket it opens an issue only for those, while
 `findings` continues with the full list.
 
 ```
@@ -152,9 +152,9 @@ cve-lookup ──findings──▶ epss-score ──matched──▶ jira-ticket
 ## Related plugins
 
 - [cve-lookup](cve-lookup.md), [osv-lookup](osv-lookup.md),
-  [shodan-host](shodan-host.md): the sources of the CVE findings.
+  shodan-host: the sources of the CVE findings.
 - [kev-check](kev-check.md): the actively exploited CVEs, to put in the chain
   before or after.
 - [risk-score](risk-score.md): uses EPSS and KEV to rank the findings.
-- [jira-ticket](jira-ticket.md), [markdown-report](markdown-report.md),
+- jira-ticket, [markdown-report](markdown-report.md),
   `notify`: tickets, reports and alerts.

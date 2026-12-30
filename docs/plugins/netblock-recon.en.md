@@ -42,7 +42,7 @@ may belong to the provider (`ec2-…amazonaws.com`) or to a hosting customer.
    run, one every 250 ms.
 3. **Cloud.** Prefixes and IPs are labelled with the provider, the service and
    the region from the lists in
-   [plugins/cloudranges](../PLUGINS.md#librerie-condivise) (AWS, GCP, Azure,
+   [plugins/cloudranges](../PLUGINS.md) (AWS, GCP, Azure,
    Cloudflare, Fastly, Oracle; `cloud_providers` to narrow,
    `cloud_ranges_offline` for the embedded snapshot).
 4. **Addresses of small blocks.** IPv4 prefixes from `/ptr_max_prefix` down
@@ -226,9 +226,9 @@ netblock-recon ──result──▶ markdown-report
 
 - [surface-scope](surface-scope.md): where names and IPs always go.
 - [asn-lookup](asn-lookup.md): the reverse path, from an IP to its ASN.
-- [subdomain-enum](subdomain-enum.md), [ct-monitor](ct-monitor.md): discovery
+- [subdomain-enum](subdomain-enum.md), ct-monitor: discovery
   from names.
-- [dangling-dns](dangling-dns.md), [cloud-inventory](cloud-inventory.md): cloud
+- [dangling-dns](dangling-dns.md), cloud-inventory: cloud
   IPs.
 - [port-scan](port-scan.md), [finding-events](finding-events.md),
   [markdown-report](markdown-report.md).

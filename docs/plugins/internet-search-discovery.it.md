@@ -14,7 +14,7 @@ un ASN. È discovery **passiva**: il plugin parla solo con l'API del motore, mai
 con gli host trovati, e non emette finding.
 
 È stato promosso dal tier «Da valutare» della
-[roadmap](../ROADMAP-PLUGINS.md#44-tier-da-valutare-rischio-costo-o-fonte-incerta)
+[roadmap](../ROADMAP-PLUGINS.md)
 alle tre condizioni scritte lì, che nel plugin sono regole e non consigli.
 
 1. **BYOK.** Nessuno dei due motori ha un piano gratuito utilizzabile per la
@@ -109,7 +109,7 @@ sommario), perché gli host oltre il budget non sono spariti.
 Nessuno. I bersagli diventano finding solo più avanti, dopo lo scope: gli
 `shadow-asset` di [surface-scope](surface-scope.md), le porte e i servizi
 degli scanner a valle. L'esposizione di un singolo IP secondo Shodan la
-riporta [shodan-host](shodan-host.md) (`internet-exposure`).
+riporta shodan-host (`internet-exposure`).
 
 ## Esempi
 
@@ -202,9 +202,9 @@ base delle API. Esistono per i test e non sono nella config del nodo.
 - [surface-scope](surface-scope.md): l'unico consumatore di `candidates`
   (ingresso `search`); applica lo scope e trova gli shadow asset.
 - [subdomain-enum](subdomain-enum.md), [netblock-recon](netblock-recon.md),
-  [cloud-inventory](cloud-inventory.md), [ct-monitor](ct-monitor.md): le altre
+  cloud-inventory, ct-monitor: le altre
   fonti di discovery, gratuite, sulle altre porte di surface-scope.
-- [shodan-host](shodan-host.md): cosa Shodan vede di un IP già nello scope,
+- shodan-host: cosa Shodan vede di un IP già nello scope,
   con finding `internet-exposure` e `cve`.
 - [port-scan](port-scan.md), [web-crawl](web-crawl.md),
   [web-screenshot](web-screenshot.md): ciò che si fa dopo lo scope.

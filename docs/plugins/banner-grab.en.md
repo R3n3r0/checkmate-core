@@ -183,5 +183,5 @@ must be listed in `PLUGIN_ENV_ALLOW`.
   ports.
 - [cve-lookup](cve-lookup.md): CVEs of the recognized products.
 - [tls-check](tls-check.md): for TLS services, which banner-grab does not open.
-- [ssh-audit](ssh-audit.md), [smtp-check](smtp-check.md),
+- ssh-audit, [smtp-check](smtp-check.md),
   [ftp-check](ftp-check.md): deeper checks of the individual services.

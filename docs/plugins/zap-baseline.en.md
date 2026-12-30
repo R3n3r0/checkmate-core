@@ -160,8 +160,8 @@ apply its config to the node.
 
 `zap-baseline → finding-filter → jira-ticket → ticket-sync`: a two-minute
 spider and a passive scan on the public site; [finding-filter](finding-filter.md)
-removes the accepted exceptions, [jira-ticket](jira-ticket.md) opens a ticket
-per rule and path, [ticket-sync](ticket-sync.md) closes it when the alert
+removes the accepted exceptions, jira-ticket opens a ticket
+per rule and path, ticket-sync closes it when the alert
 disappears.
 
 ### APIs found by api-surface
@@ -173,7 +173,7 @@ disappears.
 `api-surface → zap-baseline → compliance-map → markdown-report`: the `spec`
 output of api-surface reaches the `spec` port, and zap-baseline imports only
 its GET and HEAD operations, so the passive scan also sees the endpoints the
-spider does not reach. [compliance-map](compliance-map.md) maps the alerts
+spider does not reach. compliance-map maps the alerts
 onto the OWASP controls.
 
 ### All the subdomains, one site per round
@@ -243,6 +243,6 @@ off; [collect](collect.md) gathers the findings of all the sites and
 - [web-crawl](web-crawl.md), [http-headers](http-headers.md),
   [web-misconfig](web-misconfig.md): web checks without external tools.
 - [nuclei-scan](nuclei-scan.md): known vulnerabilities by template.
-- [finding-filter](finding-filter.md), [jira-ticket](jira-ticket.md),
-  [compliance-map](compliance-map.md), [remediation-advisor](remediation-advisor.md):
+- [finding-filter](finding-filter.md), jira-ticket,
+  compliance-map, [remediation-advisor](remediation-advisor.md):
   the follow-up of `dast-alert` findings.

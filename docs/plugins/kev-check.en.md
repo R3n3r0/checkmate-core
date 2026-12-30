@@ -30,7 +30,7 @@ the other pages refer back here.
   described) and `cves` (all those in the KEV).
 
 All the other findings pass unchanged. The rule is
-[in the kind catalog](../plugin-dev/03-findings.md#le-cve-di-un-finding).
+[in the kind catalog](../plugin-dev/03-findings.md).
 
 ## Input
 
@@ -242,7 +242,7 @@ package-inventory ──packages──▶ osv-lookup ──findings──▶ kev
 ## Related plugins
 
 - [cve-lookup](cve-lookup.md), [osv-lookup](osv-lookup.md),
-  [shodan-host](shodan-host.md): the sources of the CVE findings.
+  shodan-host: the sources of the CVE findings.
 - [epss-score](epss-score.md): the other CVE enrichment, to put
   in the chain.
 - [risk-score](risk-score.md): uses KEV and EPSS to rank the findings.

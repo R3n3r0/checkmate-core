@@ -158,10 +158,10 @@ permette di applicarne la config al nodo.
 {"host_path": "host", "jarm": false, "delay_ms": 50}
 ```
 
-[cloud-inventory](cloud-inventory.md) manda un asset pubblico per giro;
+cloud-inventory manda un asset pubblico per giro;
 tls-deep ne legge l'host e ne enumera le suite su ogni indirizzo. Le suite
-deboli diventano `tls-cipher`, che [compliance-map](compliance-map.md) riporta
-a PCI DSS 4.2.1, e [defectdojo-push](defectdojo-push.md) le porta nel
+deboli diventano `tls-cipher`, che compliance-map riporta
+a PCI DSS 4.2.1, e defectdojo-push le porta nel
 programma di vulnerability management.
 
 ```
@@ -248,5 +248,5 @@ pesa i finding per host, il [report](markdown-report.md) li raccoglie.
 - [smtp-check](smtp-check.md), [ftp-check](ftp-check.md): STARTTLS assente o
   credenziali in chiaro.
 - [threat-intel](threat-intel.md): le altre fonti di abuse.ch.
-- [cloud-inventory](cloud-inventory.md), [compliance-map](compliance-map.md),
+- cloud-inventory, compliance-map,
   [remediation-advisor](remediation-advisor.md).

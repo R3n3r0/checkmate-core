@@ -33,7 +33,7 @@ controlli sono riassunti scritti qui in italiano, non il testo delle norme.
 ### Da dove viene lo stato di un controllo
 
 - **Controlli legati ai finding** (la maggior parte): dalla mappatura
-  indicativa di [compliance-map](compliance-map.md). Se l'ingresso
+  indicativa di compliance-map. Se l'ingresso
   `compliance` porta il report di compliance-map del run, lo stato viene da
   lì (fonte «compliance-map (run corrente)»). Altrimenti dai finding
   `compliance` aperti nello storico del perimetro (fonte «storico»). Se
@@ -61,7 +61,7 @@ rischi accettati e i falsi positivi, come nella console.
 
 Il nodo è una **vista**: non emette l'uscita `findings`, quindi non apre,
 non risolve e non diventa proprietario di nessun finding (vedi
-[I finding](../plugin-dev/03-findings.md#i-quattro-modelli)).
+[I finding](../plugin-dev/03-findings.md)).
 
 ## Configurazione
 
@@ -173,10 +173,10 @@ tls-check ─findings─▶ ┘
 
 ## Plugin collegati
 
-- [compliance-map](compliance-map.md): la mappatura dei finding sui
+- compliance-map: la mappatura dei finding sui
   controlli, anche DORA; il suo `report` entra nell'ingresso `compliance`.
 - [notify](notify.md): manda lo ZIP per email (`application/zip` ammesso
   sull'ingresso `attachment`).
-- [findings-report](findings-report.md) ed [exec-brief](exec-brief.md): i
+- [findings-report](findings-report.md) ed exec-brief: i
   report periodici dello stato dei finding, senza firma.
 - [sla-breaches](sla-breaches.md): i finding in ritardo, uno per uno.

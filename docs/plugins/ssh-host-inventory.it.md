@@ -129,7 +129,7 @@ permette di applicarne la config al nodo.
 
 L'uscita `packages` porta l'ecosistema `Debian:12` e i nomi sorgente:
 [osv-lookup](osv-lookup.md) cerca le vulnerabilità, [kev-check](kev-check.md)
-e [risk-score](risk-score.md) le ordinano, [jira-ticket](jira-ticket.md) apre
+e [risk-score](risk-score.md) le ordinano, jira-ticket apre
 i ticket.
 
 ```
@@ -195,11 +195,11 @@ csv (host) ──out──▶ ssh-host-inventory ──findings──▶ collect
   resta in attesa.
 - `/proc/net` non dice quale processo ascolta; nemmeno `ss` senza root.
 - L'inventario è quello dell'host, non dei container che ci girano: per le
-  immagini c'è [container-scan](container-scan.md).
+  immagini c'è container-scan.
 
 ## Sicurezza
 
-- **Legame segreto-host**: la password va solo agli host legati (per una flotta, `NOME@*.corp.example.com` o `NOME@10.0.0.0/8`); chiave privata e passphrase non servono, perché il server riceve solo una firma. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md#legame-segreto-host)): senza legame il segreto non parte e il nodo fallisce.
+- **Legame segreto-host**: la password va solo agli host legati (per una flotta, `NOME@*.corp.example.com` o `NOME@10.0.0.0/8`); chiave privata e passphrase non servono, perché il server riceve solo una firma. La variabile deve essere legata all'host in `PLUGIN_SECRET_HOSTS` (`NOME@host`, vedi [SECURITY](../SECURITY.md)): senza legame il segreto non parte e il nodo fallisce.
 - **Chiave host obbligatoria**, da known_hosts o da impronte: niente fiducia
   alla prima connessione (TOFU). La negoziazione si limita ai tipi di chiave
   noti per l'host, così una chiave ed25519 nuova non manda in errore un
@@ -231,10 +231,10 @@ csv (host) ──out──▶ ssh-host-inventory ──findings──▶ collect
   macchina dove gira checkmate.
 - [port-scan](port-scan.md), [expect](expect.md): confronto fra le porte in
   ascolto e quelle raggiungibili.
-- [ssh-audit](ssh-audit.md): gli algoritmi offerti da sshd, visti da fuori e
+- ssh-audit: gli algoritmi offerti da sshd, visti da fuori e
   senza credenziali.
-- [smb-audit](smb-audit.md), [ad-ldap-audit](ad-ldap-audit.md): `os-eol`
+- smb-audit, ad-ldap-audit: `os-eol`
   per Windows con la stessa forma di Key.
-- [compliance-map](compliance-map.md),
+- compliance-map,
   [remediation-advisor](remediation-advisor.md): controlli dei framework e
   passi di correzione per `host-config` e `os-eol`.

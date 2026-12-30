@@ -64,7 +64,7 @@ l'organizzazione possiede davvero: senza, non si sa cosa è "fuori
 inventario". Per ogni A/AAAA diretto del nome (un CNAME si salta):
 
 - un IP nelle reti di `netblocks` o fra gli IP di `cloud_assets` è `known`;
-- un IP fuori dagli elenchi di [plugins/cloudranges](../PLUGINS.md#librerie-condivise)
+- un IP fuori dagli elenchi di [plugins/cloudranges](../PLUGINS.md)
   per i provider di `cloud_providers` è `not-cloud` (default AWS, GCP, Azure e
   Oracle: le CDN hanno IP condivisi, e un record verso di esse non si
   "prende");
@@ -106,7 +106,7 @@ errore.
 | Porta | Tipo | Contenuto |
 |---|---|---|
 | ingresso `hosts` (obbligatorio) | `any` | Un nome, una lista, l'uscita `subdomains` di subdomain-enum, finding `subdomain`, URL (se ne prende l'host). Gli IP sono ignorati |
-| ingresso `cloud_assets` | `any` | Inventario cloud: le uscite `assets` o `hosts` di [cloud-inventory](cloud-inventory.md), o qualunque lista con IP |
+| ingresso `cloud_assets` | `any` | Inventario cloud: le uscite `assets` o `hosts` di cloud-inventory, o qualunque lista con IP |
 | ingresso `netblocks` | `any` | Reti proprie, CIDR o IP |
 | uscita `result` | `danglingdns` | `checked`, `checks`, `rows` (per ogni controllo `host`, `check`, `target`, `state`, `severity`, `detail`), `findings`, `cloud_assets`, `rdap_queries`, `warnings`, `errors`, `error` |
 | uscita `findings` | `findings` | Finding `dangling-dns` |
@@ -168,7 +168,7 @@ subdomain-enum ──subdomains──▶ dangling-dns ──findings──▶ no
 {"checks": ["a", "ns", "mx"], "cloud_providers": ["aws"], "probe_ports": [80, 443]}
 ```
 
-L'uscita `assets` di [cloud-inventory](cloud-inventory.md) (con `iterate`
+L'uscita `assets` di cloud-inventory (con `iterate`
 spento) va sulla porta `cloud_assets`: sono gli IP che l'account possiede. Un
 nome che punta a un IP AWS fuori da quell'elenco e muto su 80 e 443 diventa un
 finding `a/<ip>`. [finding-correlate](finding-correlate.md) riunisce i finding
@@ -232,7 +232,7 @@ dns-audit ──findings─────▶ finding-correlate.findings_b
 
 - [subdomain-enum](subdomain-enum.md), [surface-scope](surface-scope.md): da
   dove arrivano i nomi.
-- [cloud-inventory](cloud-inventory.md): l'inventario degli IP cloud per il
+- cloud-inventory: l'inventario degli IP cloud per il
   controllo `a`.
 - [subdomain-takeover](subdomain-takeover.md): i CNAME orfani.
 - [dns-audit](dns-audit.md), [rdap-domain](rdap-domain.md): la configurazione

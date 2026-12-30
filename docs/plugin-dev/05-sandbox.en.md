@@ -120,7 +120,7 @@ with a rootfs do not start.
 | Open files | 4096 | `RLIMIT_NOFILE` | `too many open files`: weighs on connection parallelism |
 | File size | 1 GiB (`PLUGIN_FILE_SIZE_MB`) | `RLIMIT_FSIZE` | `SIGXFSZ` beyond it |
 | Processes and threads | 256 | `pids.max` of a cgroup v2, only with `PLUGIN_CGROUP_PARENT` | `fork`/`clone` fail; without the cgroup there is no limit |
-| Messages | 32 MiB | Reading stdout | See [04-runtimes.md](04-runtimes.md#limiti-dei-messaggi) |
+| Messages | 32 MiB | Reading stdout | See [04-runtimes.md](04-runtimes.md) |
 
 `PLUGIN_MEMORY_MB`, `PLUGIN_CPU_SECONDS` and `PLUGIN_FILE_SIZE_MB` apply to
 all plugins (0 = no limit) and to the commands they start, which inherit
@@ -212,7 +212,7 @@ the secret and verifies the binding together. A secret that goes only to hosts
 hardcoded in the code (a SaaS service's API) does not need it. In tests, a
 `TestMain` can bind the package's variables with `NOME@*`, and a dedicated test
 verifies the refusal without a binding. The allowed forms are in
-[SECURITY](../SECURITY.md#legame-segreto-host).
+[SECURITY](../SECURITY.md).
 
 ## Outbound network: netguard
 
@@ -249,7 +249,7 @@ What it does:
 - with the execution's authorized scopes (`Input.NetScope`, which the SDK
   sets on its own) it refuses, or in `registra` writes to the log, any connection
   toward a host outside them, comparing the name before resolving it
-  ([02-contract.md](02-contract.md#ambiti-autorizzati-e-netguard)).
+  ([02-contract.md](02-contract.md)).
 
 For non-HTTP TCP connections: `netguard.Dialer(timeout)`. To verify an
 address already in hand: `netguard.Verifica(ip)`. Blocking errors
@@ -340,8 +340,8 @@ Limits:
   `PLUGIN_NETGUARD_PROXY=0` turns it off for all plugins, and the tools
   go back to doing their own networking with only the preventive check.
 
-They are used by [container-scan](../plugins/container-scan.md) and
-[iac-scan](../plugins/iac-scan.md) (always) and
+They are used by container-scan and
+iac-scan (always) and
 [nuclei-scan](../plugins/nuclei-scan.md) (with `netguard_proxy`).
 
 ## Static binaries

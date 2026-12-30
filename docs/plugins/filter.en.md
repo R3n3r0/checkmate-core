@@ -104,5 +104,5 @@ port-scan ──result──▶ list-ops {"op": "count", "path": "open"} ──o
 ## See also
 
 [list-ops](list-ops.md) to filter inside a list, [extract](extract.md) which
-skips the branch when a field is missing, [llm-router](llm-router.md) to let a
+skips the branch when a field is missing, llm-router to let a
 model decide the branch.

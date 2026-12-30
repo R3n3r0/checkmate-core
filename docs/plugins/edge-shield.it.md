@@ -47,7 +47,7 @@ Per ogni nome (al massimo `max_hosts`):
    `unreachable` (niente header da leggere, nessun finding).
 4. **Origini** (`origin_check`, default acceso). Gli IP candidati arrivano
    dalla porta `origins` (per esempio gli asset di
-   [cloud-inventory](cloud-inventory.md)) e da `origins` in config. Per ogni
+   cloud-inventory) e da `origins` in config. Per ogni
    nome `protected` che ha risposto e ogni IP candidato che non è già un suo
    indirizzo e non è negli intervalli di un provider, una GET `/` all'IP con
    lo **SNI e l'Host del nome**, poi il confronto con la risposta dell'edge:
@@ -154,7 +154,7 @@ subdomain-enum ──subdomains──▶ edge-shield ──unprotected──▶ 
 {"hosts": ["www.example.com", "shop.example.com"], "concurrency": 2}
 ```
 
-[cloud-inventory](cloud-inventory.md) con `iterate` spento manda tutti gli
+cloud-inventory con `iterate` spento manda tutti gli
 asset pubblici (uscita `assets`) alla porta `origins`: ogni IP si prova con lo
 SNI e l'Host dei due siti. Un `origin-bypass` high finisce in
 [finding-correlate](finding-correlate.md) con le CVE dello stesso server, e
@@ -172,7 +172,7 @@ cloud-inventory ──assets──▶ edge-shield.origins ──findings──�
 
 Gli IP dei server di origine si conoscono già. Il sito risponde sulla 8443;
 gli elenchi dei provider si leggono dallo snapshot incorporato, senza
-scaricarli. [jira-ticket](jira-ticket.md) apre un ticket per ogni bypass.
+scaricarli. jira-ticket apre un ticket per ogni bypass.
 
 ## Limiti
 
@@ -213,7 +213,7 @@ scaricarli. [jira-ticket](jira-ticket.md) apre un ticket per ogni bypass.
 
 - [subdomain-enum](subdomain-enum.md), [surface-scope](surface-scope.md):
   da dove arrivano i nomi.
-- [cloud-inventory](cloud-inventory.md): gli IP candidati come origine.
+- cloud-inventory: gli IP candidati come origine.
 - [nuclei-scan](nuclei-scan.md), [web-fingerprint](web-fingerprint.md):
   da far girare sui nomi `unprotected`.
 - [dangling-dns](dangling-dns.md): gli stessi elenchi cloudranges, per gli IP

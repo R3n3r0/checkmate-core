@@ -63,7 +63,7 @@ follow them.
 
 | Port | Type | Content |
 |---|---|---|
-| `assets` | `any` | IPs or domains, in the forms of [dnsbl-check](dnsbl-check.md#ingresso) |
+| `assets` | `any` | IPs or domains, in the forms of [dnsbl-check](dnsbl-check.md) |
 | `findings` | `findings` | Findings to take the assets from. They pass downstream unchanged |
 
 Non-public IPs are never sent to the sources. Names are not resolved: they are
@@ -123,7 +123,7 @@ host is exactly the asset count (`198.51.100.9:443` for `198.51.100.9`, not
 `198.51.100.99:443`).
 
 The input findings pass through unchanged. The pass-through rules are in
-[kev-check: Finding pass-through and properties](kev-check.md#passaggio-dei-finding-e-proprietà).
+[kev-check: Finding pass-through and properties](kev-check.md).
 
 ## Request limits
 
@@ -244,7 +244,7 @@ With a VirusTotal Premium contract, add `"virustotal_key_env":
 ## Related plugins
 
 - [dnsbl-check](dnsbl-check.md), [asn-lookup](asn-lookup.md),
-  [shodan-host](shodan-host.md): reputation, network and exposure of the same
+  shodan-host: reputation, network and exposure of the same
   assets, with the same inputs.
 - [subdomain-enum](subdomain-enum.md): to discover the names to check.
 - [risk-score](risk-score.md), [markdown-report](markdown-report.md): to sort

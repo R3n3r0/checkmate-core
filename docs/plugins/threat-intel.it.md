@@ -64,7 +64,7 @@ rifiutati, perché gli header li seguirebbero.
 
 | Porta | Tipo | Contenuto |
 |---|---|---|
-| `assets` | `any` | IP o domini, nelle forme di [dnsbl-check](dnsbl-check.md#ingresso) |
+| `assets` | `any` | IP o domini, nelle forme di [dnsbl-check](dnsbl-check.md) |
 | `findings` | `findings` | Finding da cui prendere gli asset. Passano a valle invariati |
 
 Gli IP non pubblici non vengono mai mandati alle fonti. I nomi non vengono
@@ -124,7 +124,7 @@ IOC il cui host è proprio l'asset (`198.51.100.9:443` per `198.51.100.9`, non
 `198.51.100.99:443`).
 
 I finding in ingresso passano invariati. Le regole del passaggio sono in
-[kev-check: Passaggio dei finding e proprietà](kev-check.md#passaggio-dei-finding-e-proprietà).
+[kev-check: Passaggio dei finding e proprietà](kev-check.md).
 
 ## Limiti di richiesta
 
@@ -245,7 +245,7 @@ Con un contratto VirusTotal Premium si aggiungono `"virustotal_key_env":
 ## Plugin collegati
 
 - [dnsbl-check](dnsbl-check.md), [asn-lookup](asn-lookup.md),
-  [shodan-host](shodan-host.md): reputazione, rete ed esposizione degli
+  shodan-host: reputazione, rete ed esposizione degli
   stessi asset, con gli stessi ingressi.
 - [subdomain-enum](subdomain-enum.md): per scoprire i nomi da controllare.
 - [risk-score](risk-score.md), [markdown-report](markdown-report.md): per

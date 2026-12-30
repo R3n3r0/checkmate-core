@@ -143,7 +143,7 @@ subdomain-enum (iterate: false) ──subdomains──▶ subdomain-takeover ─
 
 Una lista fissa di sottodomini che puntano a servizi esterni, risolti con un
 resolver pubblico invece di quello di sistema (utile se quello interno
-risponde con zone diverse). [jira-ticket](jira-ticket.md) apre un ticket per
+risponde con zone diverse). jira-ticket apre un ticket per
 ogni record orfano.
 
 ```
@@ -206,5 +206,5 @@ subdomain-takeover ──findings──▶ risk-score ──findings──▶ ma
 - [dns-mail](dns-mail.md), [rdap-domain](rdap-domain.md): gli altri controlli
   DNS e di registrazione del dominio.
 - [risk-score](risk-score.md), [remediation-advisor](remediation-advisor.md),
-  [jira-ticket](jira-ticket.md), [notify](notify.md): per trattare i finding a
+  jira-ticket, [notify](notify.md): per trattare i finding a
   valle.

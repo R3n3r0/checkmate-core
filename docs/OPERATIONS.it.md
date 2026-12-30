@@ -400,5 +400,5 @@ l'amministratore, dalla pagina Plugin o con
 `PUT /api/plugins/:id/capabilities`; la concessione finisce nel log e
 nell'audit, e vale finché il binario non cambia. Il container deve avere la
 capability (`cap_add` in compose, commentato di default: vedi
-[DOCKER.md](DOCKER.md#privilegi)). Dettagli in
-[05-sandbox](plugin-dev/05-sandbox.md#capability-per-plugin).
+[DOCKER.md](DOCKER.md)). Dettagli in
+[05-sandbox](plugin-dev/05-sandbox.md).
