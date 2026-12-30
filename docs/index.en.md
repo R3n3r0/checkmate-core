@@ -12,7 +12,7 @@ in Go.
 
 - **[Developer guide](plugin-dev/README.md)** — build your first plugin in ten
   minutes, then the contract, runtimes, sandbox, testing and packaging.
-- **[Architecture overview](OVERVIEW.it.md)** *(Italian)* — the full picture:
+- **[Architecture overview](OVERVIEW.md)** — the full picture:
   engine, API, deployment, operations.
 - **[Security model](SECURITY.md)** — threat model and the sandbox design.
 - **[Plugin reference](PLUGINS.md)** — the bundled plugins, one page each.

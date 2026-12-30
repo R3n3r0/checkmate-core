@@ -1,5 +1,6 @@
 site_name: checkmate
 site_description: Continuous vulnerability scanning you extend yourself
+site_url: https://r3n3r0.github.io/checkmate-core/
 repo_url: https://github.com/R3n3r0/checkmate-core
 repo_name: R3n3r0/checkmate-core
 docs_dir: docs
@@ -40,6 +41,16 @@ markdown_extensions:
   - pymdownx.inlinehilite
 plugins:
   - search
+  - i18n:
+      docs_structure: suffix
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: it
+          name: Italiano
+          build: true
 nav:
   - Home: index.md
   - Developer guide:
@@ -55,7 +66,7 @@ nav:
       - 9 · Other languages: plugin-dev/09-non-go.md
       - 10 · WebAssembly: plugin-dev/10-wasm.md
   - Reference:
-      - Architecture overview (IT): OVERVIEW.it.md
+      - Architecture overview: OVERVIEW.md
       - Security model: SECURITY.md
       - Operations: OPERATIONS.md
       - Docker: DOCKER.md

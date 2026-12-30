@@ -10,6 +10,9 @@ plugins you can write in any language, and a governance layer — built in Go.
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 ![Go](https://img.shields.io/badge/Go-backend-00ADD8)
 ![Status](https://img.shields.io/badge/status-beta-orange)
+[![Docs](https://img.shields.io/badge/docs-r3n3r0.github.io-teal)](https://r3n3r0.github.io/checkmate-core/)
+
+### 📖 [Read the documentation →](https://r3n3r0.github.io/checkmate-core/)
 
 <img src="docs/images/run-demo.gif" alt="A workflow running in checkmate: fetch, detect, collect" width="100%">
 
@@ -74,7 +77,7 @@ go build -o bin/scanner .    # build the server (UI is embedded)
 
 Open `http://127.0.0.1:8080`, create a workflow in the console (or via the API),
 and run it. On loopback no auth token is required; for anything exposed, set
-`API_TOKEN` or configure SSO (see [the overview](docs/OVERVIEW.it.md)).
+`API_TOKEN` or configure SSO (see [the overview](https://r3n3r0.github.io/checkmate-core/OVERVIEW.it/)).
 
 ## Write a plugin
 
@@ -87,15 +90,22 @@ go test ./plugins/my_check
 CGO_ENABLED=0 go build -o plugins/bin/my_check ./plugins/my_check
 ```
 
-Then follow the developer guide in **[docs/plugin-dev/](docs/plugin-dev/README.md)**:
+Then follow the **[developer guide](https://r3n3r0.github.io/checkmate-core/plugin-dev/)**:
 the contract, findings, the three runtimes, the sandbox, testing, packaging,
 plugins in other languages, and WebAssembly.
 
 ## Documentation
 
-- **[Developer guide](docs/plugin-dev/README.md)** — build a plugin, step by step.
-- **[Full overview (Italian)](docs/OVERVIEW.it.md)** — architecture, API, deployment, operations.
-- **[Security model](docs/SECURITY.md)** — threat model and the sandbox design.
+**📖 Full documentation site: <https://r3n3r0.github.io/checkmate-core/>** —
+searchable, paginated, **available in English and Italian** (use the language
+switcher in the header), rebuilt by CI on every push to `main`.
+
+- **[Developer guide](https://r3n3r0.github.io/checkmate-core/plugin-dev/)** — build a plugin, step by step.
+- **[Architecture overview](https://r3n3r0.github.io/checkmate-core/OVERVIEW/)** — engine, API, deployment, operations.
+- **[Security model](https://r3n3r0.github.io/checkmate-core/SECURITY/)** — threat model and the sandbox design.
+- **[Plugin reference](https://r3n3r0.github.io/checkmate-core/PLUGINS/)** — every bundled plugin, one page each.
+
+> 🇮🇹 Documentazione in italiano: <https://r3n3r0.github.io/checkmate-core/it/>
 
 ## Open core
 
@@ -109,7 +119,7 @@ cloud service are part of a separate commercial edition. See [NOTICE](NOTICE).
 ## Contributing
 
 Contributions are welcome — start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[developer guide](docs/plugin-dev/README.md). The project follows a
+[developer guide](https://r3n3r0.github.io/checkmate-core/plugin-dev/). The project follows a
 [Code of Conduct](CODE_OF_CONDUCT.md), and contributions are accepted under the
 [CLA](CLA.md).
 
