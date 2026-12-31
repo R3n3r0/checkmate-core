@@ -23,6 +23,7 @@ import type { FindingFilters } from "@/api/types";
 import { isSeverity } from "@/lib/severity";
 import { NO_VALUE, assetFacets, isCriticality } from "@/lib/assets";
 import { triageFilterFromParam } from "@/lib/triage";
+import { useT } from "@/lib/i18n";
 import { ALL, HOST_PAGE_SIZE, OPEN_GROUPS_UP_TO, PAGE_SIZE } from "./findings/constants";
 import { type Selection } from "./findings/selection";
 import { ExportMenu } from "./findings/export-menu";
@@ -31,6 +32,7 @@ import { FindingsResults } from "./findings/findings-results";
 import { FindingSheet } from "./findings/finding-sheet";
 
 export default function Findings() {
+  const t = useT();
   const [sp, setSp] = useSearchParams();
   const wfs = useWorkflows();
   // Le voci dei filtri per tag e proprietario: quelle dei metadati salvati.
@@ -140,7 +142,7 @@ export default function Findings() {
 
   return (
     <>
-      <PageHeader title="Finding" description="Osservazioni sugli asset, confrontate run dopo run." actions={<ExportMenu filters={filters} />} />
+      <PageHeader title={t("nav.findings")} description={t("fnd.subtitle")} actions={<ExportMenu filters={filters} />} />
 
       <Card className="gap-0 p-0">
         <FindingsToolbar
@@ -177,13 +179,13 @@ export default function Findings() {
 
         <div className="flex items-center justify-between gap-2 border-t px-4 py-2 text-xs text-muted-foreground">
           <span>
-            {total} {grouped ? "host" : "finding"} · pagina {filters.page} di {pages}
+            {t("fnd.pageInfo", { total, unit: grouped ? t("fnd.unitHosts") : t("fnd.unitFindings"), page: filters.page ?? 1, pages })}
           </span>
           <div className="flex gap-1">
-            <Button variant="outline" size="icon" className="size-8" disabled={(filters.page ?? 1) <= 1} onClick={() => update({ page: (filters.page ?? 1) - 1 })} aria-label="Pagina precedente">
+            <Button variant="outline" size="icon" className="size-8" disabled={(filters.page ?? 1) <= 1} onClick={() => update({ page: (filters.page ?? 1) - 1 })} aria-label={t("fnd.prevPage")}>
               <ChevronLeft />
             </Button>
-            <Button variant="outline" size="icon" className="size-8" disabled={(filters.page ?? 1) >= pages} onClick={() => update({ page: (filters.page ?? 1) + 1 })} aria-label="Pagina successiva">
+            <Button variant="outline" size="icon" className="size-8" disabled={(filters.page ?? 1) >= pages} onClick={() => update({ page: (filters.page ?? 1) + 1 })} aria-label={t("fnd.nextPage")}>
               <ChevronRight />
             </Button>
           </div>

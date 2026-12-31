@@ -2,14 +2,16 @@ import { Link } from "react-router";
 import { AlarmClock, ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import type { DashboardSummary } from "@/api/types";
 
 export function DeltaTiles({ d }: { d: DashboardSummary | undefined }) {
+  const t = useT();
   return (
     <div className="grid gap-4">
       <Card className="gap-2">
         <CardHeader>
-          <CardDescription>Nuovi nelle ultime 24h</CardDescription>
+          <CardDescription>{t("dash.delta.new24h")}</CardDescription>
         </CardHeader>
         <CardContent className="flex items-end justify-between">
           <span className="text-3xl font-semibold tabular-nums">{d?.new_last_24h ?? "–"}</span>
@@ -18,17 +20,17 @@ export function DeltaTiles({ d }: { d: DashboardSummary | undefined }) {
       </Card>
       <Card className="gap-2">
         <CardHeader>
-          <CardDescription>Risolti nelle ultime 24h</CardDescription>
+          <CardDescription>{t("dash.delta.resolved24h")}</CardDescription>
         </CardHeader>
         <CardContent className="flex items-end justify-between">
           <span className="text-3xl font-semibold tabular-nums">{d?.resolved_last_24h ?? "–"}</span>
           <ArrowDownRight className="size-6 text-emerald-500" />
         </CardContent>
       </Card>
-      <Link to="/findings?overdue=1" className="group" title="Finding aperti oltre la scadenza SLA (Impostazioni → Scadenze SLA)">
+      <Link to="/findings?overdue=1" className="group" title={t("dash.delta.overdueTip")}>
         <Card className="gap-2 transition-colors group-hover:border-foreground/20">
           <CardHeader>
-            <CardDescription>In ritardo sullo SLA</CardDescription>
+            <CardDescription>{t("dash.delta.overdue")}</CardDescription>
           </CardHeader>
           <CardContent className="flex items-end justify-between">
             <span className={cn("text-3xl font-semibold tabular-nums", (d?.overdue_total ?? 0) > 0 && "text-sev-critical")}>{d?.overdue_total ?? "–"}</span>

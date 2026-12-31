@@ -1,0 +1,51 @@
+// Namespace "flow-catalog": etichette e descrizioni delle tipologie di plugin
+// nella finestra "Aggiungi nodo".
+
+import type { Bundle } from "../types";
+
+export const bundle: Bundle = {
+  en: {
+    "cat.scan.label": "Scanning",
+    "cat.scan.blurb": "Active checks on hosts, services and web",
+    "cat.webappscan.label": "Web applications",
+    "cat.webappscan.blurb": "Targeted analysis of sites and web apps",
+    "cat.healthcheck.label": "Reachability checks",
+    "cat.healthcheck.blurb": "Check that hosts and services respond",
+    "cat.inventory.label": "Inventory",
+    "cat.inventory.blurb": "Import assets and baselines to start from",
+    "cat.diff.label": "Comparison",
+    "cat.diff.blurb": "Compare results against a baseline to find what's new",
+    "cat.exploit.label": "Exploit",
+    "cat.exploit.blurb": "Actively verify whether a vulnerability is exploitable",
+    "cat.transform.label": "Transforms and analysis",
+    "cat.transform.blurb": "Process the data from upstream nodes",
+    "cat.llm.label": "Artificial intelligence",
+    "cat.llm.blurb": "A language model analyzes the data and decides what to do",
+    "cat.alert.label": "Notifications and integrations",
+    "cat.alert.blurb": "Send results outward",
+    "cat.altro.label": "Other",
+    "cat.altro.blurb": "Plugins of an unrecognized kind",
+  },
+  it: {
+    "cat.scan.label": "Scansione",
+    "cat.scan.blurb": "Controlli attivi su host, servizi e web",
+    "cat.webappscan.label": "Applicazioni web",
+    "cat.webappscan.blurb": "Analisi mirate di siti e applicazioni web",
+    "cat.healthcheck.label": "Verifiche di raggiungibilità",
+    "cat.healthcheck.blurb": "Controllano che host e servizi rispondano",
+    "cat.inventory.label": "Inventario",
+    "cat.inventory.blurb": "Importano asset e baseline da cui partire",
+    "cat.diff.label": "Confronto",
+    "cat.diff.blurb": "Confrontano i risultati con un baseline per trovare le novità",
+    "cat.exploit.label": "Exploit",
+    "cat.exploit.blurb": "Verificano attivamente se una vulnerabilità è sfruttabile",
+    "cat.transform.label": "Trasformazioni e analisi",
+    "cat.transform.blurb": "Elaborano i dati dei nodi a monte",
+    "cat.llm.label": "Intelligenza artificiale",
+    "cat.llm.blurb": "Un modello linguistico analizza i dati e decide cosa fare",
+    "cat.alert.label": "Notifiche e integrazioni",
+    "cat.alert.blurb": "Inviano risultati verso l'esterno",
+    "cat.altro.label": "Altro",
+    "cat.altro.blurb": "Plugin di tipologia non riconosciuta",
+  },
+};

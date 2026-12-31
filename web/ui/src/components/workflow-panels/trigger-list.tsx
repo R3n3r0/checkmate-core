@@ -4,6 +4,7 @@ import { CalendarClock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Trigger } from "@/api/types";
 import { triggerDetail } from "@/lib/triggers";
+import { tr } from "@/lib/i18n";
 
 export function TriggerList({ triggers, write, onDelete }: { triggers: Trigger[]; write: boolean; onDelete: (id: number) => void }) {
   return (
@@ -21,9 +22,9 @@ export function TriggerList({ triggers, write, onDelete }: { triggers: Trigger[]
                 </div>
               )}
             </div>
-            <span className="text-xs text-muted-foreground">#{t.id} · {t.enabled ? "attivo" : "sospeso"}</span>
+            <span className="text-xs text-muted-foreground">#{t.id} · {t.enabled ? tr("wf.active") : tr("wf.suspended")}</span>
             {write && (
-              <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-sev-critical" onClick={() => onDelete(t.id)} aria-label="Elimina trigger">
+              <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-sev-critical" onClick={() => onDelete(t.id)} aria-label={tr("wf.deleteTrigger")}>
                 <Trash2 />
               </Button>
             )}

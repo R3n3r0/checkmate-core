@@ -11,6 +11,7 @@ import { useFindings } from "@/hooks/api";
 import type { FindingFilters, HostSummary } from "@/api/types";
 import { endpointsLabel, hostFilterValue, hostLabel } from "@/lib/hosts";
 import { formatDate, timeAgo } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { COLUMNS, groupState, type Selection } from "./selection";
 import { FindingRow, SelectCell } from "./finding-row";
 
@@ -36,6 +37,7 @@ export function HostGroup({
   onOpenFinding: (id: number) => void;
   sel: Selection | null;
 }) {
+  const t = useT();
   const q = useFindings({ ...filters, host: hostFilterValue(h.host), page: 1, size: GROUP_SIZE }, open);
   const more = q.data ? q.data.total - q.data.items.length : 0;
   const cols = COLUMNS + (sel ? 1 : 0);
@@ -45,14 +47,14 @@ export function HostGroup({
   return (
     <>
       <TableRow className="cursor-pointer bg-muted/40 hover:bg-muted/60" onClick={onToggle} aria-expanded={open}>
-        {sel && (loaded.length ? <SelectCell checked={groupState(loaded, sel)} onChange={(on) => sel.set(loaded, on)} label={`Seleziona i finding di ${hostLabel(h.host)}`} /> : <TableCell className="w-8" />)}
+        {sel && (loaded.length ? <SelectCell checked={groupState(loaded, sel)} onChange={(on) => sel.set(loaded, on)} label={t("fnd.selectHostFindings", { host: hostLabel(h.host) })} /> : <TableCell className="w-8" />)}
         <TableCell colSpan={COLUMNS} className="py-1.5 pl-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {open ? <ChevronDown className="size-4 text-muted-foreground" /> : <ChevronRight className="size-4 text-muted-foreground" />}
             <button
               type="button"
               className="font-mono text-sm font-medium hover:underline"
-              title={h.host ? "Mostra solo questo host" : "Mostra solo i finding senza host"}
+              title={h.host ? t("fnd.showOnlyHost") : t("fnd.showOnlyNoHost")}
               onClick={(e) => {
                 e.stopPropagation();
                 onFilter();
@@ -60,7 +62,7 @@ export function HostGroup({
             >
               {hostLabel(h.host)}
             </button>
-            {!h.host && <span className="text-xs text-muted-foreground">asset che non sono host</span>}
+            {!h.host && <span className="text-xs text-muted-foreground">{t("fnd.nonHostAssets")}</span>}
             <CriticalityBadge criticality={h.criticality} />
             <SeverityStrip by={h.by_severity} />
             <TriageStrip by={h.by_triage} />
@@ -77,11 +79,11 @@ export function HostGroup({
                     </li>
                   ))}
                 </ul>
-                {h.endpoints_total > h.endpoints.length && <div className="mt-1">e altri {h.endpoints_total - h.endpoints.length}</div>}
+                {h.endpoints_total > h.endpoints.length && <div className="mt-1">{t("fnd.moreEndpoints", { n: h.endpoints_total - h.endpoints.length })}</div>}
               </TooltipContent>
             </Tooltip>
             <span className="ml-auto pr-2 text-xs text-muted-foreground" title={formatDate(h.last_seen)}>
-              {h.open} finding · {timeAgo(h.last_seen)}
+              {t("fnd.findingsCount", { n: h.open })} · {timeAgo(h.last_seen)}
             </span>
           </div>
         </TableCell>
@@ -108,7 +110,7 @@ export function HostGroup({
               <TableRow>
                 <TableCell colSpan={cols} className="pl-10">
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={onFilter}>
-                    Altri {more} finding: mostra solo questo host
+                    {t("fnd.moreFindings", { n: more })}
                   </Button>
                 </TableCell>
               </TableRow>

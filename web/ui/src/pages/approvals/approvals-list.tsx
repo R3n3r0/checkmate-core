@@ -1,9 +1,10 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState, ErrorState, RowsSkeleton } from "@/components/states";
 import type { ApprovalPage } from "@/api/types";
-import { VIA_LABEL, expiresIn, expiresSoon } from "@/lib/approvals";
+import { VIA_KEY, expiresIn, expiresSoon } from "@/lib/approvals";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import { ApprovalBadge } from "./approval-badge";
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export function ApprovalsList({ tab, data, error, isPlaceholderData, onRetry, onOpen }: Props) {
+  const t = useT();
   if (error) return <ErrorState error={error} onRetry={onRetry} className="m-3" />;
   if (!data)
     return (
@@ -25,19 +27,19 @@ export function ApprovalsList({ tab, data, error, isPlaceholderData, onRetry, on
     );
   if (!data.items.length)
     return (
-      <EmptyState title={tab === "pending" ? "Nessuna richiesta aperta" : "Nessuna richiesta"} className="m-3">
-        Le richieste arrivano dai nodi approval-gate dei workflow.
+      <EmptyState title={tab === "pending" ? t("apr.noneOpen") : t("apr.none")} className="m-3">
+        {t("apr.fromGate")}
       </EmptyState>
     );
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-4">Richiesta</TableHead>
-          <TableHead>Stato</TableHead>
-          <TableHead className="hidden sm:table-cell">Workflow</TableHead>
-          <TableHead className="hidden md:table-cell">Scadenza</TableHead>
-          <TableHead className="hidden pr-4 lg:table-cell">Decisione</TableHead>
+          <TableHead className="pl-4">{t("apr.col.request")}</TableHead>
+          <TableHead>{t("apr.col.status")}</TableHead>
+          <TableHead className="hidden sm:table-cell">{t("apr.col.workflow")}</TableHead>
+          <TableHead className="hidden md:table-cell">{t("apr.col.deadline")}</TableHead>
+          <TableHead className="hidden pr-4 lg:table-cell">{t("apr.col.decision")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody className={cn(isPlaceholderData && "opacity-60")}>
@@ -47,8 +49,8 @@ export function ApprovalsList({ tab, data, error, isPlaceholderData, onRetry, on
               <div className="truncate font-medium">{a.title}</div>
               <div className="text-xs text-muted-foreground">
                 #{a.id} · run #{a.run_id}
-                {a.kind === "policy" && <span className="ml-2 text-sev-medium">policy</span>}
-                {a.status === "pending" && a.can_decide && <span className="ml-2 text-primary">puoi decidere</span>}
+                {a.kind === "policy" && <span className="ml-2 text-sev-medium">{t("apr.policyTag")}</span>}
+                {a.status === "pending" && a.can_decide && <span className="ml-2 text-primary">{t("apr.youCanDecide")}</span>}
               </div>
             </TableCell>
             <TableCell>
@@ -62,7 +64,7 @@ export function ApprovalsList({ tab, data, error, isPlaceholderData, onRetry, on
               {a.decided_by ? (
                 <>
                   <div className="max-w-48 truncate">{a.decided_by}</div>
-                  <div className="text-muted-foreground">{VIA_LABEL[a.decided_via ?? ""] ?? a.decided_via}</div>
+                  <div className="text-muted-foreground">{VIA_KEY[a.decided_via ?? ""] ? t(VIA_KEY[a.decided_via ?? ""]) : a.decided_via}</div>
                 </>
               ) : (
                 "—"

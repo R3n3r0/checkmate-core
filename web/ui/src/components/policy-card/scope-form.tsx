@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_TARGETS, parseTargets, scopeFormError, type ScopeForm } from "@/lib/policy";
+import { useT } from "@/lib/i18n";
 
 export function ScopeFormView({
   initial,
@@ -20,6 +21,7 @@ export function ScopeFormView({
   onCancel: () => void;
   onSubmit: (f: ScopeForm) => void;
 }) {
+  const t = useT();
   const [f, setF] = useState(initial);
   const set = (patch: Partial<ScopeForm>) => setF((cur) => ({ ...cur, ...patch }));
   const err = scopeFormError(f);
@@ -35,20 +37,20 @@ export function ScopeFormView({
     >
       <div className="grid gap-2 sm:grid-cols-[1fr_1fr_2fr]">
         <div className="space-y-1">
-          <Label htmlFor="scope-name">Nome</Label>
-          <Input id="scope-name" value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="es. reti del team web" required maxLength={100} />
+          <Label htmlFor="scope-name">{t("pol.name")}</Label>
+          <Input id="scope-name" value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("pol.scopeNamePh")} required maxLength={100} />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="scope-team">Team («*»: tutti)</Label>
+          <Label htmlFor="scope-team">{t("pol.teamStar")}</Label>
           <Input id="scope-team" value={f.team} onChange={(e) => set({ team: e.target.value })} placeholder="web" className="font-mono" />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="scope-desc">Descrizione</Label>
-          <Input id="scope-desc" value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder="chi ha autorizzato, fino a quando" maxLength={500} />
+          <Label htmlFor="scope-desc">{t("pol.description")}</Label>
+          <Input id="scope-desc" value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder={t("pol.scopeDescPh")} maxLength={500} />
         </div>
       </div>
       <div className="space-y-1">
-        <Label htmlFor="scope-targets">Bersagli, uno per riga</Label>
+        <Label htmlFor="scope-targets">{t("pol.targetsLabel")}</Label>
         <Textarea
           id="scope-targets"
           value={f.targets}
@@ -59,21 +61,21 @@ export function ScopeFormView({
           aria-invalid={!!err && f.targets.trim() !== ""}
         />
         <p className="text-[11px] text-muted-foreground">
-          {n} bersagli{n > 0 && " (doppioni tolti)"}, al massimo {MAX_TARGETS}. Niente «*»: un ambito elenca cosa è autorizzato.
+          {t("pol.targetsCount", { n })}{n > 0 && t("pol.dupsRemoved")}{t("pol.targetsHint", { max: MAX_TARGETS })}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <label className="flex items-center gap-2">
           <Switch size="sm" checked={f.enabled} onCheckedChange={(v) => set({ enabled: v })} />
-          attivo
+          {t("pol.active")}
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" disabled={pending || !!err}>
-          {pending ? <Loader2 className="animate-spin" /> : null} {isNew ? "Crea" : "Salva"}
+          {pending ? <Loader2 className="animate-spin" /> : null} {isNew ? t("pol.create") : t("pol.save")}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
-          Annulla
+          {t("pol.cancel")}
         </Button>
         {err && <span className="text-xs text-muted-foreground">{err}</span>}
       </div>

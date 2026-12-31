@@ -11,6 +11,7 @@ import { SeverityBadge } from "./badges";
 import { isSeverity } from "@/lib/severity";
 import { graphFromRender } from "@/features/graph/resultGraph";
 import { galleryFromRender, type GalleryData } from "@/features/gallery/gallery";
+import { useT } from "@/lib/i18n";
 
 // React Flow in un chunk a parte: serve solo a chi guarda un risultato a grafo.
 const ResultGraph = lazy(() => import("./ResultGraph"));
@@ -29,14 +30,15 @@ export function asOutput(o: PluginOutput | string | null | undefined): PluginOut
 }
 
 function Cell({ v }: { v: unknown }) {
+  const t = useT();
   if (typeof v === "boolean") {
     return v ? (
       <span className="inline-flex items-center gap-1.5 text-emerald-500">
         <span className="size-1.5 rounded-full bg-emerald-500" />
-        open
+        {t("rv.open")}
       </span>
     ) : (
-      <span className="text-muted-foreground">closed</span>
+      <span className="text-muted-foreground">{t("rv.closed")}</span>
     );
   }
   if (v !== null && typeof v === "object") return <code className="text-xs">{JSON.stringify(v)}</code>;
@@ -46,6 +48,7 @@ function Cell({ v }: { v: unknown }) {
 // Le immagini di web-screenshot: data: URI già verificati (solo PNG e JPEG),
 // in un <img> senza link verso i siti.
 function Gallery({ g }: { g: GalleryData }) {
+  const t = useT();
   return (
     <div className="space-y-3">
       {g.images.length > 0 && (
@@ -76,7 +79,7 @@ function Gallery({ g }: { g: GalleryData }) {
           ))}
         </ul>
       )}
-      {g.dropped > 0 && <p className="text-xs text-muted-foreground">{g.dropped} immagini non mostrate (formato non valido o oltre il tetto).</p>}
+      {g.dropped > 0 && <p className="text-xs text-muted-foreground">{t("rv.galleryDropped", { n: g.dropped })}</p>}
     </div>
   );
 }

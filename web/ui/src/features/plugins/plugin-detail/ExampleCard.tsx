@@ -5,6 +5,7 @@ import { ChevronRight, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Plugin, PluginExample } from "@/api/types";
 import { findByName, prettyJSON } from "../docs";
+import { useT } from "@/lib/i18n";
 
 export function ExampleCard({
   ex,
@@ -19,13 +20,14 @@ export function ExampleCard({
   onUse?: (config: Record<string, unknown>) => void;
   useLabel: string;
 }) {
+  const t = useT();
   const cfg = ex.config && typeof ex.config === "object" && !Array.isArray(ex.config) ? ex.config : null;
   return (
     <div className="space-y-2 rounded-md border bg-card p-3">
       <div className="text-sm font-medium">{ex.title}</div>
       {ex.description && <p className="text-xs text-muted-foreground">{ex.description}</p>}
       {!!ex.chain?.length && (
-        <div className="flex flex-wrap items-center gap-1" aria-label="Catena tipica">
+        <div className="flex flex-wrap items-center gap-1" aria-label={t("pld.chainAria")}>
           {ex.chain.map((name, i) => {
             const installed = !!findByName(plugins, name);
             return (
@@ -36,7 +38,7 @@ export function ExampleCard({
                     {name}
                   </button>
                 ) : (
-                  <span className="rounded-full border border-dashed px-2 py-0.5 font-mono text-[10px] text-muted-foreground" title="Non installato">
+                  <span className="rounded-full border border-dashed px-2 py-0.5 font-mono text-[10px] text-muted-foreground" title={t("pld.notInstalledTip")}>
                     {name}
                   </span>
                 )}

@@ -2,6 +2,7 @@
 // parole della console, le righe della sezione e il nuovo team da aggiungere.
 
 import { TEAM_RE } from "./shared";
+import { tr } from "@/lib/i18n";
 
 export type TargetMode = "off" | "registra" | "applica";
 
@@ -14,14 +15,17 @@ export interface TeamTargetMode {
   updated_at?: string;
 }
 
-/** Le modalità nell'ordine del server, con le parole della console. */
-export const TARGET_MODES: { value: TargetMode; label: string; hint: string }[] = [
-  { value: "off", label: "off", hint: "Il controllo è spento: i nodi partono come prima, senza guardare i bersagli." },
-  { value: "registra", label: "solo registra", hint: "Si controlla e il run registra «avrebbe negato» con il motivo, ma il nodo parte lo stesso; le connessioni fuori dagli ambiti partono e finiscono nel log." },
-  { value: "applica", label: "applica", hint: "Un nodo con un bersaglio fuori dagli ambiti del team non parte, e netguard rifiuta ogni sua connessione verso host fuori (redirect e host scoperti compresi)." },
+/** Le modalità nell'ordine del server, con le chiavi i18n delle parole. */
+export const TARGET_MODES: { value: TargetMode; labelKey: string; hintKey: string }[] = [
+  { value: "off", labelKey: "pol.mode.off.label", hintKey: "pol.mode.off.hint" },
+  { value: "registra", labelKey: "pol.mode.registra.label", hintKey: "pol.mode.registra.hint" },
+  { value: "applica", labelKey: "pol.mode.applica.label", hintKey: "pol.mode.applica.hint" },
 ];
 
-export const targetModeLabel = (m: string) => TARGET_MODES.find((x) => x.value === m)?.label ?? m;
+export const targetModeLabel = (m: string) => {
+  const k = TARGET_MODES.find((x) => x.value === m)?.labelKey;
+  return k ? tr(k) : m;
+};
 
 /** GET /api/admin/policy/modes. */
 export interface TargetModesResponse {
@@ -76,8 +80,8 @@ export function modeRows(items: TeamTargetMode[] | null | undefined, applica = f
 /** Il nome del team da aggiungere, normalizzato, o l'errore. */
 export function newModeTeam(name: string, rows: Pick<ModeRow, "team">[]): { team: string } | { error: string } {
   const t = name.trim().toLowerCase();
-  if (!t) return { error: "Scrivi il nome del team." };
-  if (t === "*" || !TEAM_RE.test(t)) return { error: "Nome di team non valido: minuscole, cifre, - e _." };
+  if (!t) return { error: tr("pol.err.teamName") };
+  if (t === "*" || !TEAM_RE.test(t)) return { error: tr("pol.err.teamInvalid") };
   if (rows.some((r) => r.team === t)) return { error: `Il team ${t} ha già una modalità: cambiala nella sua riga.` };
   return { team: t };
 }

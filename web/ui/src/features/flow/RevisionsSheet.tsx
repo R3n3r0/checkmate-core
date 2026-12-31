@@ -14,6 +14,7 @@ import * as ep from "@/api/endpoints";
 import type { Workflow, WorkflowRevision } from "@/api/types";
 import { formatDate, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { tr, useT } from "@/lib/i18n";
 
 export function RevisionsSheet({
   wfId,
@@ -31,6 +32,7 @@ export function RevisionsSheet({
   onClose: () => void;
   onRestored: (wf: Workflow) => void;
 }) {
+  const t = useT();
   const list = useApiQuery(["workflow", wfId, "revisions"], () => ep.listRevisions(wfId!), { enabled: open && wfId != null });
   const [sel, setSel] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<WorkflowRevision | null>(null);
@@ -39,7 +41,7 @@ export function RevisionsSheet({
   const detail = useApiQuery(["workflow", wfId, "revision", shown], () => ep.getRevision(wfId!, shown!), { enabled: open && wfId != null && shown != null });
   const restore = useApiMutation((v: number) => ep.restoreRevision(wfId!, v), {
     invalidate: ["workflows", "workflow"],
-    success: (w) => `Ripristinata la versione: ${w.name}`,
+    success: (w) => tr("rev.restored", { name: w.name }),
   });
 
   return (
@@ -47,9 +49,9 @@ export function RevisionsSheet({
       <SheetContent side="right" className="w-[92vw] overflow-y-auto sm:max-w-lg">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
-            <History className="size-4" /> Versioni
+            <History className="size-4" /> {t("rev.title")}
           </SheetTitle>
-          <SheetDescription>Ogni salvataggio crea una versione. Ripristinarne una ne crea una nuova uguale: le altre restano.</SheetDescription>
+          <SheetDescription>{t("rev.subtitle")}</SheetDescription>
         </SheetHeader>
         <div className="space-y-4 px-4 pb-4">
           {list.error ? (
@@ -57,8 +59,8 @@ export function RevisionsSheet({
           ) : !list.data ? (
             <RowsSkeleton rows={3} />
           ) : !list.data.length ? (
-            <EmptyState title="Nessuna versione" icon={History}>
-              Le versioni compaiono dal prossimo salvataggio.
+            <EmptyState title={t("rev.none")} icon={History}>
+              {t("rev.noneHint")}
             </EmptyState>
           ) : (
             <ul className="divide-y rounded-lg border">
@@ -78,10 +80,10 @@ export function RevisionsSheet({
                       <span className="block truncate text-sm">{r.name}</span>
                       <span className="block text-[11px] text-muted-foreground" title={formatDate(r.created_at)}>
                         {timeAgo(r.created_at)}
-                        {r.actor && ` · ${r.actor}`} · {r.node_count} nodi
+                        {r.actor && t("rev.byActor", { actor: r.actor })} · {t("rev.nodesN", { n: r.node_count })}
                       </span>
                     </span>
-                    {r.version === current && <span className="shrink-0 rounded border px-1 text-[10px] text-muted-foreground">attuale</span>}
+                    {r.version === current && <span className="shrink-0 rounded border px-1 text-[10px] text-muted-foreground">{t("rev.current")}</span>}
                   </button>
                 </li>
               ))}
@@ -102,12 +104,12 @@ export function RevisionsSheet({
                     </h4>
                     {shown !== current && !readOnly && (
                       <Button size="sm" variant="outline" disabled={restore.isPending} onClick={() => setConfirm(list.data?.find((r) => r.version === shown) ?? null)}>
-                        {restore.isPending ? <Loader2 className="animate-spin" /> : <RotateCcw />} Ripristina
+                        {restore.isPending ? <Loader2 className="animate-spin" /> : <RotateCcw />} {t("rev.restore")}
                       </Button>
                     )}
                   </div>
                   <div className="text-xs">
-                    <div className="mb-1 font-medium">Parametri</div>
+                    <div className="mb-1 font-medium">{t("rev.params")}</div>
                     {detail.data.workflow.params.length ? (
                       <div className="flex flex-wrap gap-1">
                         {detail.data.workflow.params.map((p) => (
@@ -118,12 +120,12 @@ export function RevisionsSheet({
                         ))}
                       </div>
                     ) : (
-                      <span className="text-muted-foreground">nessuno</span>
+                      <span className="text-muted-foreground">{t("rev.noneLower")}</span>
                     )}
                   </div>
                   <div className="text-xs">
                     <div className="mb-1 font-medium">
-                      {detail.data.workflow.nodes.length} nodi · {detail.data.workflow.edges.length} collegamenti
+                      {t("rev.nodesEdges", { nodes: detail.data.workflow.nodes.length, edges: detail.data.workflow.edges.length })}
                     </div>
                     <ul className="space-y-0.5">
                       {detail.data.workflow.nodes.map((n) => (
@@ -143,15 +145,15 @@ export function RevisionsSheet({
         <Dialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
           <DialogContent className="sm:max-w-sm">
             <DialogHeader>
-              <DialogTitle>Ripristinare la versione {confirm?.version}?</DialogTitle>
+              <DialogTitle>{t("rev.confirmTitle", { v: confirm?.version ?? "" })}</DialogTitle>
               <DialogDescription>
-                Il workflow torna com'era in quella versione e se ne crea una nuova.
-                {dirty && " Le modifiche non salvate sul canvas vanno perse."}
+                {t("rev.confirmDesc")}
+                {dirty && t("rev.confirmDirty")}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button variant="ghost" onClick={() => setConfirm(null)}>
-                Annulla
+                {t("common.cancel")}
               </Button>
               <Button
                 onClick={() => {
@@ -166,7 +168,7 @@ export function RevisionsSheet({
                   });
                 }}
               >
-                <RotateCcw /> Ripristina
+                <RotateCcw /> {t("rev.restore")}
               </Button>
             </DialogFooter>
           </DialogContent>

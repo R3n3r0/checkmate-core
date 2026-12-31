@@ -7,27 +7,29 @@ import { formatDate, timeAgo } from "@/lib/format";
 import { formatParams } from "@/lib/params";
 import { formatDuration } from "../nodeview";
 import { Section } from "./section";
+import { useT } from "@/lib/i18n";
 
 export function LastRunSection({ wfId, onOpenRun }: { wfId: number | null; onOpenRun: (runId: number) => void }) {
+  const t = useT();
   const runs = useRuns(wfId);
   const last = runs.data?.[0];
   const dur = last?.finished_at ? Date.parse(last.finished_at) - Date.parse(last.started_at) : undefined;
   const saved = wfId != null;
 
   return (
-    <Section title="Ultima esecuzione">
+    <Section title={t("fs.lastRunTitle")}>
       {!saved ? (
-        <p className="text-muted-foreground">Nessuna: il flow non è ancora salvato.</p>
+        <p className="text-muted-foreground">{t("fs.noneNotSaved")}</p>
       ) : runs.isLoading ? (
-        <p className="text-muted-foreground">Caricamento…</p>
+        <p className="text-muted-foreground">{t("common.loading")}</p>
       ) : !last ? (
-        <p className="text-muted-foreground">Mai eseguito.</p>
+        <p className="text-muted-foreground">{t("fs.neverRun")}</p>
       ) : (
         <button
           type="button"
           onClick={() => onOpenRun(last.id)}
           className="flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          aria-label={`Apri l'esecuzione #${last.id}`}
+          aria-label={t("fs.openRunAria", { id: last.id })}
         >
           <RunStatusBadge status={last.status} />
           <span className="min-w-0 flex-1 truncate">

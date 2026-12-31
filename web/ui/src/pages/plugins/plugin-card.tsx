@@ -9,6 +9,7 @@ import type { Plugin } from "@/api/types";
 import type { Permissions } from "@/lib/permissions";
 import type { Mode } from "@/api/mode";
 import { TrustBadge } from "./trust-badge";
+import { useT } from "@/lib/i18n";
 
 export function PluginCard({
   p,
@@ -31,6 +32,7 @@ export function PluginCard({
   onExec: () => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   const m = p.manifest;
   return (
     <Card className="gap-3 py-4">
@@ -38,7 +40,7 @@ export function PluginCard({
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <CardTitle className="flex items-center gap-2 text-sm">
-              <button type="button" className="truncate text-left hover:text-primary hover:underline" onClick={onDetail} title="Documentazione ed esempi">
+              <button type="button" className="truncate text-left hover:text-primary hover:underline" onClick={onDetail} title={t("add.docsExamplesTip")}>
                 {m?.name ?? p.name}
               </button>
               <span className="font-mono text-xs font-normal text-muted-foreground">v{m?.version ?? "?"}</span>
@@ -51,7 +53,7 @@ export function PluginCard({
           <Badge variant="outline">{p.runtime}</Badge>
           <TrustBadge p={p} />
           {p.rootfs && <Badge variant="outline">rootfs: {p.rootfs}</Badge>}
-          {m?.collects && <Badge variant="outline">raccoglie</Badge>}
+          {m?.collects && <Badge variant="outline">{t("add.collects")}</Badge>}
         </div>
       </CardHeader>
       <CardContent className="flex-1 space-y-2 px-4 text-xs">
@@ -79,29 +81,29 @@ export function PluginCard({
         </div>
         {!!m?.requires?.length && (
           <p className="text-[11px] text-muted-foreground">
-            Richiede: <span className="font-mono">{m.requires.join(", ")}</span>
+            {t("add.requires", { list: "" })}<span className="font-mono">{m.requires.join(", ")}</span>
           </p>
         )}
         {!!m?.capabilities?.length && (
           <button type="button" className="flex items-center gap-1 text-left text-[11px] text-sev-medium hover:underline" onClick={onCaps}>
-            <KeyRound className="size-3" /> Chiede: <span className="font-mono">{m.capabilities.join(", ")}</span>
+            <KeyRound className="size-3" /> {t("pl.asks")} <span className="font-mono">{m.capabilities.join(", ")}</span>
           </button>
         )}
       </CardContent>
       <CardFooter className="gap-2 px-4">
         <Button size="sm" variant="outline" onClick={onDetail}>
-          <BookOpen /> Dettagli
+          <BookOpen /> {t("pl.details")}
         </Button>
         <span title={writeDenied}>
           <Button size="sm" variant="outline" disabled={!perms.write} onClick={onExec}>
-            <Play /> Esegui
+            <Play /> {t("pl.run")}
           </Button>
         </span>
         {/* Un nodo built-in (l'agente) fa parte dell'host: non si disinstalla. */}
         {perms.write && p.runtime !== "builtin" && (
           <span className="ml-auto" title={manageDenied}>
             <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-sev-critical" disabled={mode === "demo" || !perms.managePlugins} onClick={onRemove}>
-              <Trash2 /> Disinstalla
+              <Trash2 /> {t("pl.uninstall")}
             </Button>
           </span>
         )}

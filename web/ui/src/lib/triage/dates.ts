@@ -2,6 +2,7 @@
 // della scadenza di un rischio accettato.
 
 import { DEFAULT_ACCEPT_DAYS } from "./limits";
+import { localeTag, tr } from "@/lib/i18n";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -32,8 +33,8 @@ export function expiryText(iso: string | null | undefined, now = Date.now()): st
   if (!iso) return "";
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return "";
-  const day = new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeZone: "UTC" }).format(new Date(t));
+  const day = new Intl.DateTimeFormat(localeTag(), { dateStyle: "short", timeZone: "UTC" }).format(new Date(t));
   const days = Math.ceil((t - now) / 86_400_000);
-  if (days <= 0) return `scaduto il ${day}`;
-  return `fino al ${day} · ${days === 1 ? "scade domani" : `tra ${days} g`}`;
+  if (days <= 0) return tr("triage.expOverdue", { day });
+  return tr("triage.expUntil", { day, rest: days === 1 ? tr("triage.expTomorrow") : tr("triage.expInDays", { n: days }) });
 }

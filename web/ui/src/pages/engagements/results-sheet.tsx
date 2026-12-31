@@ -9,11 +9,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState, ErrorState, RowsSkeleton } from "@/components/states";
 import { RunStatusBadge } from "@/components/badges";
 import { useEngagementResults } from "@/hooks/api";
-import { ENGAGEMENT_STATUS_LABEL, livelloLabel } from "@/lib/engagements";
+import { ENGAGEMENT_STATUS_KEY, livelloLabel } from "@/lib/engagements";
 import { formatDate, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 export function ResultsSheet({ id, onClose }: { id: number | null; onClose: () => void }) {
+  const t = useT();
   const q = useEngagementResults(id);
   const d = q.data;
   const versioneAttuale = d?.engagement.versione ?? 0;
@@ -21,8 +23,8 @@ export function ResultsSheet({ id, onClose }: { id: number | null; onClose: () =
     <Sheet open={id != null} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
-          <SheetTitle>{d ? d.engagement.nome : "Risultati dell'ingaggio"}</SheetTitle>
-          <SheetDescription>{d ? `Ingaggio #${d.engagement.id} · ${ENGAGEMENT_STATUS_LABEL[d.engagement.stato]} · v${d.engagement.versione}` : ""}</SheetDescription>
+          <SheetTitle>{d ? d.engagement.nome : t("eng.resultsFallback")}</SheetTitle>
+          <SheetDescription>{d ? t("eng.resultsDesc", { id: d.engagement.id, status: t(ENGAGEMENT_STATUS_KEY[d.engagement.stato]), v: d.engagement.versione }) : ""}</SheetDescription>
         </SheetHeader>
         <div className="space-y-4 px-4 pb-6 text-sm">
           {q.error ? (
@@ -38,28 +40,28 @@ export function ResultsSheet({ id, onClose }: { id: number | null; onClose: () =
               ))}
               <div>
                 <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <ShieldCheck className="size-3.5" /> Cosa impone a un run legato
+                  <ShieldCheck className="size-3.5" /> {t("eng.imposes")}
                 </div>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
-                  <dt className="text-muted-foreground">Soglia</dt>
+                  <dt className="text-muted-foreground">{t("eng.threshold")}</dt>
                   <dd>{livelloLabel(d.preview.livello)}</dd>
-                  <dt className="text-muted-foreground">Perimetro</dt>
+                  <dt className="text-muted-foreground">{t("eng.perimeterWord")}</dt>
                   <dd className="font-mono break-words">{d.preview.targets.join(", ") || "—"}</dd>
-                  <dt className="text-muted-foreground">Finestre</dt>
-                  <dd className="font-mono break-words">{d.preview.finestre.join(" · ") || "a ogni ora"}</dd>
+                  <dt className="text-muted-foreground">{t("eng.windowsWord")}</dt>
+                  <dd className="font-mono break-words">{d.preview.finestre.join(" · ") || t("eng.everyHour")}</dd>
                 </dl>
               </div>
               <div>
-                <div className="mb-1 text-xs font-medium text-muted-foreground">Run legati ({d.runs.length})</div>
+                <div className="mb-1 text-xs font-medium text-muted-foreground">{t("eng.boundRuns", { n: d.runs.length })}</div>
                 {!d.runs.length ? (
-                  <EmptyState title="Nessun run legato">I run che si legano a questo ingaggio compaiono qui, dal più recente.</EmptyState>
+                  <EmptyState title={t("eng.noBoundRuns")}>{t("eng.noBoundRunsHint")}</EmptyState>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="pl-0">Run</TableHead>
-                        <TableHead>Stato</TableHead>
-                        <TableHead className="hidden sm:table-cell">Avvio</TableHead>
+                        <TableHead className="pl-0">{t("eng.col.run")}</TableHead>
+                        <TableHead>{t("eng.col.status")}</TableHead>
+                        <TableHead className="hidden sm:table-cell">{t("eng.col.started")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody className={cn(q.isFetching && "opacity-70")}>
@@ -69,14 +71,14 @@ export function ResultsSheet({ id, onClose }: { id: number | null; onClose: () =
                           <TableRow key={r.id}>
                             <TableCell className="pl-0">
                               <Link className="font-medium text-primary hover:underline" to={`/runs/${r.id}`}>
-                                run #{r.id}
+                                {t("eng.runN", { id: r.id })}
                               </Link>
                               <div className="text-xs text-muted-foreground">
-                                workflow #{r.workflow_id}
+                                {t("eng.workflowN", { id: r.workflow_id })}
                                 {r.ingaggio_versione ? <span className="ml-1">· v{r.ingaggio_versione}</span> : null}
                                 {superata && (
-                                  <Badge variant="outline" className="ml-2 border-sev-high/40 text-sev-high" title="Il run è partito con una versione dell'ingaggio ormai superata: l'approvazione del nodo è stata invalidata (§2.4)">
-                                    ingaggio modificato dopo
+                                  <Badge variant="outline" className="ml-2 border-sev-high/40 text-sev-high" title={t("eng.engChangedTip")}>
+                                    {t("eng.engChangedAfter")}
                                   </Badge>
                                 )}
                               </div>

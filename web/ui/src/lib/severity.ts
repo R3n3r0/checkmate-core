@@ -3,12 +3,13 @@ import type { Severity } from "@/api/types";
 // Ordine decrescente: è quello in cui le gravità si mostrano ovunque.
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"];
 
-export const SEVERITY_LABEL: Record<Severity, string> = {
-  critical: "Critica",
-  high: "Alta",
-  medium: "Media",
-  low: "Bassa",
-  info: "Info",
+/** Chiavi i18n delle etichette di gravità: usa t(SEVERITY_KEY[s]). */
+export const SEVERITY_KEY: Record<Severity, string> = {
+  critical: "severity.critical",
+  high: "severity.high",
+  medium: "severity.medium",
+  low: "severity.low",
+  info: "severity.info",
 };
 
 // Rank come plugincontract.Severity.Rank: info=0 … critical=4, -1 se ignota.

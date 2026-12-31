@@ -4,6 +4,7 @@
 import { useCallback, useEffect } from "react";
 import { addEdge, type Connection, type Edge, type FinalConnectionState, type IsValidConnection, type NodeMouseHandler, type OnSelectionChangeFunc } from "@xyflow/react";
 import { toast } from "sonner";
+import { tr } from "@/lib/i18n";
 import { writeStore } from "@/lib/storage";
 import type { WorkflowDraft } from "@/api/types";
 import type { PluginNode } from "@/features/flow/convert";
@@ -61,8 +62,8 @@ export function useGraphActions(st: EditorState, view: EditorView) {
     touch(true);
     requestAnimationFrame(() => void rf.fitView({ ...fitOptions, duration: 300 }));
     toast.success(
-      draft.valid ? "Bozza applicata: rivedila e salva il flow" : "Bozza applicata con errori da correggere prima del salvataggio",
-      draft.cron ? { description: `Dopo il salvataggio crea il trigger ${draft.cron} dal pannello Trigger.` } : undefined,
+      draft.valid ? tr("ga.draftApplied") : tr("ga.draftAppliedErrors"),
+      draft.cron ? { description: tr("ga.draftCron", { cron: draft.cron }) } : undefined,
     );
   };
 

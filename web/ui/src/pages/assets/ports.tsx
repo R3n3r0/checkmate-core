@@ -11,11 +11,13 @@ import { EmptyState, ErrorState, RowsSkeleton } from "@/components/states";
 import { useApiMutation, useHosts, usePermissions, usePortEnables, useServices } from "@/hooks/api";
 import { portEnables } from "@/api/endpoints";
 import type { PortEnable } from "@/api/types";
+import { tr, useT } from "@/lib/i18n";
 import { ConfirmDelete, Field } from "./confirm-delete";
 
 const NONE = "__none__";
 
 export function PortDialog({ pe, open, onOpenChange }: { pe?: PortEnable; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useT();
   const hq = useHosts();
   const sq = useServices();
   const [port, setPort] = useState(pe ? String(pe.port) : "");
@@ -24,7 +26,7 @@ export function PortDialog({ pe, open, onOpenChange }: { pe?: PortEnable; open: 
   const body = () => ({ port: Number(port), host_id: Number(hostId), service_id: svcId === NONE ? null : Number(svcId) });
   const save = useApiMutation(() => (pe ? portEnables.update(pe.id, body()) : portEnables.create(body())), {
     invalidate: ["ports"],
-    success: pe ? "Porta aggiornata" : "Porta abilitata",
+    success: pe ? tr("asset.port.updated") : tr("asset.port.created"),
   });
   const n = Number(port);
   const valid = Number.isInteger(n) && n > 0 && n < 65536 && hostId;
@@ -32,7 +34,7 @@ export function PortDialog({ pe, open, onOpenChange }: { pe?: PortEnable; open: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{pe ? "Modifica porta abilitata" : "Abilita una porta"}</DialogTitle>
+          <DialogTitle>{pe ? t("asset.port.edit") : t("asset.port.new")}</DialogTitle>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -41,10 +43,10 @@ export function PortDialog({ pe, open, onOpenChange }: { pe?: PortEnable; open: 
             save.mutate(undefined, { onSuccess: () => onOpenChange(false) });
           }}
         >
-          <Field label="Host">
+          <Field label={t("asset.port.host")}>
             <Select value={hostId} onValueChange={setHostId}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Scegli un host" />
+                <SelectValue placeholder={t("asset.port.chooseHost")} />
               </SelectTrigger>
               <SelectContent>
                 {(hq.data ?? []).map((h) => (
@@ -55,10 +57,10 @@ export function PortDialog({ pe, open, onOpenChange }: { pe?: PortEnable; open: 
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Porta">
+          <Field label={t("asset.port.port")}>
             <Input type="number" min={1} max={65535} value={port} onChange={(e) => setPort(e.target.value)} placeholder="443" />
           </Field>
-          <Field label="Servizio atteso (opzionale)">
+          <Field label={t("asset.port.expectedService")}>
             <Select value={svcId} onValueChange={setSvcId}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -75,7 +77,7 @@ export function PortDialog({ pe, open, onOpenChange }: { pe?: PortEnable; open: 
           </Field>
           <DialogFooter>
             <Button type="submit" disabled={save.isPending || !valid}>
-              Salva
+              {t("common.save")}
             </Button>
           </DialogFooter>
         </form>
@@ -85,26 +87,27 @@ export function PortDialog({ pe, open, onOpenChange }: { pe?: PortEnable; open: 
 }
 
 export function PortsTab({ filter }: { filter: string }) {
+  const t = useT();
   const q = usePortEnables();
   const hq = useHosts();
   const sq = useServices();
   const [edit, setEdit] = useState<PortEnable | null>(null);
   const { write } = usePermissions();
-  const del = useApiMutation((id: number) => portEnables.remove(id), { invalidate: ["ports"], success: "Porta rimossa" });
+  const del = useApiMutation((id: number) => portEnables.remove(id), { invalidate: ["ports"], success: tr("asset.port.removed") });
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data) return <RowsSkeleton />;
   const host = (id: number) => hq.data?.find((h) => h.id === id);
   const svc = (id: number | null) => (id ? sq.data?.find((s) => s.id === id) : undefined);
   const rows = q.data.filter((p) => `${p.port} ${host(p.host_id)?.ip ?? ""} ${host(p.host_id)?.alias ?? ""} ${svc(p.service_id)?.name ?? ""}`.toLowerCase().includes(filter));
-  if (!rows.length) return <EmptyState title="Nessuna porta abilitata" />;
+  if (!rows.length) return <EmptyState title={t("asset.none.ports")} />;
   return (
     <>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Host</TableHead>
-            <TableHead>Porta</TableHead>
-            <TableHead>Servizio</TableHead>
+            <TableHead className="pl-4">{t("asset.col.host")}</TableHead>
+            <TableHead>{t("asset.col.port")}</TableHead>
+            <TableHead>{t("asset.col.service")}</TableHead>
             <TableHead className="w-24" />
           </TableRow>
         </TableHeader>
@@ -122,10 +125,10 @@ export function PortsTab({ filter }: { filter: string }) {
                 <TableCell className="text-right">
                   {write && (
                     <>
-                      <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={() => setEdit(p)} aria-label="Modifica">
+                      <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={() => setEdit(p)} aria-label={t("common.edit")}>
                         <Pencil />
                       </Button>
-                      <ConfirmDelete what={`la porta ${p.port}`} onConfirm={() => del.mutate(p.id)} pending={del.isPending} />
+                      <ConfirmDelete what={t("asset.whatPort", { port: p.port })} onConfirm={() => del.mutate(p.id)} pending={del.isPending} />
                     </>
                   )}
                 </TableCell>

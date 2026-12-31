@@ -7,6 +7,7 @@ import { memo } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { Variable } from "lucide-react";
 import type { WorkflowParam } from "@/api/types";
+import { useT } from "@/lib/i18n";
 
 export interface ParamsNodeData extends Record<string, unknown> {
   params: WorkflowParam[];
@@ -17,20 +18,21 @@ export interface ParamsNodeData extends Record<string, unknown> {
 export type ParamsNode = Node<ParamsNodeData, "params">;
 
 function ParamsNodeViewImpl({ data }: NodeProps<ParamsNode>) {
+  const t = useT();
   return (
     <div
       className="w-56 rounded-lg border border-dashed border-primary/60 bg-card/80 text-card-foreground shadow-sm"
-      title="Valori dati a ogni run o dal trigger. Clic per modificare i parametri."
+      title={t("fparams.nodeTitle")}
     >
       <div className="flex items-center gap-1.5 border-b border-dashed px-3 py-2 text-[11px] font-medium text-primary">
-        <Variable className="size-3.5" aria-hidden /> Parametri
+        <Variable className="size-3.5" aria-hidden /> {t("fparams.title")}
       </div>
       <div className="space-y-1 py-2">
         {data.params.map((p) => (
           <div
             key={p.name}
             className="relative flex h-5 items-center justify-end pr-3 text-[11px]"
-            title={`${p.title || p.name} · ${p.type === "list" ? "lista" : "testo"}${p.required ? " · obbligatorio" : ""}${p.description ? `\n${p.description}` : ""}`}
+            title={`${p.title || p.name} · ${p.type === "list" ? t("fparams.typeList") : t("fparams.typeText")}${p.required ? t("fnode.required") : ""}${p.description ? `\n${p.description}` : ""}`}
           >
             <span className={data.used.includes(p.name) ? "truncate font-mono" : "truncate font-mono text-muted-foreground"}>
               {p.name}

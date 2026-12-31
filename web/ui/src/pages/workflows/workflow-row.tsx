@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { TeamChip } from "@/components/TeamField";
 import type { WorkflowSummary } from "@/api/types";
 import { timeAgo } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
 export function WorkflowRow({
   w,
@@ -40,10 +41,11 @@ export function WorkflowRow({
   onExport: () => void;
   onDelete: () => void;
 }) {
+  const t = useT();
   return (
     <TableRow>
       <TableCell className="pl-4">
-        <Switch checked={w.enabled} disabled={togglePending || !canWrite} title={readOnly} onCheckedChange={onToggle} aria-label="Abilita" />
+        <Switch checked={w.enabled} disabled={togglePending || !canWrite} title={readOnly} onCheckedChange={onToggle} aria-label={t("wf.enableAria")} />
       </TableCell>
       <TableCell>
         <Link to={`/workflows/${w.id}`} className="font-medium hover:underline">
@@ -52,7 +54,7 @@ export function WorkflowRow({
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted-foreground">
           <span>
             #{w.id}
-            {!!w.param_count && ` · ${w.param_count} ${w.param_count === 1 ? "parametro" : "parametri"}`}
+            {!!w.param_count && ` · ${w.param_count === 1 ? t("wf.params1", { n: w.param_count }) : t("wf.paramsN", { n: w.param_count })}`}
           </span>
           {(w.team || teams) && <TeamChip team={w.team} />}
         </div>
@@ -62,32 +64,32 @@ export function WorkflowRow({
       <TableCell className="pr-4 text-right">
         <div className="flex items-center justify-end gap-1">
           <Button variant="outline" size="sm" disabled={running || !canWrite} title={readOnly} onClick={onRun}>
-            {running ? <Loader2 className="animate-spin" /> : <Play />} Esegui
+            {running ? <Loader2 className="animate-spin" /> : <Play />} {t("wf.run")}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8" aria-label="Altre azioni">
+              <Button variant="ghost" size="icon" className="size-8" aria-label={t("wf.moreActions")}>
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={onOpen}>
-                <Pencil /> Apri nell'editor
+                <Pencil /> {t("wf.openEditor")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={onTriggers}>
-                <CalendarClock /> Trigger
+                <CalendarClock /> {t("wf.triggers")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={onRuns}>
-                <History /> Storico esecuzioni
+                <History /> {t("wf.runHistory")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={onExport}>
-                <Download /> Esporta (JSON)
+                <Download /> {t("wf.exportJson")}
               </DropdownMenuItem>
               {canWrite && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-                    <Trash2 /> Elimina
+                    <Trash2 /> {t("common.delete")}
                   </DropdownMenuItem>
                 </>
               )}

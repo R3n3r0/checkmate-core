@@ -4,24 +4,26 @@
 
 import type { ApprovalsNotifySettings } from "@/api/types";
 import { formatDate } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
 export function StatusSummary({ data }: { data: ApprovalsNotifySettings }) {
+  const t = useT();
   return (
     <div className="rounded-md border px-3 py-2 text-xs">
       <div>
-        Stato: <b>{data.config.enabled ? "attiva" : "spenta"}</b>
+        {t("an.status")} <b>{data.config.enabled ? t("an.active") : t("an.off")}</b>
         {data.config.enabled && (
           <>
             {" "}
-            · canale <span className="font-mono">{data.config.channel}</span> · su apertura {data.config.on_open ? "sì" : "no"} · promemoria{" "}
-            {data.config.reminder ? `sì (${data.config.reminder_before_minutes ?? 60} min)` : "no"}
+            · {t("an.channelWord")} <span className="font-mono">{data.config.channel}</span> · {t("an.onOpenWord")} {data.config.on_open ? t("an.yes") : t("an.no")} · {t("an.reminderWord")}{" "}
+            {data.config.reminder ? t("an.reminderYes", { n: data.config.reminder_before_minutes ?? 60 }) : t("an.no")}
           </>
         )}
       </div>
       {data.updated_at && (
         <div className="mt-1 text-muted-foreground">
-          Ultima modifica {formatDate(data.updated_at)}
-          {data.updated_by ? ` da ${data.updated_by}` : ""}
+          {t("an.lastMod", { date: formatDate(data.updated_at) })}
+          {data.updated_by ? t("an.by", { by: data.updated_by }) : ""}
         </div>
       )}
     </div>

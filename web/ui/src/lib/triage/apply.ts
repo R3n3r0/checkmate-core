@@ -6,7 +6,8 @@
 import type { Finding, TriageFilter, TriageRequest, TriageState } from "@/api/types";
 import { MAX_ASSIGNEE, MAX_REASON } from "./limits";
 import { endOfDay, maxExpiryDay } from "./dates";
-import { TRIAGE_STATES, isSuppressed, isTriageState, onlyOpen } from "./states";
+import { TRIAGE_KEY, TRIAGE_STATES, isSuppressed, isTriageState, onlyOpen } from "./states";
+import { tr } from "@/lib/i18n";
 
 /** Stato effettivo come lo calcola il server: un rischio accettato scaduto vale "none". */
 export function effectiveTriage(f: Pick<Finding, "triage_state" | "triage_expires_at">, now = Date.now()): TriageState {
@@ -21,20 +22,20 @@ export function effectiveTriage(f: Pick<Finding, "triage_state" | "triage_expire
  * scadenza (al massimo fra un anno) solo per il rischio accettato.
  */
 export function triageFormError(req: TriageRequest, now = Date.now()): string | undefined {
-  if (req.state === undefined && req.assignee === undefined) return "Scegli uno stato o un assegnatario";
+  if (req.state === undefined && req.assignee === undefined) return tr("triage.errChoose");
   if (req.assignee !== undefined) {
-    if ([...req.assignee.trim()].length > MAX_ASSIGNEE) return `Assegnatario troppo lungo (al massimo ${MAX_ASSIGNEE} caratteri)`;
-    if (/[\n\r\t]/.test(req.assignee)) return "L'assegnatario va su una riga";
+    if ([...req.assignee.trim()].length > MAX_ASSIGNEE) return tr("triage.errAssigneeLong", { max: MAX_ASSIGNEE });
+    if (/[\n\r\t]/.test(req.assignee)) return tr("triage.errAssigneeOneLine");
   }
   if (req.state === undefined) return undefined;
   const reason = (req.reason ?? "").trim();
-  if ([...reason].length > MAX_REASON) return `Motivo troppo lungo (al massimo ${MAX_REASON} caratteri)`;
-  if (isSuppressed(req.state) && !reason) return req.state === "accepted_risk" ? "Indica perché il rischio è accettato" : "Indica perché è un falso positivo";
-  if (req.state !== "accepted_risk") return req.expires_at ? "La scadenza vale solo per il rischio accettato" : undefined;
-  if (!req.expires_at || !/^\d{4}-\d{2}-\d{2}$/.test(req.expires_at)) return "Indica fino a quando il rischio è accettato";
+  if ([...reason].length > MAX_REASON) return tr("triage.errReasonLong", { max: MAX_REASON });
+  if (isSuppressed(req.state) && !reason) return req.state === "accepted_risk" ? tr("triage.errWhyAccepted") : tr("triage.errWhyFalse");
+  if (req.state !== "accepted_risk") return req.expires_at ? tr("triage.errExpiryOnlyAccepted") : undefined;
+  if (!req.expires_at || !/^\d{4}-\d{2}-\d{2}$/.test(req.expires_at)) return tr("triage.errExpiryWhen");
   const end = endOfDay(req.expires_at);
-  if (Number.isNaN(end) || end <= now) return "La scadenza deve essere nel futuro";
-  if (req.expires_at > maxExpiryDay(now)) return "Al massimo fra un anno: un rischio accettato va rivisto";
+  if (Number.isNaN(end) || end <= now) return tr("triage.errExpiryFuture");
+  if (req.expires_at > maxExpiryDay(now)) return tr("triage.errExpiryMaxYear");
   return undefined;
 }
 
@@ -92,7 +93,7 @@ export function applyTriage<T extends Finding>(f: T, req: TriageRequest, actor: 
   let reason = fromReason;
   let exp = fromExp;
   if (req.state !== undefined) {
-    if (f.status === "resolved" && onlyOpen(req.state)) throw new Error(`il finding è risolto, ${req.state} vale solo per i finding aperti`);
+    if (f.status === "resolved" && onlyOpen(req.state)) throw new Error(tr("triage.errResolvedOnlyOpen", { state: tr(TRIAGE_KEY[req.state]) }));
     state = req.state;
     reason = (req.reason ?? "").trim();
     exp = state === "accepted_risk" && req.expires_at ? new Date(endOfDay(req.expires_at)).toISOString() : null;

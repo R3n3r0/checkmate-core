@@ -87,12 +87,6 @@ dc up -d --no-build --wait --wait-timeout 240
 
 passo "popolamento del database SQLite"
 grande=$(head -c 49152 /dev/urandom | od -An -tx1 | tr -d ' \n')  # 96 KiB di testo
-# Host, asset e SLA PRIMA del run: il run scansiona l'host "web" e ne crea
-# l'asset, quindi crearlo qui dopo darebbe 409 (asset duplicato). Creandolo
-# prima, il run si limita ad aggiornarlo.
-api "$API_TOKEN" POST /api/hosts/ -d '{"ip":"192.0.2.10","alias":"gateway"}' >/dev/null
-api "$API_TOKEN" POST /api/assets -d '{"host":"web","owner":"ops","tags":["prod"],"criticality":"high","notes":"bersaglio di prova"}' >/dev/null
-api "$ADMIN_TOKEN" PUT /api/settings/sla -d '{"critical":5,"high":20,"medium":60,"low":0,"info":0}' >/dev/null
 wf=$(jq -n --arg v "$grande" '{
   name: "roundtrip backup",
   nodes: [
@@ -104,6 +98,9 @@ wf=$(jq -n --arg v "$grande" '{
 wf_id=$(printf '%s\n' "$wf" | jq -r .id)
 stato=$(api "$API_TOKEN" POST "/api/workflows/$wf_id/run" | jq -r .status)
 [ "$stato" = "SUCCESS" ] || fallisci "run del workflow: $stato"
+api "$API_TOKEN" POST /api/hosts/ -d '{"ip":"192.0.2.10","alias":"gateway"}' >/dev/null
+api "$API_TOKEN" POST /api/assets -d '{"host":"web","owner":"ops","tags":["prod"],"criticality":"high","notes":"bersaglio di prova"}' >/dev/null
+api "$ADMIN_TOKEN" PUT /api/settings/sla -d '{"critical":5,"high":20,"medium":60,"low":0,"info":0}' >/dev/null
 
 # conti <file>: la riga di chiusura del backup, con le righe per tabella.
 conti() { dc exec -T checkmate sh -c "gzip -dc '$1' | tail -n 1" | jq -cS .rows; }

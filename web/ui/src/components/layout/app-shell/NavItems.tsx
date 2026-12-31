@@ -4,15 +4,17 @@
 import { NavLink } from "react-router";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useT } from "@/lib/i18n";
 import { NAV } from "../nav";
 
 export function NavItems({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const t = useT();
   const groups = [...new Set(NAV.map((n) => n.group))];
   return (
     <nav className="flex flex-col gap-4">
       {groups.map((g) => (
         <div key={g} className="flex flex-col gap-0.5">
-          {!collapsed && <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">{g}</div>}
+          {!collapsed && <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">{t(g)}</div>}
           {NAV.filter((n) => n.group === g).map((n) => {
             const link = (
               <NavLink
@@ -29,13 +31,13 @@ export function NavItems({ collapsed, onNavigate }: { collapsed: boolean; onNavi
                 }
               >
                 <n.icon className="size-4 shrink-0" />
-                {!collapsed && n.label}
+                {!collapsed && t(n.label)}
               </NavLink>
             );
             return collapsed ? (
               <Tooltip key={n.to}>
                 <TooltipTrigger asChild>{link}</TooltipTrigger>
-                <TooltipContent side="right">{n.label}</TooltipContent>
+                <TooltipContent side="right">{t(n.label)}</TooltipContent>
               </Tooltip>
             ) : (
               link

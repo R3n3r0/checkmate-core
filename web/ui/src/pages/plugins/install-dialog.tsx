@@ -13,8 +13,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useApiMutation } from "@/hooks/api";
 import * as ep from "@/api/endpoints";
+import { tr, useT } from "@/lib/i18n";
 
 export function InstallDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useT();
   const [file, setFile] = useState<File | null>(null);
   const [runtime, setRuntime] = useState<"so" | "subprocess">("subprocess");
   const [trust, setTrust] = useState<"trusted" | "untrusted">("untrusted");
@@ -25,7 +27,7 @@ export function InstallDialog({ open, onOpenChange }: { open: boolean; onOpenCha
   const [ref, setRef] = useState("");
   const [subPath, setSubPath] = useState("");
 
-  const done = (r: { EntryID: string }) => `Installato: ${r.EntryID}`;
+  const done = (r: { EntryID: string }) => tr("pl.installed", { id: r.EntryID });
   const upload = useApiMutation(
     () => ep.installPlugin({ file: file!, runtime, trust, signature: signature.trim() || undefined, rootfs: rootfs.trim() || undefined }),
     { invalidate: ["plugins", "dashboard"], success: done },
@@ -42,16 +44,16 @@ export function InstallDialog({ open, onOpenChange }: { open: boolean; onOpenCha
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Installa un plugin</DialogTitle>
-          <DialogDescription>Con ADMIN_TOKEN impostato sul server serve il token di amministrazione: verrà chiesto se necessario.</DialogDescription>
+          <DialogTitle>{t("pl.installTitle")}</DialogTitle>
+          <DialogDescription>{t("pl.installDesc")}</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="upload">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="upload">
-              <Upload /> Carica binario
+              <Upload /> {t("pl.uploadBinary")}
             </TabsTrigger>
             <TabsTrigger value="repo">
-              <GitBranch /> Da repository
+              <GitBranch /> {t("pl.fromRepo")}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="upload">
@@ -63,24 +65,24 @@ export function InstallDialog({ open, onOpenChange }: { open: boolean; onOpenCha
               }}
             >
               <div className="space-y-1.5">
-                <Label className="text-xs">Binario (.so o eseguibile)</Label>
+                <Label className="text-xs">{t("pl.binaryLabel")}</Label>
                 <Input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Runtime</Label>
+                  <Label className="text-xs">{t("pl.runtimeLabel")}</Label>
                   <Select value={runtime} onValueChange={(v) => setRuntime(v as "so" | "subprocess")}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="subprocess">subprocess (isolato)</SelectItem>
-                      <SelectItem value="so">so (in-process)</SelectItem>
+                      <SelectItem value="subprocess">{t("pl.subprocessIsolated")}</SelectItem>
+                      <SelectItem value="so">{t("pl.soInProcess")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Fiducia</Label>
+                  <Label className="text-xs">{t("pl.trustLabel")}</Label>
                   <Select value={trust} onValueChange={(v) => setTrust(v as "trusted" | "untrusted")}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -92,18 +94,18 @@ export function InstallDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                   </Select>
                 </div>
               </div>
-              {soUntrusted && <p className="text-xs text-sev-medium">Un plugin .so gira dentro il server: è ammesso solo come trusted.</p>}
+              {soUntrusted && <p className="text-xs text-sev-medium">{t("pl.soUntrusted")}</p>}
               <div className="space-y-1.5">
-                <Label className="text-xs">Firma ed25519 (base64, opzionale)</Label>
+                <Label className="text-xs">{t("pl.signatureLabel")}</Label>
                 <Input className="font-mono text-xs" value={signature} onChange={(e) => setSignature(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">rootfs (opzionale)</Label>
-                <Input value={rootfs} onChange={(e) => setRootfs(e.target.value)} placeholder="directory sotto PLUGIN_DEPS_DIR" />
+                <Label className="text-xs">{t("pl.rootfsOptional")}</Label>
+                <Input value={rootfs} onChange={(e) => setRootfs(e.target.value)} placeholder={t("pl.rootfsPh")} />
               </div>
               <DialogFooter>
                 <Button type="submit" disabled={!file || soUntrusted || upload.isPending}>
-                  {upload.isPending && <Loader2 className="animate-spin" />} Installa
+                  {upload.isPending && <Loader2 className="animate-spin" />} {t("pl.install")}
                 </Button>
               </DialogFooter>
             </form>
@@ -117,13 +119,12 @@ export function InstallDialog({ open, onOpenChange }: { open: boolean; onOpenCha
               }}
             >
               <p className="text-xs text-muted-foreground">
-                Il sorgente viene clonato e compilato sul server; il plugin gira sempre isolato come subprocess, non fidato. Se dichiara dipendenze di sistema indica il rootfs che le contiene (
-                <code>scripts/plugin-rootfs.sh</code>).
+                {t("pl.repoDesc")}
               </p>
               <div className="space-y-1.5">
-                <Label className="text-xs">URL del repository (https)</Label>
+                <Label className="text-xs">{t("pl.repoUrlLabel")}</Label>
                 <Input value={repo} aria-invalid={!!repo && !repoOk} onChange={(e) => setRepo(e.target.value)} placeholder="https://github.com/org/plugin" />
-                {!!repo && !repoOk && <p className="text-xs text-sev-critical">Sono ammessi solo URL https.</p>}
+                {!!repo && !repoOk && <p className="text-xs text-sev-critical">{t("pl.onlyHttps")}</p>}
               </div>
               <div className="grid grid-cols-[110px_1fr] gap-3">
                 <Select value={refKind} onValueChange={(v) => setRefKind(v as "tag" | "branch")}>
@@ -135,13 +136,13 @@ export function InstallDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                     <SelectItem value="branch">branch</SelectItem>
                   </SelectContent>
                 </Select>
-                <Input value={ref} onChange={(e) => setRef(e.target.value)} placeholder={refKind === "tag" ? "es. v1.0.0" : "es. main"} />
+                <Input value={ref} onChange={(e) => setRef(e.target.value)} placeholder={refKind === "tag" ? t("pl.tagExample") : t("pl.branchExample")} />
               </div>
-              <Input value={subPath} onChange={(e) => setSubPath(e.target.value)} placeholder="sub_path (opzionale, es. cmd/plugin)" />
-              <Input value={rootfs} onChange={(e) => setRootfs(e.target.value)} placeholder="rootfs (opzionale)" />
+              <Input value={subPath} onChange={(e) => setSubPath(e.target.value)} placeholder={t("pl.subPathPh")} />
+              <Input value={rootfs} onChange={(e) => setRootfs(e.target.value)} placeholder={t("pl.rootfsPh2")} />
               <DialogFooter>
                 <Button type="submit" disabled={!repoOk || !ref.trim() || fromRepo.isPending}>
-                  {fromRepo.isPending && <Loader2 className="animate-spin" />} {fromRepo.isPending ? "Compilazione…" : "Installa"}
+                  {fromRepo.isPending && <Loader2 className="animate-spin" />} {fromRepo.isPending ? t("pl.compiling") : t("pl.install")}
                 </Button>
               </DialogFooter>
             </form>

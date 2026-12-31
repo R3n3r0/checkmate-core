@@ -17,28 +17,30 @@ import {
 import { getToken, setToken } from "@/api/client";
 import { logout, type AuthMode } from "@/api/session";
 import { useSession } from "@/hooks/api";
-import { isRole, ROLE_LABEL } from "@/lib/permissions";
+import { isRole, ROLE_KEY } from "@/lib/permissions";
 import { errorText } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
-const AUTH_LABEL: Record<AuthMode, string> = {
-  oidc: "accesso con SSO",
-  token: "token API",
-  apikey: "token API della console",
-  none: "nessuna autenticazione (solo locale)",
+const AUTH_KEY: Record<AuthMode, string> = {
+  oidc: "auth.oidc",
+  token: "auth.token",
+  apikey: "auth.apikey",
+  none: "auth.none",
 };
 
 export function UserMenu() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const session = useSession();
+  const t = useT();
   const me = session.data?.status === "ok" ? session.data.me : null;
   const role = me && isRole(me.role) ? me.role : null;
-  const name = me?.auth === "oidc" ? me.user || me.email : me?.auth === "token" ? (me.user === "admin-token" ? "Token di amministrazione" : "Token API") : "Accesso locale";
+  const name = me?.auth === "oidc" ? me.user || me.email : me?.auth === "token" ? (me.user === "admin-token" ? t("user.adminToken") : t("user.apiToken")) : t("user.localAccess");
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Utente e impostazioni">
+        <Button variant="ghost" size="icon" aria-label={t("user.aria")}>
           {me?.auth === "oidc" ? <UserRound /> : <KeyRound />}
         </Button>
       </DropdownMenuTrigger>
@@ -49,15 +51,15 @@ export function UserMenu() {
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             {role && (
               <Badge variant="outline" className="text-[11px]">
-                {role} · {ROLE_LABEL[role]}
+                {role} · {t(ROLE_KEY[role])}
               </Badge>
             )}
-            {me && <span className="text-[11px] text-muted-foreground">{AUTH_LABEL[me.auth] ?? me.auth}</span>}
+            {me && <span className="text-[11px] text-muted-foreground">{AUTH_KEY[me.auth] ? t(AUTH_KEY[me.auth]) : me.auth}</span>}
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => nav("/settings")}>
-          <Settings /> Impostazioni e token
+          <Settings /> {t("user.settingsTokens")}
         </DropdownMenuItem>
         {me?.auth === "oidc" && (
           <DropdownMenuItem
@@ -69,13 +71,13 @@ export function UserMenu() {
                   return;
                 }
                 await qc.resetQueries();
-                toast.success("Sessione chiusa");
+                toast.success(t("user.sessionClosed"));
               } catch (e) {
                 toast.error(errorText(e));
               }
             }}
           >
-            <LogOut /> Esci
+            <LogOut /> {t("user.logout")}
           </DropdownMenuItem>
         )}
         {getToken() && (
@@ -83,10 +85,10 @@ export function UserMenu() {
             onSelect={() => {
               setToken("");
               void qc.invalidateQueries();
-              toast.success("Token rimosso da questo browser");
+              toast.success(t("user.tokenRemoved"));
             }}
           >
-            <LogOut /> Dimentica il token
+            <LogOut /> {t("user.forgetToken")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

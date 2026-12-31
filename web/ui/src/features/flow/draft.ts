@@ -10,6 +10,7 @@ import type { Edge } from "@xyflow/react";
 import type { Plugin, WorkflowDraft } from "@/api/types";
 import { arr } from "@/api/normalize";
 import { nodeDataFromPlugin, type PluginNode } from "./convert";
+import { tr } from "@/lib/i18n";
 
 /** Lunghezze accettate dal server (nlbuilder.MaxRichiesta). */
 export const MIN_PROMPT = 10;
@@ -18,9 +19,9 @@ export const MAX_PROMPT = 4000;
 /** Problema della descrizione prima di mandarla, o null. */
 export function promptProblem(p: string): string | null {
   const n = [...p.trim()].length;
-  if (n === 0) return "Descrivi il workflow che vuoi.";
-  if (n < MIN_PROMPT) return "Descrizione troppo breve.";
-  if (n > MAX_PROMPT) return `Al massimo ${MAX_PROMPT} caratteri (ora ${n}).`;
+  if (n === 0) return tr("draft.describeWhat");
+  if (n < MIN_PROMPT) return tr("draft.tooShort");
+  if (n > MAX_PROMPT) return tr("draft.tooLong", { max: MAX_PROMPT, n });
   return null;
 }
 

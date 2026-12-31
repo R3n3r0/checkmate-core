@@ -4,12 +4,7 @@
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_PROMPT } from "../draft";
-
-const ESEMPI = [
-  "Ogni lunedì alle 8 trova i sottodomini di acme.it, scansiona le porte e avvisami su Slack con il webhook in SLACK_WEBHOOK",
-  "Ogni trimestre il pacchetto di evidenze NIS2 degli ultimi 90 giorni via email a ciso@acme.it",
-  "Scansiona 10.0.0.0/24 con nmap e apri un ticket Jira per i finding critical",
-];
+import { useT } from "@/lib/i18n";
 
 export function PromptField({
   prompt,
@@ -22,9 +17,11 @@ export function PromptField({
   busy: boolean;
   onGenerate: () => void;
 }) {
+  const t = useT();
+  const ESEMPI = [t("dd.ex1"), t("dd.ex2"), t("dd.ex3")];
   return (
     <div className="space-y-2">
-      <Label htmlFor="nl-prompt">Cosa deve fare</Label>
+      <Label htmlFor="nl-prompt">{t("dd.whatToDo")}</Label>
       <Textarea
         id="nl-prompt"
         value={prompt}
@@ -51,7 +48,7 @@ export function PromptField({
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        Scrivi bersagli e destinatari per esteso: il modello non li inventa. I segreti si indicano solo con il nome della variabile d'ambiente.
+        {t("dd.secretsNote")}
       </p>
     </div>
   );

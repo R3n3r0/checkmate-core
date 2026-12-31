@@ -5,6 +5,7 @@
 // mai un segreto, solo i NOMI delle variabili d'ambiente.
 
 import type { ApprovalsNotifyConfig, NotifyChannel, NotifyTls } from "@/api/types";
+import { tr } from "@/lib/i18n";
 
 /** I canali, con l'etichetta mostrata nella select. */
 export const NOTIFY_CHANNELS: { value: NotifyChannel; label: string }[] = [
@@ -15,10 +16,10 @@ export const NOTIFY_CHANNELS: { value: NotifyChannel; label: string }[] = [
   { value: "email", label: "Email (SMTP)" },
 ];
 
-export const TLS_MODES: { value: NotifyTls; label: string }[] = [
-  { value: "starttls", label: "STARTTLS" },
-  { value: "implicit", label: "TLS implicito" },
-  { value: "none", label: "Nessuno (in chiaro)" },
+export const TLS_MODES: { value: NotifyTls; labelKey: string }[] = [
+  { value: "starttls", labelKey: "an.tlsStartTls" },
+  { value: "implicit", labelKey: "an.tlsImplicit" },
+  { value: "none", labelKey: "an.tlsNone" },
 ];
 
 /** Il default del server (notifier.Default): notifica spenta. */
@@ -62,21 +63,21 @@ export function notifyErrors(c: ApprovalsNotifyConfig): Partial<Record<string, s
     const hasEnv = !!c.url_env?.trim();
     const hasUrl = !!c.url?.trim();
     if (c.channel === "webhook") {
-      if (!hasEnv && !hasUrl) e.url = "Indica url_env (consigliato) oppure url";
+      if (!hasEnv && !hasUrl) e.url = tr("an.err.urlEnvOrUrl");
     } else if (!hasEnv) {
-      e.url = `Per ${c.channel} la URL è un segreto: indicala con url_env`;
+      e.url = tr("an.err.urlSecret", { channel: c.channel });
     }
   }
-  if (f.routingKey && !c.routing_key_env?.trim()) e.routing_key_env = "Nome della variabile con la routing key PagerDuty";
+  if (f.routingKey && !c.routing_key_env?.trim()) e.routing_key_env = tr("an.err.routingKey");
   if (f.email) {
-    if (!c.smtp_host?.trim()) e.smtp_host = "Host SMTP mancante";
-    if (!c.from?.trim()) e.from = "Mittente mancante";
-    if (!(c.to && c.to.length > 0)) e.to = "Almeno un destinatario";
-    if (c.tls === "none" && !c.allow_insecure) e.tls = "TLS none invia in chiaro: serve «consenti in chiaro»";
+    if (!c.smtp_host?.trim()) e.smtp_host = tr("an.err.smtpHost");
+    if (!c.from?.trim()) e.from = tr("an.err.from");
+    if (!(c.to && c.to.length > 0)) e.to = tr("an.err.recipient");
+    if (c.tls === "none" && !c.allow_insecure) e.tls = tr("an.err.tlsClear");
   }
   if (c.reminder) {
     const m = c.reminder_before_minutes ?? 0;
-    if (m < 1) e.reminder_before_minutes = "Minuti prima della scadenza non validi";
+    if (m < 1) e.reminder_before_minutes = tr("an.err.reminderMinutes");
   }
   return e;
 }

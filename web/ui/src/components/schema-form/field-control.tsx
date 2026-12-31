@@ -11,6 +11,7 @@ import { arrayItemsNumeric, coerceEnum, parseNumber } from "@/features/schema/sc
 import { ListInput } from "./list-input";
 import { PluginMultiSelect } from "./plugin-multiselect";
 import { JsonInput } from "./json-input";
+import { tr } from "@/lib/i18n";
 
 const NONE = "__none__";
 
@@ -85,7 +86,7 @@ export function FieldControl({
             onChange={(e) => set(e.target.value)}
           />
           <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-primary hover:underline">
-            <Upload className="size-3" /> carica da file…
+            <Upload className="size-3" /> {tr("form.loadFromFile")}
             <input
               type="file"
               className="hidden"

@@ -15,6 +15,7 @@ import { RevisionsSheet } from "@/features/flow/RevisionsSheet";
 import { PluginDetail } from "@/features/plugins/PluginDetail";
 import { workflowToFlow } from "@/features/flow/convert";
 import { schemaDefaults } from "@/features/schema/schema";
+import { useT } from "@/lib/i18n";
 import { SidePanel } from "./SidePanel";
 import type { EditorState } from "./useEditorState";
 import type { EditorView } from "./useEditorView";
@@ -22,6 +23,7 @@ import type { GraphActions } from "./useGraphActions";
 import type { RunActions } from "./useRunActions";
 
 export function EditorDialogs({ st, view, graph, run }: { st: EditorState; view: EditorView; graph: GraphActions; run: RunActions }) {
+  const t = useT();
   const { drafting, setDrafting, plugins, nodes, adding, pending, setAdding, setPending, docsFor, setDocsFor, nodesRef } = st;
   const { editingParams, setEditingParams, params, setParams, readOnly, touch, ask, setAsk, ingaggiAttivi } = st;
   const { revisions, setRevisions, id, dirty, name, setName, setNodes, setEdges, setSel, setEnabled, setTeam, setRuns } = st;
@@ -53,7 +55,7 @@ export function EditorDialogs({ st, view, graph, run }: { st: EditorState; view:
           setDocsFor(null);
           if (target && target.data.pluginId === p.id) {
             graph.patchNode(target.id, { config: { ...schemaDefaults(p.manifest?.config_schema), ...structuredClone(config) } });
-            toast.success(`Configurazione applicata a ${target.data.name}`);
+            toast.success(t("ed.configApplied", { name: target.data.name }));
           } else {
             // Esempio di un altro plugin (aperto da un link fra schede): nodo nuovo.
             graph.addNode(p, undefined, undefined, config);
@@ -141,20 +143,20 @@ export function EditorDialogs({ st, view, graph, run }: { st: EditorState; view:
       <Dialog open={blocker.state === "blocked"} onOpenChange={(o) => !o && blocker.state === "blocked" && blocker.reset()}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Modifiche non salvate</DialogTitle>
-            <DialogDescription>Se esci adesso, le modifiche a «{name.trim() || "flow senza nome"}» vanno perse.</DialogDescription>
+            <DialogTitle>{t("ed.unsavedTitle")}</DialogTitle>
+            <DialogDescription>{t("ed.unsavedDesc", { name: name.trim() || t("ed.unnamedFlow") })}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:justify-between">
             <Button variant="ghost" onClick={() => blocker.state === "blocked" && blocker.reset()}>
-              Resta qui
+              {t("ed.stayHere")}
             </Button>
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
               <Button variant="outline" className="text-sev-critical hover:text-sev-critical" onClick={() => blocker.state === "blocked" && blocker.proceed()}>
-                Esci senza salvare
+                {t("ed.leaveWithoutSaving")}
               </Button>
               {!readOnly && nodes.length > 0 && (
                 <Button onClick={run.saveAndLeave} disabled={busy === "save"}>
-                  {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />} Salva ed esci
+                  {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />} {t("ed.saveAndLeave")}
                 </Button>
               )}
             </div>
@@ -164,7 +166,7 @@ export function EditorDialogs({ st, view, graph, run }: { st: EditorState; view:
 
       <Sheet open={mobileSide} onOpenChange={setMobileSide}>
         <SheetContent side="right" className="w-[88vw] p-0 sm:max-w-sm">
-          <SheetTitle className="sr-only">Pannello</SheetTitle>
+          <SheetTitle className="sr-only">{t("ed.panel")}</SheetTitle>
           <div className="h-full pt-8">
             <SidePanel st={st} view={view} graph={graph} run={run} />
           </div>

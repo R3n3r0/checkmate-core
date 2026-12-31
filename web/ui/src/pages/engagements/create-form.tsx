@@ -25,8 +25,10 @@ import {
 } from "@/lib/engagements";
 import { ElencoInput, type RigaErrore } from "@/pages/engagements/list-input";
 import { cn } from "@/lib/utils";
+import { tr, useT } from "@/lib/i18n";
 
 export function CreateForm({ onCreated }: { onCreated: (e: Engagement) => void }) {
+  const t = useT();
   const [f, setF] = useState<EngagementForm>(EMPTY_ENGAGEMENT_FORM);
   const set = (patch: Partial<EngagementForm>) => setF((cur) => ({ ...cur, ...patch }));
   const err = engagementFormError(f);
@@ -36,7 +38,7 @@ export function CreateForm({ onCreated }: { onCreated: (e: Engagement) => void }
   const ps = parseSecretRefs(f.riferimentiSegreti);
   const crea = useApiMutation((req: ReturnType<typeof requestFromEngagementForm>) => ep.createEngagement(req), {
     invalidate: ["engagements"],
-    success: (e) => `Ingaggio «${e.nome}» creato in bozza: va approvato da un'altra persona`,
+    success: (e) => tr("eng.createdToast", { name: e.nome }),
   });
 
   return (
@@ -49,21 +51,21 @@ export function CreateForm({ onCreated }: { onCreated: (e: Engagement) => void }
     >
       <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
         <div className="space-y-1">
-          <Label htmlFor="eng-nome">Nome</Label>
-          <Input id="eng-nome" value={f.nome} onChange={(e) => set({ nome: e.target.value })} placeholder="es. esposizione portale clienti" required maxLength={100} />
+          <Label htmlFor="eng-nome">{t("eng.nome")}</Label>
+          <Input id="eng-nome" value={f.nome} onChange={(e) => set({ nome: e.target.value })} placeholder={t("eng.nomePh")} required maxLength={100} />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="eng-team">Team</Label>
+          <Label htmlFor="eng-team">{t("eng.team")}</Label>
           <TeamField value={f.team} onChange={(team) => set({ team })} className="w-full" />
         </div>
       </div>
       <div className="space-y-1">
-        <Label htmlFor="eng-desc">Descrizione</Label>
-        <Input id="eng-desc" value={f.descrizione} onChange={(e) => set({ descrizione: e.target.value })} placeholder="chi ha autorizzato, fino a quando" maxLength={500} />
+        <Label htmlFor="eng-desc">{t("eng.descrizione")}</Label>
+        <Input id="eng-desc" value={f.descrizione} onChange={(e) => set({ descrizione: e.target.value })} placeholder={t("eng.descPh")} maxLength={500} />
       </div>
       <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">Livello di intrusività</legend>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Livello di intrusività">
+        <legend className="text-sm font-medium">{t("eng.levelLegend")}</legend>
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("eng.levelLegend")}>
           {LIVELLI.map((l) => (
             <button
               key={l.value}
@@ -71,10 +73,10 @@ export function CreateForm({ onCreated }: { onCreated: (e: Engagement) => void }
               role="radio"
               aria-checked={f.livello === l.value}
               onClick={() => set({ livello: l.value })}
-              title={l.help}
+              title={t(l.helpKey)}
               className={cn("rounded-md border px-2 py-0.5 text-xs", f.livello === l.value ? "border-primary bg-primary/10" : "text-muted-foreground hover:bg-accent")}
             >
-              <span className="font-mono">L{l.n}</span> · {l.label}
+              <span className="font-mono">L{l.n}</span> · {t(l.labelKey)}
             </button>
           ))}
         </div>
@@ -82,40 +84,40 @@ export function CreateForm({ onCreated }: { onCreated: (e: Engagement) => void }
       </fieldset>
       <ElencoInput
         id="eng-targets"
-        label="Perimetro: bersagli, uno per riga"
+        label={t("eng.perimeterLabel")}
         value={f.targets}
         onChange={(targets) => set({ targets })}
         placeholder={"app.esempio.it\n*.api.esempio.it\n10.20.0.0/16\n203.0.113.7"}
         items={pt.targets}
         errors={pt.errors}
-        help={`${pt.targets.length} bersagli, al massimo ${MAX_TARGETS}. Host, domini (*.esempio.it), IP o reti (max /16). Niente «*».`}
+        help={t("eng.perimeterHelp", { n: pt.targets.length, max: MAX_TARGETS })}
       />
       <ElencoInput
         id="eng-finestre"
-        label="Finestre temporali (vuoto: sempre)"
+        label={t("eng.windowsLabel")}
         value={f.finestre}
         onChange={(finestre) => set({ finestre })}
         placeholder={"lun-ven 20:00-23:00 Europe/Rome\nsab,dom 00:00-24:00 Europe/Rome"}
         items={wins.filter((w) => !windowError(w))}
         errors={winErr}
         minClass="max-h-40 min-h-16"
-        help={WINDOW_HELP}
+        help={t(WINDOW_HELP)}
       />
       <ElencoInput
         id="eng-segreti"
-        label="Segreti legati (facoltativo): NOME@host, uno per riga"
+        label={t("eng.secretsLabel")}
         value={f.riferimentiSegreti}
         onChange={(riferimentiSegreti) => set({ riferimentiSegreti })}
         placeholder={"PORTALE_USER@app.esempio.it\nPORTALE_PASS@app.esempio.it"}
         items={ps.refs}
         errors={ps.errors}
         minClass="max-h-40 min-h-16"
-        help={SECRET_REF_HELP}
+        help={t(SECRET_REF_HELP)}
       />
       <DialogFooter>
         {err && <span className="mr-auto self-center text-xs text-muted-foreground">{err}</span>}
         <Button type="submit" size="sm" disabled={crea.isPending || !!err}>
-          {crea.isPending ? <Loader2 className="animate-spin" /> : null} Crea in bozza
+          {crea.isPending ? <Loader2 className="animate-spin" /> : null} {t("eng.createDraft")}
         </Button>
       </DialogFooter>
     </form>

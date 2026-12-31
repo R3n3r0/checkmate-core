@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState, ErrorState, RowsSkeleton } from "@/components/states";
 import { useApiMutation, usePermissions, usePlugins } from "@/hooks/api";
-import { denyReason } from "@/lib/permissions";
+import { denyReasonKey } from "@/lib/permissions";
+import { tr, useT } from "@/lib/i18n";
 import { useMode } from "@/api/mode";
 import { PluginDetail } from "@/features/plugins/PluginDetail";
 import { CapabilitiesDialog } from "@/features/plugins/CapabilitiesDialog";
@@ -24,6 +25,7 @@ import { PluginCard } from "./plugins/plugin-card";
 import { UninstallDialog } from "./plugins/uninstall-dialog";
 
 export default function Plugins() {
+  const t = useT();
   const q = usePlugins();
   const mode = useMode();
   const [sp, setSp] = useSearchParams();
@@ -33,10 +35,12 @@ export default function Plugins() {
   const [removing, setRemoving] = useState<Plugin | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const [caps, setCaps] = useState<string | null>(null);
-  const uninstall = useApiMutation((id: string) => ep.uninstallPlugin(id), { invalidate: ["plugins", "dashboard"], success: "Plugin disinstallato" });
+  const uninstall = useApiMutation((id: string) => ep.uninstallPlugin(id), { invalidate: ["plugins", "dashboard"], success: tr("pl.uninstalled") });
   const perms = usePermissions();
-  const writeDenied = denyReason(perms, "write");
-  const manageDenied = denyReason(perms, "managePlugins");
+  const writeDeniedKey = denyReasonKey(perms, "write");
+  const writeDenied = writeDeniedKey ? t(writeDeniedKey) : undefined;
+  const manageDeniedKey = denyReasonKey(perms, "managePlugins");
+  const manageDenied = manageDeniedKey ? t(manageDeniedKey) : undefined;
 
   const execId = sp.get("p");
   // Eseguire un plugin è una POST: a un viewer il pannello non si apre.
@@ -52,12 +56,12 @@ export default function Plugins() {
   return (
     <>
       <PageHeader
-        title="Plugin"
-        description="Moduli caricati nel registry: eseguibili da soli o come nodi di un workflow."
+        title={t("nav.plugins")}
+        description={t("pl.subtitle")}
         actions={
-          <span title={mode === "demo" ? "Non disponibile in modalità demo" : manageDenied}>
+          <span title={mode === "demo" ? t("pl.notDemo") : manageDenied}>
             <Button size="sm" onClick={() => setInstalling(true)} disabled={mode === "demo" || !perms.managePlugins}>
-              <Upload /> Installa
+              <Upload /> {t("pl.install")}
             </Button>
           </span>
         }
@@ -65,14 +69,14 @@ export default function Plugins() {
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative min-w-48 flex-1 sm:max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Cerca plugin…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <Input className="pl-8" placeholder={t("pl.searchPh")} value={filter} onChange={(e) => setFilter(e.target.value)} />
         </div>
         <Select value={cat} onValueChange={setCat}>
           <SelectTrigger className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">Ogni categoria</SelectItem>
+            <SelectItem value="__all__">{t("pl.anyCategory")}</SelectItem>
             {cats.map((c) => (
               <SelectItem key={c} value={c}>
                 {c}
@@ -87,7 +91,7 @@ export default function Plugins() {
       ) : !q.data ? (
         <RowsSkeleton />
       ) : !list.length ? (
-        <EmptyState title="Nessun plugin">Installane uno con «Installa», o via POST /api/plugins/install.</EmptyState>
+        <EmptyState title={t("pl.none")}>{t("pl.noneHint")}</EmptyState>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((p) => (

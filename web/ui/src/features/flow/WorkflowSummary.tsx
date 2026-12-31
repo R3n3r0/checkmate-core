@@ -6,6 +6,7 @@ import { CalendarClock, History, Loader2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorkflowParam } from "@/api/types";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import { ParamsSection } from "./workflow-summary/params-section";
 import { LastRunSection } from "./workflow-summary/last-run-section";
 import { ScheduleSection } from "./workflow-summary/schedule-section";
@@ -43,13 +44,14 @@ export function WorkflowSummary({
   onHistory: () => void;
   onOpenRun: (runId: number) => void;
 }) {
+  const t = useT();
   const saved = wfId != null;
 
   return (
     <div className="space-y-5 p-4 text-xs">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <h3 className="min-w-0 flex-1 truncate text-sm font-semibold">{name.trim() || "Flow senza nome"}</h3>
+          <h3 className="min-w-0 flex-1 truncate text-sm font-semibold">{name.trim() || t("fs.unnamedFlow")}</h3>
           {saved && (
             <span
               className={cn(
@@ -58,25 +60,25 @@ export function WorkflowSummary({
               )}
             >
               <span className={cn("size-1.5 rounded-full", enabled ? "bg-emerald-500" : "bg-muted-foreground")} />
-              {enabled ? "abilitato" : "disabilitato"}
+              {enabled ? t("fs.enabled") : t("fs.disabled")}
             </span>
           )}
         </div>
         <p className="text-muted-foreground">
-          {nodes} {nodes === 1 ? "nodo" : "nodi"} · {links} {links === 1 ? "collegamento" : "collegamenti"}
-          {!saved && " · non ancora salvato"}
+          {nodes === 1 ? t("fs.node1", { n: nodes }) : t("fs.nodeN", { n: nodes })} · {links === 1 ? t("fs.link1", { n: links }) : t("fs.linkN", { n: links })}
+          {!saved && t("fs.notSaved")}
         </p>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
         <Button size="sm" onClick={onRun} disabled={!canRun || running || !!readOnly} title={readOnly}>
-          {running ? <Loader2 className="animate-spin" /> : <Play />} Esegui
+          {running ? <Loader2 className="animate-spin" /> : <Play />} {t("fs.run")}
         </Button>
-        <Button size="sm" variant="outline" onClick={onSchedule} disabled={!saved} title={saved ? "Trigger cron del workflow" : "Salva il flow per pianificarlo"}>
-          <CalendarClock /> Pianifica
+        <Button size="sm" variant="outline" onClick={onSchedule} disabled={!saved} title={saved ? t("fs.scheduleTip") : t("fs.scheduleTipSave")}>
+          <CalendarClock /> {t("fs.schedule")}
         </Button>
-        <Button size="sm" variant="outline" onClick={onHistory} disabled={!saved} title={saved ? "Storico delle esecuzioni" : "Salva il flow per vederne lo storico"}>
-          <History /> Storico
+        <Button size="sm" variant="outline" onClick={onHistory} disabled={!saved} title={saved ? t("fs.historyTip") : t("fs.historyTipSave")}>
+          <History /> {t("fs.history")}
         </Button>
       </div>
 

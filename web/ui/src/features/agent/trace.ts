@@ -3,6 +3,7 @@
 // può non averla per intero.
 
 import type { PolicyDecision } from "@/api/types";
+import { tr } from "@/lib/i18n";
 
 export interface AgentStep {
   n: number;
@@ -96,13 +97,13 @@ export function stepDeniedByPolicy(s: AgentStep): boolean {
 export function stoppedLabel(s: string): string {
   switch (s) {
     case "completato":
-      return "completato";
+      return tr("rv.stop.done");
     case "max_steps":
-      return "fermato: max_steps";
+      return tr("rv.stop.maxSteps");
     case "timeout":
-      return "fermato: timeout";
+      return tr("rv.stop.timeout");
     case "errore_modello":
-      return "errore del modello";
+      return tr("rv.stop.modelError");
     default:
       return s || "—";
   }

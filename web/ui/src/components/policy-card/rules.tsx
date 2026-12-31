@@ -20,23 +20,25 @@ import {
 import { listRules } from "./api";
 import { PolicyChips } from "./chips";
 import { RuleForm } from "./rule-form";
+import { tr, useT } from "@/lib/i18n";
 
 export function Rules() {
+  const t = useT();
   const q = useApiQuery(["policy-rules"], listRules);
   // null: form chiuso; 0: regola nuova; altrimenti l'ID della riga in modifica.
   const [editing, setEditing] = useState<number | null>(null);
   const save = useApiMutation(
     ({ id, req }: { id: number; req: PolicyRuleRequest }) =>
       id ? api<PolicyRule>(`/api/admin/policy/rules/${id}`, { method: "PUT", json: req }) : api<PolicyRule>("/api/admin/policy/rules", { method: "POST", json: req }),
-    { invalidate: ["policy-rules", "policy"], success: (r) => `Regola salvata: ${r.name}` },
+    { invalidate: ["policy-rules", "policy"], success: (r) => tr("pol.ruleSaved", { name: r.name }) },
   );
   const toggle = useApiMutation(
     (r: PolicyRule) => api<PolicyRule>(`/api/admin/policy/rules/${r.db_id}`, { method: "PUT", json: withEnabled(r, !r.enabled) }),
-    { invalidate: ["policy-rules", "policy"], success: (r) => (r.enabled ? `Regola attivata: ${r.name}` : `Regola disattivata: ${r.name}`) },
+    { invalidate: ["policy-rules", "policy"], success: (r) => (r.enabled ? tr("pol.ruleEnabled", { name: r.name }) : tr("pol.ruleDisabled", { name: r.name })) },
   );
   const remove = useApiMutation((id: number) => api<void>(`/api/admin/policy/rules/${id}`, { method: "DELETE" }), {
     invalidate: ["policy-rules", "policy"],
-    success: "Regola eliminata",
+    success: tr("pol.ruleDeleted"),
   });
 
   // Gli ambiti autorizzati sono regole "consenti": hanno la loro sezione.
@@ -47,11 +49,11 @@ export function Rules() {
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h4 className="flex items-center gap-2 text-sm font-medium">
-          <ShieldBan className="size-4" /> Regole
+          <ShieldBan className="size-4" /> {t("pol.rulesTitle")}
         </h4>
         {editing == null && (
           <Button size="sm" variant="outline" onClick={() => setEditing(0)}>
-            <Plus /> Nuova regola
+            <Plus /> {t("pol.newRule")}
           </Button>
         )}
       </div>
@@ -73,9 +75,9 @@ export function Rules() {
       {q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : !q.data ? (
-        <div className="text-sm text-muted-foreground">caricamento…</div>
+        <div className="text-sm text-muted-foreground">{t("pol.loading")}</div>
       ) : rules.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nessuna regola: ogni nodo parte, salvo i controlli di accesso e di sandbox.</p>
+        <p className="text-sm text-muted-foreground">{t("pol.noRules")}</p>
       ) : (
         <ul className="divide-y rounded-md border text-sm">
           {rules.map((r) => (
@@ -84,16 +86,16 @@ export function Rules() {
                 {r.name}
               </span>
               {r.read_only && (
-                <span className="rounded border border-sev-medium/40 px-1.5 text-[11px] text-sev-medium" title="Regola delle variabili d'ambiente: si cambia sul server, non dalla console">
-                  dall'ambiente
+                <span className="rounded border border-sev-medium/40 px-1.5 text-[11px] text-sev-medium" title={t("pol.fromEnvTip")}>
+                  {t("pol.fromEnv")}
                 </span>
               )}
               <PolicyChips chips={ruleChips(r)} />
               {!r.read_only && (
                 <span className="ml-auto flex items-center gap-1">
                   {r.updated_at && (
-                    <span className="mr-2 text-xs text-muted-foreground" title={r.updated_by ? `da ${r.updated_by}` : undefined}>
-                      modificata {timeAgo(r.updated_at)}
+                    <span className="mr-2 text-xs text-muted-foreground" title={r.updated_by ? t("pol.byActor", { by: r.updated_by }) : undefined}>
+                      {t("pol.modifiedF", { ago: timeAgo(r.updated_at) })}
                     </span>
                   )}
                   <Switch
@@ -101,11 +103,11 @@ export function Rules() {
                     checked={r.enabled}
                     disabled={toggle.isPending}
                     onCheckedChange={() => toggle.mutate(r)}
-                    aria-label={r.enabled ? `Disattiva ${r.name}` : `Attiva ${r.name}`}
-                    title={r.enabled ? "Attiva: disattivala per sospenderla senza cancellarla" : "Disattivata"}
+                    aria-label={r.enabled ? t("pol.disable", { name: r.name }) : t("pol.enable", { name: r.name })}
+                    title={r.enabled ? t("pol.ruleActiveTip") : t("pol.disabledTip")}
                   />
-                  <Button variant="ghost" size="sm" disabled={editing != null} onClick={() => setEditing(r.db_id ?? null)} aria-label={`Modifica ${r.name}`}>
-                    <Pencil /> Modifica
+                  <Button variant="ghost" size="sm" disabled={editing != null} onClick={() => setEditing(r.db_id ?? null)} aria-label={t("pol.edit", { name: r.name })}>
+                    <Pencil /> {t("common.edit")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -114,9 +116,9 @@ export function Rules() {
                     onClick={() => {
                       if (r.db_id) remove.mutate(r.db_id);
                     }}
-                    aria-label={`Elimina ${r.name}`}
+                    aria-label={t("pol.delete", { name: r.name })}
                   >
-                    <Trash2 /> Elimina
+                    <Trash2 /> {t("common.delete")}
                   </Button>
                 </span>
               )}

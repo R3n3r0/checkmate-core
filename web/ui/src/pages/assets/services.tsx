@@ -11,14 +11,16 @@ import { useApiMutation, usePermissions, useServices } from "@/hooks/api";
 import { services } from "@/api/endpoints";
 import type { Service } from "@/api/types";
 import { formatDate } from "@/lib/format";
+import { tr, useT } from "@/lib/i18n";
 import { ConfirmDelete, Field } from "./confirm-delete";
 
 export function ServiceDialog({ svc, open, onOpenChange }: { svc?: Service; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useT();
   const [name, setName] = useState(svc?.name ?? "");
   const [regex, setRegex] = useState(svc?.regex ?? "");
   const save = useApiMutation(
     () => (svc ? services.update(svc.id, { name, regex }) : services.create({ name: name.trim(), regex })),
-    { invalidate: ["services"], success: svc ? "Servizio aggiornato" : "Servizio creato" },
+    { invalidate: ["services"], success: svc ? tr("asset.svc.updated") : tr("asset.svc.created") },
   );
   let badRegex = false;
   try {
@@ -30,7 +32,7 @@ export function ServiceDialog({ svc, open, onOpenChange }: { svc?: Service; open
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{svc ? "Modifica servizio" : "Nuovo servizio"}</DialogTitle>
+          <DialogTitle>{svc ? t("asset.svc.edit") : t("asset.svc.new")}</DialogTitle>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -39,15 +41,15 @@ export function ServiceDialog({ svc, open, onOpenChange }: { svc?: Service; open
             save.mutate(undefined, { onSuccess: () => onOpenChange(false) });
           }}
         >
-          <Field label="Nome">
+          <Field label={t("asset.svc.name")}>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="ssh" />
           </Field>
-          <Field label="Regex del banner">
+          <Field label={t("asset.svc.bannerRegex")}>
             <Input value={regex} aria-invalid={badRegex} onChange={(e) => setRegex(e.target.value)} placeholder="^SSH-2\.0-" className="font-mono" />
           </Field>
           <DialogFooter>
             <Button type="submit" disabled={save.isPending || !name.trim() || !regex}>
-              Salva
+              {t("common.save")}
             </Button>
           </DialogFooter>
         </form>
@@ -57,22 +59,23 @@ export function ServiceDialog({ svc, open, onOpenChange }: { svc?: Service; open
 }
 
 export function ServicesTab({ filter }: { filter: string }) {
+  const t = useT();
   const q = useServices();
   const [edit, setEdit] = useState<Service | null>(null);
   const { write } = usePermissions();
-  const del = useApiMutation((id: number) => services.remove(id), { invalidate: ["services"], success: "Servizio eliminato" });
+  const del = useApiMutation((id: number) => services.remove(id), { invalidate: ["services"], success: tr("asset.svc.deleted") });
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data) return <RowsSkeleton />;
   const rows = q.data.filter((s) => `${s.name} ${s.regex}`.toLowerCase().includes(filter));
-  if (!rows.length) return <EmptyState title="Nessun servizio" />;
+  if (!rows.length) return <EmptyState title={t("asset.none.services")} />;
   return (
     <>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Nome</TableHead>
-            <TableHead>Regex</TableHead>
-            <TableHead className="hidden md:table-cell">Aggiornato</TableHead>
+            <TableHead className="pl-4">{t("asset.col.name")}</TableHead>
+            <TableHead>{t("asset.col.regex")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("asset.col.updated")}</TableHead>
             <TableHead className="w-24" />
           </TableRow>
         </TableHeader>
@@ -85,10 +88,10 @@ export function ServicesTab({ filter }: { filter: string }) {
               <TableCell className="text-right">
                 {write && (
                   <>
-                    <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={() => setEdit(s)} aria-label="Modifica">
+                    <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={() => setEdit(s)} aria-label={t("common.edit")}>
                       <Pencil />
                     </Button>
-                    <ConfirmDelete what={`il servizio ${s.name}`} onConfirm={() => del.mutate(s.id)} pending={del.isPending} />
+                    <ConfirmDelete what={t("asset.whatService", { name: s.name })} onConfirm={() => del.mutate(s.id)} pending={del.isPending} />
                   </>
                 )}
               </TableCell>

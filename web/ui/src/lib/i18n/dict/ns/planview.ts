@@ -1,0 +1,46 @@
+// Namespace "planview": il piano ReWOO del nodo planner (PlanView).
+
+import type { Bundle } from "../types";
+
+export const bundle: Bundle = {
+  en: {
+    "pv.offensive": "offensive",
+    "pv.recon": "recon",
+    "pv.toApprove": "to approve",
+    "pv.flowNode": "Flow node: ",
+    "pv.flowNodeGated": " — executed as an approval-gated node, never as an agent call.",
+    "pv.taskObjective": "Task objective (model-written, untrusted data)",
+    "pv.policyPreview": "Policy preview (not the decision at launch)",
+    "pv.planHeader": "ReWOO plan · engagement {id} (rev. {rev})",
+    "pv.counts": "{n} tasks · {recon} recon · {off} offensive to approve",
+    "pv.modelCallsOne": "{n} model call",
+    "pv.modelCallsMany": "{n} model calls",
+    "pv.objective": "Objective",
+    "pv.perimeter": "Scope:",
+    "pv.truncated": "Plan truncated at the task cap (budget): some tasks proposed by the model were not included.",
+    "pv.tasks": "Tasks",
+    "pv.noTasks": "No task: the model proposed no action allowed within the scope.",
+    "pv.memory": "Memory from the knowledge base (partitioned by team and engagement)",
+    "pv.workerTrace": "Worker trace",
+  },
+  it: {
+    "pv.offensive": "offensivo",
+    "pv.recon": "recon",
+    "pv.toApprove": "da approvare",
+    "pv.flowNode": "Nodo del flow: ",
+    "pv.flowNodeGated": " — eseguito come nodo gated da approvazione, mai come chiamata dell'agente.",
+    "pv.taskObjective": "Obiettivo del task (scritto dal modello, dato non fidato)",
+    "pv.policyPreview": "Anteprima della policy (non la decisione al lancio)",
+    "pv.planHeader": "Piano ReWOO · ingaggio {id} (rev. {rev})",
+    "pv.counts": "{n} task · {recon} recon · {off} offensivi da approvare",
+    "pv.modelCallsOne": "{n} chiamata al modello",
+    "pv.modelCallsMany": "{n} chiamate al modello",
+    "pv.objective": "Obiettivo",
+    "pv.perimeter": "Perimetro:",
+    "pv.truncated": "Piano troncato al tetto di task (budget): alcuni task proposti dal modello non sono stati inclusi.",
+    "pv.tasks": "Task",
+    "pv.noTasks": "Nessun task: il modello non ha proposto azioni ammesse dentro il perimetro.",
+    "pv.memory": "Memoria dalla conoscenza (partizionata per team e ingaggio)",
+    "pv.workerTrace": "Traccia del worker",
+  },
+};

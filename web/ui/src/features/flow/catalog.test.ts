@@ -43,7 +43,7 @@ describe("categoryOf / groupByCategory", () => {
     const g = groupByCategory(all);
     expect(g.map((x) => x.key)).toEqual(["scan", "healthcheck", "transform", "llm", "alert", OTHER]);
     expect(g.find((x) => x.key === OTHER)!.plugins.map((p) => p.id)).toEqual(["y@1", "x@1"]);
-    expect(g[0].info.label).toBe("Scansione");
+    expect(g[0].info.labelKey).toBe("cat.scan.label");
   });
   it("nessun plugin, nessuna tipologia", () => {
     expect(groupByCategory([])).toEqual([]);

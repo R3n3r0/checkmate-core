@@ -11,12 +11,14 @@ import { useApiMutation } from "@/hooks/api";
 import * as ep from "@/api/endpoints";
 import type { Criticality, TriggerRequest, WorkflowParam } from "@/api/types";
 import { readParamForm, valueText } from "@/lib/params";
-import { CRITICALITIES, CRITICALITY_LABEL, parseTags } from "@/lib/assets";
+import { CRITICALITIES, CRITICALITY_KEY, parseTags } from "@/lib/assets";
 import { cronProblem } from "@/features/flow/cron";
+import { tr, useT } from "@/lib/i18n";
 
 const ANY = "__any__";
 
 export function TriggerForm({ wfId, defs, write }: { wfId: number; defs: WorkflowParam[]; write: boolean }) {
+  const t = useT();
   const [expr, setExpr] = useState("");
   const [form, setForm] = useState<Record<string, string>>({});
   // Selettore degli asset: param vuoto = trigger normale.
@@ -26,10 +28,10 @@ export function TriggerForm({ wfId, defs, write }: { wfId: number; defs: Workflo
   const [touched, setTouched] = useState(false);
   const problem = expr.trim() ? cronProblem(expr) : null;
   const read = readParamForm(defs, form, { skip: assetParam ? [assetParam] : [], withDefaults: true });
-  const tagProblem = tag.trim() && parseTags(tag).invalid.length ? "Tag non valido" : null;
+  const tagProblem = tag.trim() && parseTags(tag).invalid.length ? t("wf.tagInvalid") : null;
   const bad = !!problem || Object.keys(read.errors).length > 0 || !!tagProblem;
   const stringParams = defs.filter((d) => d.type === "string");
-  const add = useApiMutation((req: TriggerRequest) => ep.createTrigger(wfId, req), { invalidate: ["triggers"], success: "Trigger creato" });
+  const add = useApiMutation((req: TriggerRequest) => ep.createTrigger(wfId, req), { invalidate: ["triggers"], success: tr("wf.triggerCreated") });
   const reset = () => {
     setExpr("");
     setForm({});
@@ -54,56 +56,56 @@ export function TriggerForm({ wfId, defs, write }: { wfId: number; defs: Workflo
     >
       <div className="space-y-1.5">
         <div className="flex gap-2">
-          <Input className="font-mono" placeholder="*/15 * * * *  oppure  @every 1h" value={expr} aria-invalid={!!problem} onChange={(e) => setExpr(e.target.value)} />
+          <Input className="font-mono" placeholder={t("wf.cronPh")} value={expr} aria-invalid={!!problem} onChange={(e) => setExpr(e.target.value)} />
           <Button type="submit" disabled={!expr.trim() || (touched && bad) || add.isPending}>
-            <Plus /> Aggiungi
+            <Plus /> {t("common.add")}
           </Button>
         </div>
         <p className={problem ? "text-xs text-sev-critical" : "text-xs text-muted-foreground"}>
-          {problem ?? "Espressione cron a 5 campi o @every <durata>. Intervallo minimo: un minuto."}
+          {problem ?? t("wf.cronHelp")}
         </p>
       </div>
       {defs.length > 0 && (
         <div className="space-y-3 rounded-md border p-3">
-          <p className="text-xs font-medium">Valori dei parametri</p>
+          <p className="text-xs font-medium">{t("wf.paramValues")}</p>
           <ParamFields
             defs={defs}
             form={form}
             skip={assetParam ? [assetParam] : []}
             errors={touched ? read.errors : undefined}
             onChange={(k, v) => setForm((f) => ({ ...f, [k]: v }))}
-            hint={(d) => (valueText(d.default) && !form[d.name]?.trim() ? `vuoto: vale il default ${valueText(d.default).replace(/\n/g, ",")}` : undefined)}
+            hint={(d) => (valueText(d.default) && !form[d.name]?.trim() ? t("wf.hintDefault", { val: valueText(d.default).replace(/\n/g, ",") }) : undefined)}
           />
           {stringParams.length > 0 && (
             <div className="space-y-2 border-t pt-3">
-              <p className="text-xs font-medium">Esegui sugli asset</p>
+              <p className="text-xs font-medium">{t("wf.runOnAssets")}</p>
               <p className="text-xs text-muted-foreground">
-                A ogni scatto un run per ogni asset confermato che corrisponde, alcuni alla volta e a partire da quelli scansionati da più tempo, con l'host nel parametro scelto. Gli host scoperti dai run vanno prima confermati nella pagina Asset.
+                {t("wf.runOnAssetsDesc")}
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <Select value={assetParam || ANY} onValueChange={(v) => setAssetParam(v === ANY ? "" : v)}>
-                  <SelectTrigger className="h-8 w-full" aria-label="Parametro dell'host">
+                  <SelectTrigger className="h-8 w-full" aria-label={t("wf.hostParamAria")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={ANY}>No, valori fissi</SelectItem>
+                    <SelectItem value={ANY}>{t("wf.noFixedValues")}</SelectItem>
                     {stringParams.map((d) => (
                       <SelectItem key={d.name} value={d.name}>
-                        host in {d.name}
+                        {t("form.hostIn", { name: d.name })}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <Input className="h-8 font-mono" placeholder="tag (ogni tag)" disabled={!assetParam} value={tag} aria-invalid={!!tagProblem} onChange={(e) => setTag(e.target.value)} aria-label="Tag degli asset" />
+                <Input className="h-8 font-mono" placeholder={t("form.tagPh")} disabled={!assetParam} value={tag} aria-invalid={!!tagProblem} onChange={(e) => setTag(e.target.value)} aria-label={t("form.tagAria")} />
                 <Select value={crit || ANY} disabled={!assetParam} onValueChange={(v) => setCrit(v === ANY ? "" : (v as Criticality))}>
-                  <SelectTrigger className="h-8 w-full" aria-label="Criticità minima">
+                  <SelectTrigger className="h-8 w-full" aria-label={t("form.minCritAria")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={ANY}>Ogni criticità</SelectItem>
+                    <SelectItem value={ANY}>{t("form.anyCrit")}</SelectItem>
                     {CRITICALITIES.map((c) => (
                       <SelectItem key={c} value={c}>
-                        ≥ {CRITICALITY_LABEL[c]}
+                        {t("form.critAtLeast", { label: t(CRITICALITY_KEY[c]) })}
                       </SelectItem>
                     ))}
                   </SelectContent>

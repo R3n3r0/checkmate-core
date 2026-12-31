@@ -8,8 +8,10 @@ import "@xyflow/react/dist/style.css";
 import { useTheme } from "@/lib/theme";
 import { kindTone, layoutGraph, type ResultGraphData } from "@/features/graph/resultGraph";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 export default function ResultGraph({ graph }: { graph: ResultGraphData }) {
+  const t = useT();
   const { theme } = useTheme();
   const { nodes, edges } = useMemo(() => {
     const pos = layoutGraph(graph);
@@ -39,7 +41,7 @@ export default function ResultGraph({ graph }: { graph: ResultGraphData }) {
 
   return (
     <div className="space-y-1.5">
-      <div className="h-96 rounded-md border" role="figure" aria-label={`Grafo con ${graph.nodes.length} nodi e ${graph.edges.length} archi`}>
+      <div className="h-96 rounded-md border" role="figure" aria-label={t("rg.graphAria", { n: graph.nodes.length, e: graph.edges.length })}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -52,12 +54,12 @@ export default function ResultGraph({ graph }: { graph: ResultGraphData }) {
           proOptions={{ hideAttribution: true }}
         >
           <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="var(--border)" />
-          <Controls showInteractive={false} position="bottom-left" aria-label="Controlli del grafo" />
+          <Controls showInteractive={false} position="bottom-left" aria-label={t("rg.controlsAria")} />
         </ReactFlow>
       </div>
       <p className="text-xs text-muted-foreground">
-        {graph.nodes.length} nodi, {graph.edges.length} archi
-        {graph.truncated && " — grafo tagliato: i dati completi sono nell'uscita del nodo"}
+        {t("rg.counts", { n: graph.nodes.length, e: graph.edges.length })}
+        {graph.truncated && t("rg.truncated")}
       </p>
     </div>
   );

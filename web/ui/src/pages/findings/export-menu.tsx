@@ -10,15 +10,17 @@ import { ReportScheduleButton } from "@/components/ReportScheduleDialog";
 import { exportFindings, type ExportFormat } from "@/api/endpoints";
 import type { FindingFilters } from "@/api/types";
 import { errorText } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
 // Formati dell'export: report PDF e HTML (/api/reports) e CSV.
-const EXPORTS: { format: ExportFormat; label: string; icon: typeof FileText }[] = [
-  { format: "pdf", label: "Report PDF", icon: FileText },
-  { format: "html", label: "Report HTML", icon: FileCode },
-  { format: "csv", label: "CSV", icon: FileSpreadsheet },
+const EXPORTS: { format: ExportFormat; labelKey: string; icon: typeof FileText }[] = [
+  { format: "pdf", labelKey: "fnd.reportPdf", icon: FileText },
+  { format: "html", labelKey: "fnd.reportHtml", icon: FileCode },
+  { format: "csv", labelKey: "", icon: FileSpreadsheet },
 ];
 
 export function ExportMenu({ filters }: { filters: FindingFilters }) {
+  const t = useT();
   const [exporting, setExporting] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -26,12 +28,12 @@ export function ExportMenu({ filters }: { filters: FindingFilters }) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" disabled={exporting}>
-            {exporting ? <Loader2 className="animate-spin" /> : <Download />} Esporta report <ChevronDown />
+            {exporting ? <Loader2 className="animate-spin" /> : <Download />} {t("fnd.exportReport")} <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Con i filtri correnti</DropdownMenuLabel>
-          {EXPORTS.map(({ format, label, icon: Icon }) => (
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t("fnd.withCurrentFilters")}</DropdownMenuLabel>
+          {EXPORTS.map(({ format, labelKey, icon: Icon }) => (
             <DropdownMenuItem
               key={format}
               onSelect={async () => {
@@ -39,12 +41,12 @@ export function ExportMenu({ filters }: { filters: FindingFilters }) {
                 try {
                   await exportFindings(filters, format);
                 } catch (e) {
-                  toast.error(`Export fallito: ${errorText(e)}`);
+                  toast.error(t("fnd.exportFailed", { err: errorText(e) }));
                 }
                 setExporting(false);
               }}
             >
-              <Icon /> {label}
+              <Icon /> {labelKey ? t(labelKey) : "CSV"}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

@@ -2,6 +2,8 @@
 // OpzioniPerimetro: un nome, un *.dominio, un IP o una rete, nella forma
 // normalizzata del server, con lo stesso parsing di netip.
 
+import { tr } from "@/lib/i18n";
+
 /**
  * Un bersaglio come policy.ParseModello con OpzioniPerimetro: un nome, un
  * *.dominio (i sottodomini), un IP o una rete al massimo /16 (/112 in IPv6),
@@ -10,29 +12,29 @@
  */
 export function parseTarget(s: string): { value: string } | { error: string } {
   const v = s.trim();
-  if (!v) return { error: "voce vuota" };
-  if (v === "*") return { error: "«*» non è ammesso: elenca gli host, i domini (*.esempio.it) o le reti del team" };
+  if (!v) return { error: tr("pol.tgtErr.empty") };
+  if (v === "*") return { error: tr("pol.tgtErr.star") };
   if (v.includes("/")) {
     const pref = parsePrefix(v);
-    if (!pref) return { error: `«${v}» non è una rete valida (es. 203.0.113.0/24)` };
+    if (!pref) return { error: tr("pol.tgtErr.net", { v }) };
     const s4 = pref.ip.v4;
-    if (pref.bits < (s4 ? 16 : 112)) return { error: `la rete ${formatPrefix(pref)} è troppo ampia (al massimo /16 in IPv4, /112 in IPv6)` };
-    if (VIETATE.some((n) => overlaps(n, pref))) return { error: `la rete ${formatPrefix(pref)} contiene indirizzi link-local, multicast o non specificati` };
+    if (pref.bits < (s4 ? 16 : 112)) return { error: tr("pol.tgtErr.netWide", { net: formatPrefix(pref) }) };
+    if (VIETATE.some((n) => overlaps(n, pref))) return { error: tr("pol.tgtErr.netReserved", { net: formatPrefix(pref) }) };
     return { value: formatPrefix(pref) };
   }
   const ip = parseAddr(v.replace(/^\[/, "").replace(/\]$/, ""));
   if (ip) {
     const a = unmap(ip);
-    if (VIETATI.some((n) => contains(n, a))) return { error: `l'indirizzo ${formatAddr(a)} è link-local, multicast o non specificato` };
+    if (VIETATI.some((n) => contains(n, a))) return { error: tr("pol.tgtErr.addrReserved", { addr: formatAddr(a) }) };
     return { value: formatAddr(a) };
   }
   const nome = v.toLowerCase().replace(/\.$/, "");
   if (nome.startsWith("*.")) {
     const dominio = nome.slice(2);
-    if (!NOME_DNS.test(dominio) || (!dominio.includes(".") && dominio !== "localhost")) return { error: `«${v}» non è un dominio valido` };
+    if (!NOME_DNS.test(dominio) || (!dominio.includes(".") && dominio !== "localhost")) return { error: tr("pol.tgtErr.domain", { v }) };
     return { value: nome };
   }
-  if (nome.length > 253 || !NOME_DNS.test(nome)) return { error: `«${v}» non è un host, un dominio, un IP o una rete validi` };
+  if (nome.length > 253 || !NOME_DNS.test(nome)) return { error: tr("pol.tgtErr.notValid", { v }) };
   return { value: nome };
 }
 

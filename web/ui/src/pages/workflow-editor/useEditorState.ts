@@ -7,7 +7,8 @@ import { useEdgesState, useNodesState, useNodesInitialized, useReactFlow, type E
 import { useQueryClient } from "@tanstack/react-query";
 import { useApiQuery, usePermissions, useRuns } from "@/hooks/api";
 import { blockedNodes } from "@/lib/policy";
-import { denyReason } from "@/lib/permissions";
+import { denyReasonKey } from "@/lib/permissions";
+import { tr } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { useMode } from "@/api/mode";
 import * as ep from "@/api/endpoints";
@@ -23,7 +24,8 @@ export function useEditorState(wfId: number | null, initial: Workflow | null, pl
   const mode = useMode();
   const { theme } = useTheme();
   // Un viewer può aprire e guardare il flow, ma non salvarlo né eseguirlo.
-  const readOnly = denyReason(usePermissions(), "write");
+  const readOnlyKey = denyReasonKey(usePermissions(), "write");
+  const readOnly = readOnlyKey ? tr(readOnlyKey) : undefined;
   const rf = useReactFlow<PluginNode, Edge>();
   const byId = useMemo(() => new Map(plugins.map((p) => [p.id, p])), [plugins]);
 

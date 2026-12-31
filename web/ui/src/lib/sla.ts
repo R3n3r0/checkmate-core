@@ -4,7 +4,8 @@
 // e lo stesso calcolo per la modalità demo.
 
 import type { Finding, Severity, SlaPolicy } from "@/api/types";
-import { SEVERITIES, SEVERITY_LABEL } from "@/lib/severity";
+import { SEVERITIES, SEVERITY_KEY } from "@/lib/severity";
+import { tr } from "@/lib/i18n";
 
 /** I default del server (findings.DefaultSLA). */
 export const DEFAULT_SLA: SlaPolicy = { critical: 7, high: 30, medium: 90, low: 180, info: 0 };
@@ -49,8 +50,8 @@ export function dueInfo(f: Pick<Finding, "due_at" | "overdue" | "status">, now =
   const overdue = f.overdue ?? now >= t;
   const days = Math.floor(Math.abs(now - t) / DAY);
   let text: string;
-  if (overdue) text = days === 0 ? "scaduto oggi" : `in ritardo di ${days} g`;
-  else text = days === 0 ? "scade oggi" : `entro ${days} g`;
+  if (overdue) text = days === 0 ? tr("sla.overdueToday") : tr("sla.overdueDays", { n: days });
+  else text = days === 0 ? tr("sla.dueToday") : tr("sla.dueDays", { n: days });
   return { overdue, text, due: f.due_at };
 }
 
@@ -65,8 +66,8 @@ export function slaFormErrors(form: SlaForm, max = MAX_SLA_DAYS): Partial<Record
   const out: Partial<Record<Severity, string>> = {};
   for (const s of SEVERITIES) {
     const v = (form[s] ?? "").trim();
-    if (!/^\d+$/.test(v)) out[s] = "un numero intero di giorni, 0 = nessuna scadenza";
-    else if (Number(v) > max) out[s] = `al massimo ${max} giorni`;
+    if (!/^\d+$/.test(v)) out[s] = tr("sla.errInt");
+    else if (Number(v) > max) out[s] = tr("sla.errMax", { max });
   }
   return out;
 }
@@ -81,5 +82,5 @@ export const samePolicy = (a: SlaPolicy, b: SlaPolicy) => SEVERITIES.every((s) =
 
 /** "Critica 7 g · Alta 30 g · … · Info nessuna". */
 export function describePolicy(p: SlaPolicy): string {
-  return SEVERITIES.map((s) => `${SEVERITY_LABEL[s]} ${p[s] > 0 ? `${p[s]} g` : "nessuna"}`).join(" · ");
+  return SEVERITIES.map((s) => `${tr(SEVERITY_KEY[s])} ${p[s] > 0 ? tr("sla.days", { n: p[s] }) : tr("common.none")}`).join(" · ");
 }

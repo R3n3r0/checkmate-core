@@ -12,9 +12,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/states";
 import { Tooltip as HintTooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFindingTrend } from "@/hooks/api";
-import { SEVERITIES, SEVERITY_CLASSES, SEVERITY_LABEL, severityVar } from "@/lib/severity";
+import { SEVERITIES, SEVERITY_CLASSES, SEVERITY_KEY, severityVar } from "@/lib/severity";
 import { DEFAULT_TREND_DAYS, TREND_PERIODS, deltaLabel, trendDelta, trendRows, type TrendRow } from "@/lib/trend";
 import { cn } from "@/lib/utils";
+import { tr, useT } from "@/lib/i18n";
 
 function TrendTooltip({ active, payload }: { active?: boolean; payload?: { payload: TrendRow }[] }) {
   if (!active || !payload?.length) return null;
@@ -22,12 +23,12 @@ function TrendTooltip({ active, payload }: { active?: boolean; payload?: { paylo
   return (
     <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md">
       <div className="mb-1 font-medium">
-        {r.date} · <span className="tabular-nums">{r.total}</span> aperti
+        {r.date} · <span className="tabular-nums">{r.total}</span> {tr("tc.open")}
       </div>
       {SEVERITIES.filter((s) => r[s] > 0).map((s) => (
         <div key={s} className="flex items-center gap-1.5">
           <span className={cn("inline-block size-2 rounded-full", SEVERITY_CLASSES[s].dot)} />
-          {SEVERITY_LABEL[s]}: <b className="tabular-nums">{r[s]}</b>
+          {tr(SEVERITY_KEY[s])}: <b className="tabular-nums">{r[s]}</b>
         </div>
       ))}
     </div>
@@ -35,6 +36,7 @@ function TrendTooltip({ active, payload }: { active?: boolean; payload?: { paylo
 }
 
 export function TrendChart() {
+  const t = useT();
   const [days, setDays] = useState<number>(DEFAULT_TREND_DAYS);
   const q = useFindingTrend(days);
   const rows = trendRows(q.data);
@@ -45,11 +47,11 @@ export function TrendChart() {
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
         <div className="space-y-1.5">
           <CardTitle className="flex items-center gap-1.5 text-sm">
-            Andamento dei finding aperti
+            {t("tc.title")}
             {q.data?.approximation && (
               <HintTooltip>
                 <TooltipTrigger asChild>
-                  <Info className="size-3.5 cursor-help text-muted-foreground" aria-label="Come si calcola" />
+                  <Info className="size-3.5 cursor-help text-muted-foreground" aria-label={t("tc.howCalc")} />
                 </TooltipTrigger>
                 <TooltipContent className="max-w-xs">{q.data.approximation}</TooltipContent>
               </HintTooltip>
@@ -58,18 +60,18 @@ export function TrendChart() {
           <CardDescription>
             {d ? (
               <>
-                {d.last} aperti oggi,{" "}
-                <span className={cn("tabular-nums", d.delta > 0 && "text-sev-high", d.delta < 0 && "text-emerald-500")}>{deltaLabel(d.delta)}</span> rispetto a {days} giorni fa ({d.first})
+                {t("tc.deltaPre", { last: d.last })}
+                <span className={cn("tabular-nums", d.delta > 0 && "text-sev-high", d.delta < 0 && "text-emerald-500")}>{deltaLabel(d.delta)}</span>{t("tc.deltaPost", { days, first: d.first })}
               </>
             ) : (
               " "
             )}
           </CardDescription>
         </div>
-        <div className="flex gap-1" role="group" aria-label="Periodo">
+        <div className="flex gap-1" role="group" aria-label={t("tc.period")}>
           {TREND_PERIODS.map((p) => (
             <Button key={p} size="sm" variant={p === days ? "secondary" : "ghost"} className="h-7 px-2 text-xs" aria-pressed={p === days} onClick={() => setDays(p)}>
-              {p === 365 ? "1 anno" : `${p} g`}
+              {p === 365 ? t("tc.year") : t("tc.days", { n: p })}
             </Button>
           ))}
         </div>
@@ -93,7 +95,7 @@ export function TrendChart() {
                     key={s}
                     type="monotone"
                     dataKey={s}
-                    name={SEVERITY_LABEL[s]}
+                    name={t(SEVERITY_KEY[s])}
                     stackId="open"
                     stroke={severityVar(s)}
                     fill={severityVar(s)}

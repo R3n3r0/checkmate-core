@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ChevronRight, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { tr, useT } from "@/lib/i18n";
 
 function Scalar({ v }: { v: unknown }) {
   if (v === null) return <span className="text-muted-foreground">null</span>;
@@ -15,6 +16,7 @@ function Scalar({ v }: { v: unknown }) {
 }
 
 function NodeView({ name, v, depth }: { name?: string; v: unknown; depth: number }) {
+  const t = useT();
   const isObj = v !== null && typeof v === "object";
   const [open, setOpen] = useState(depth < 2);
   const label = name !== undefined ? <span className="text-sky-400/90 dark:text-sky-300/90">{name}: </span> : null;
@@ -35,7 +37,7 @@ function NodeView({ name, v, depth }: { name?: string; v: unknown; depth: number
         {label}
         <span className="text-muted-foreground">
           {br[0]}
-          {!open && <span> {entries.length} {Array.isArray(v) ? "elementi" : "campi"} {br[1]}</span>}
+          {!open && <span> {entries.length} {Array.isArray(v) ? t("rd.items") : t("rd.fields")} {br[1]}</span>}
         </span>
       </button>
       {open && (
@@ -51,12 +53,13 @@ function NodeView({ name, v, depth }: { name?: string; v: unknown; depth: number
 }
 
 export function JsonViewer({ value, className }: { value: unknown; className?: string }) {
+  const t = useT();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(value, null, 2));
-      toast.success("JSON copiato");
+      toast.success(tr("rd.jsonCopied"));
     } catch {
-      toast.error("Copia non riuscita");
+      toast.error(tr("rd.copyFailed"));
     }
   };
   return (
@@ -64,7 +67,7 @@ export function JsonViewer({ value, className }: { value: unknown; className?: s
       <button
         type="button"
         onClick={copy}
-        title="Copia"
+        title={t("rd.copy")}
         className="absolute top-2 right-2 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <Copy className="size-3.5" />

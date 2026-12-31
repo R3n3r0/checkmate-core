@@ -2,6 +2,8 @@
 // server, applicate dalla console prima di mandare il form così l'errore si
 // vede subito.
 
+import { tr } from "@/lib/i18n";
+
 /** Valore dei filtri owner e criticality che seleziona gli host che non li hanno. */
 export const NO_VALUE = "-";
 
@@ -35,13 +37,13 @@ export const normalizeOwner = (s: string): string => s.trim().split(/\s+/).filte
 
 /** Perché un form di metadati non va mandato; undefined se va bene. */
 export function assetFormError(f: { host: string; owner: string; tags: string; notes: string }): string | undefined {
-  if (!f.host.trim()) return "Indica l'host";
+  if (!f.host.trim()) return tr("asset.err.host");
   const owner = normalizeOwner(f.owner);
-  if (owner === NO_VALUE) return `"${NO_VALUE}" non è un proprietario valido`;
-  if ([...owner].length > MAX_OWNER) return `Proprietario troppo lungo (al massimo ${MAX_OWNER} caratteri)`;
+  if (owner === NO_VALUE) return tr("asset.err.ownerInvalid", { v: NO_VALUE });
+  if ([...owner].length > MAX_OWNER) return tr("asset.err.ownerLong", { max: MAX_OWNER });
   const { tags, invalid } = parseTags(f.tags);
-  if (invalid.length) return `Tag non valido: ${invalid[0]} (lettere, cifre e . _ : / -)`;
-  if (tags.length > MAX_TAGS) return `Al massimo ${MAX_TAGS} tag`;
-  if ([...f.notes.trim()].length > MAX_NOTES) return `Note troppo lunghe (al massimo ${MAX_NOTES} caratteri)`;
+  if (invalid.length) return tr("asset.err.tagInvalid", { tag: invalid[0] });
+  if (tags.length > MAX_TAGS) return tr("asset.err.maxTags", { max: MAX_TAGS });
+  if ([...f.notes.trim()].length > MAX_NOTES) return tr("asset.err.notesLong", { max: MAX_NOTES });
   return undefined;
 }

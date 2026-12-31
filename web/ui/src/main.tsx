@@ -4,6 +4,7 @@ import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
 import { ThemeProvider } from "@/lib/theme";
+import { I18nProvider } from "@/lib/i18n";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { TokenDialogHost } from "@/components/TokenDialog";
@@ -25,8 +26,15 @@ import NotFound from "@/pages/NotFound";
 import RunPage from "@/pages/RunPage";
 import RunCompare from "@/pages/RunCompare";
 
+import { useT } from "@/lib/i18n";
+
 // L'editor porta con sé React Flow: si carica solo quando serve.
 const WorkflowEditor = lazy(() => import("@/pages/WorkflowEditor"));
+
+function EditorFallback() {
+  const t = useT();
+  return <div className="p-6 text-sm text-muted-foreground">{t("shell.loadingEditor")}</div>;
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -56,7 +64,7 @@ const router = createBrowserRouter(
         <Route
           path="workflows/:id"
           element={
-            <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Caricamento editor…</div>}>
+            <Suspense fallback={<EditorFallback />}>
               <WorkflowEditor />
             </Suspense>
           }
@@ -77,6 +85,7 @@ const router = createBrowserRouter(
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
+      <I18nProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={200}>
           <RouterProvider router={router} />
@@ -84,6 +93,7 @@ createRoot(document.getElementById("root")!).render(
           <Toaster richColors closeButton />
         </TooltipProvider>
       </QueryClientProvider>
+      </I18nProvider>
     </ThemeProvider>
   </StrictMode>,
 );

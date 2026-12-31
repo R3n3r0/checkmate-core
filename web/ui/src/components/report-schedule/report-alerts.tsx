@@ -1,4 +1,5 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useT } from "@/lib/i18n";
 
 /** Gli avvisi in cima al form: plugin mancanti, allegati non supportati, filtri ignorati. */
 export function ReportAlerts({
@@ -14,23 +15,24 @@ export function ReportAlerts({
   notifyAttachment: boolean;
   ignored: string[];
 }) {
+  const t = useT();
   return (
     <>
       {pluginsLoaded && (!notify || !hasReport) && (
         <Alert variant="destructive">
           <AlertDescription>
-            {!hasReport ? "Il nodo findings-report non è disponibile su questo server." : "Il plugin notify non è installato: serve per l'invio dell'email."}
+            {!hasReport ? t("rep.noReportNode") : t("rep.notifyMissing")}
           </AlertDescription>
         </Alert>
       )}
       {notify && !notifyAttachment && (
         <Alert>
-          <AlertDescription>La versione installata di notify non accetta allegati: l'email porterà solo il riepilogo.</AlertDescription>
+          <AlertDescription>{t("rep.noAttachment")}</AlertDescription>
         </Alert>
       )}
       {ignored.length > 0 && (
         <Alert>
-          <AlertDescription>Filtri non riportati nel report: {ignored.join(", ")}.</AlertDescription>
+          <AlertDescription>{t("rep.ignoredFilters", { list: ignored.join(", ") })}</AlertDescription>
         </Alert>
       )}
     </>

@@ -7,6 +7,7 @@ import { SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import type { Plugin } from "@/api/types";
 import { usePluginDocs } from "@/hooks/api";
 import { findByName, schemaRows } from "../docs";
+import { useT } from "@/lib/i18n";
 import { DetailHeader } from "./DetailHeader";
 import { Section } from "./Section";
 import { PortList } from "./PortList";
@@ -23,8 +24,10 @@ export function Body({
   startId: string;
   plugins: Plugin[];
   onUseExample?: (p: Plugin, config: Record<string, unknown>) => void;
-  useLabel: string;
+  useLabel?: string;
 }) {
+  const t = useT();
+  const label = useLabel ?? t("pld.useConfig");
   // I link fra schede aprono un altro plugin qui dentro: si tiene la pila
   // per tornare indietro.
   const [stack, setStack] = useState<string[]>([startId]);
@@ -39,8 +42,8 @@ export function Body({
   if (!p) {
     return (
       <div className="p-6 text-sm text-muted-foreground">
-        <SheetTitle>Plugin non installato</SheetTitle>
-        <SheetDescription className="mt-1">{id} non è installato su questo server.</SheetDescription>
+        <SheetTitle>{t("pld.notInstalledTitle")}</SheetTitle>
+        <SheetDescription className="mt-1">{t("pld.notInstalledDesc", { id })}</SheetDescription>
       </div>
     );
   }
@@ -54,28 +57,28 @@ export function Body({
 
       {/* key: aprendo un'altra scheda si riparte dall'alto. */}
       <div key={id} className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
-        <Section title="Porte">
+        <Section title={t("pld.ports")}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <PortList title="Riceve" ports={m?.inputs ?? []} />
-            <PortList title="Produce" ports={m?.outputs ?? []} out />
+            <PortList title={t("pld.receives")} ports={m?.inputs ?? []} />
+            <PortList title={t("pld.produces")} ports={m?.outputs ?? []} out />
           </div>
         </Section>
 
         {examples.length > 0 && (
-          <Section title={`Esempi (${examples.length})`}>
+          <Section title={t("pld.examples", { n: examples.length })}>
             <div className="space-y-3">
               {examples.map((ex, i) => (
-                <ExampleCard key={i} ex={ex} plugins={plugins} onOpen={open} onUse={onUseExample ? (cfg) => onUseExample(p, cfg) : undefined} useLabel={useLabel} />
+                <ExampleCard key={i} ex={ex} plugins={plugins} onOpen={open} onUse={onUseExample ? (cfg) => onUseExample(p, cfg) : undefined} useLabel={label} />
               ))}
             </div>
           </Section>
         )}
 
-        <Section title="Configurazione">
+        <Section title={t("pld.config")}>
           <ConfigTable rows={rows} />
         </Section>
 
-        <Section title="Documentazione" icon={<BookOpen className="size-3.5" />}>
+        <Section title={t("pld.docs")} icon={<BookOpen className="size-3.5" />}>
           <DocsSection docs={docs} onCard={open} />
         </Section>
       </div>

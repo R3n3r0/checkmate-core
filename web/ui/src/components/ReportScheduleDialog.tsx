@@ -14,8 +14,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePermissions, usePlugins } from "@/hooks/api";
-import { denyReason } from "@/lib/permissions";
+import { denyReasonKey } from "@/lib/permissions";
 import { errorText } from "@/lib/format";
+import { tr, useT } from "@/lib/i18n";
 import {
   REPORT_NODE_ID,
   buildReportWorkflow,
@@ -32,12 +33,14 @@ import { SmtpSection } from "@/components/report-schedule/smtp-section";
 
 /** Il bottone della pagina Finding, con il dialog. */
 export function ReportScheduleButton({ filters }: { filters: FindingFilters }) {
+  const t = useT();
   const perms = usePermissions();
   const [open, setOpen] = useState(false);
-  const reason = denyReason(perms, "write");
+  const reasonKey = denyReasonKey(perms, "write");
+  const reason = reasonKey ? t(reasonKey) : undefined;
   const button = (
     <Button variant="outline" size="sm" disabled={!perms.write} onClick={() => setOpen(true)}>
-      <CalendarClock /> Report pianificati
+      <CalendarClock /> {t("rep.scheduled")}
     </Button>
   );
   return (
@@ -58,6 +61,7 @@ export function ReportScheduleButton({ filters }: { filters: FindingFilters }) {
 }
 
 export function ReportScheduleDialog({ filters, open, onOpenChange }: { filters: FindingFilters; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useT();
   const plugins = usePlugins();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -88,11 +92,11 @@ export function ReportScheduleDialog({ filters, open, onOpenChange }: { filters:
         throw e;
       }
       await qc.invalidateQueries({ predicate: (q) => ["workflows", "triggers"].some((k) => q.queryKey.includes(k)) });
-      toast.success(`Report pianificato: «${wf.name}» (${cron})`);
+      toast.success(tr("rep.scheduledToast", { name: wf.name, cron }));
       onOpenChange(false);
       navigate(`/workflows/${wf.id}`);
     } catch (e) {
-      toast.error(`Pianificazione fallita: ${errorText(e)}`);
+      toast.error(tr("rep.failed", { err: errorText(e) }));
     } finally {
       setBusy(false);
     }
@@ -103,12 +107,9 @@ export function ReportScheduleDialog({ filters, open, onOpenChange }: { filters:
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mail className="size-4" /> Ricevi questo report via email
+            <Mail className="size-4" /> {t("rep.title")}
           </DialogTitle>
-          <DialogDescription>
-            Crea un workflow <code>findings-report → notify</code> con i filtri correnti e un trigger cron: a ogni esecuzione arriva il riepilogo nel corpo dell'email e il
-            report in allegato.
-          </DialogDescription>
+          <DialogDescription>{t("rep.desc")}</DialogDescription>
         </DialogHeader>
 
         <form
@@ -126,10 +127,10 @@ export function ReportScheduleDialog({ filters, open, onOpenChange }: { filters:
 
           <DialogFooter>
             <Button type="button" variant="ghost" disabled={busy} onClick={() => onOpenChange(false)}>
-              Annulla
+              {t("rep.cancel")}
             </Button>
             <Button type="submit" disabled={busy || !notify || !hasReport}>
-              {busy ? <Loader2 className="animate-spin" /> : <CalendarClock />} Pianifica
+              {busy ? <Loader2 className="animate-spin" /> : <CalendarClock />} {t("rep.schedule")}
             </Button>
           </DialogFooter>
         </form>

@@ -6,6 +6,7 @@ import { Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { iconOf, RuntimeBadge } from "@/features/plugins/PluginBadges";
 import { categoryInfo, categoryOf, pluginName, type Candidate } from "../catalog";
+import { useT } from "@/lib/i18n";
 
 export function PluginItem({
   c,
@@ -24,6 +25,7 @@ export function PluginItem({
   onChoose: () => void;
   onInfo: () => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const p = c.plugin;
   const m = p.manifest;
@@ -51,9 +53,9 @@ export function PluginItem({
         {showCat && <Icon className={cn("size-3.5 shrink-0", categoryInfo(k).color)} />}
         <span className="text-sm font-medium">{pluginName(p)}</span>
         <RuntimeBadge p={p} />
-        {m?.collects && <span className="rounded border px-1 text-[10px] text-muted-foreground">raccoglie</span>}
+        {m?.collects && <span className="rounded border px-1 text-[10px] text-muted-foreground">{t("add.collects")}</span>}
         <span className="ml-auto flex items-center gap-2">
-          {showCat && <span className={cn("text-[10px] font-semibold uppercase tracking-wider", categoryInfo(k).color)}>{categoryInfo(k).label}</span>}
+          {showCat && <span className={cn("text-[10px] font-semibold uppercase tracking-wider", categoryInfo(k).color)}>{t(categoryInfo(k).labelKey)}</span>}
           <button
             type="button"
             className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -61,10 +63,10 @@ export function PluginItem({
               e.stopPropagation();
               onInfo();
             }}
-            aria-label={`Dettagli di ${pluginName(p)}`}
-            title="Documentazione ed esempi"
+            aria-label={t("add.detailsAria", { name: pluginName(p) })}
+            title={t("add.docsExamplesTip")}
           >
-            <Info className="size-3" /> Dettagli
+            <Info className="size-3" /> {t("add.details")}
           </button>
         </span>
       </div>
@@ -82,7 +84,7 @@ export function PluginItem({
                 setOpen((o) => !o);
               }}
             >
-              {open ? "riduci" : "mostra tutto"}
+              {open ? t("add.reduce") : t("add.showAll")}
             </button>
           )}
         </div>
@@ -94,18 +96,18 @@ export function PluginItem({
             {i.required && <span className="text-sev-critical">*</span>}:{i.type}
           </span>
         ))}
-        {!m?.inputs?.length && <span className="italic">nessun ingresso</span>}
+        {!m?.inputs?.length && <span className="italic">{t("add.noInput")}</span>}
         <span aria-hidden>→</span>
         {(m?.outputs ?? []).map((o) => (
           <span key={`o${o.name}`} className="rounded bg-primary/10 px-1 text-primary" title={o.description}>
             {o.name}:{o.type}
           </span>
         ))}
-        {!m?.outputs?.length && <span className="italic">nessuna uscita</span>}
+        {!m?.outputs?.length && <span className="italic">{t("add.noOutput")}</span>}
       </div>
       <div className="mt-1 flex flex-wrap gap-x-3 text-[11px]">
-        {!!m?.requires?.length && <span className="text-muted-foreground">Richiede: {m.requires.join(", ")}</span>}
-        {c.input && <span className="text-primary">→ si collega a {c.input.name}</span>}
+        {!!m?.requires?.length && <span className="text-muted-foreground">{t("add.requires", { list: m.requires.join(", ") })}</span>}
+        {c.input && <span className="text-primary">{t("add.connectsTo", { name: c.input.name })}</span>}
         <span className="font-mono text-[10px] text-muted-foreground/70">{p.id}</span>
       </div>
     </div>

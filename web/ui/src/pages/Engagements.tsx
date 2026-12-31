@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { EmptyState, ErrorState, RowsSkeleton } from "@/components/states";
 import { EngagementCard } from "@/components/EngagementCard";
 import { useEngagements } from "@/hooks/api";
+import { useT } from "@/lib/i18n";
 import type { Engagement, EngagementStatus } from "@/api/types";
 import { CreateForm } from "@/pages/engagements/create-form";
 import { ResultsSheet } from "@/pages/engagements/results-sheet";
@@ -24,6 +25,7 @@ import { ResultsSheet } from "@/pages/engagements/results-sheet";
 type Filtro = "tutti" | "attivi" | "bozze";
 
 export default function Engagements() {
+  const t = useT();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resultsId, setResultsId] = useState<number | null>(null);
   const [filtro, setFiltro] = useState<Filtro>("tutti");
@@ -41,19 +43,19 @@ export default function Engagements() {
   return (
     <>
       <PageHeader
-        title="Ingaggi"
-        description="Ogni azione (difensiva o offensiva) vive dentro un ingaggio/perimetro approvato da una persona: fuori dal perimetro la policy nega, fuori dalla finestra chiede un'approvazione."
+        title={t("nav.engagements")}
+        description={t("eng.subtitle")}
         actions={
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button size="sm">
-                <Plus /> Nuovo ingaggio
+                <Plus /> {t("eng.new")}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
               <DialogHeader>
-                <DialogTitle>Nuovo ingaggio</DialogTitle>
-                <DialogDescription>Nasce in bozza: non decide nulla finché un'altra persona non lo approva.</DialogDescription>
+                <DialogTitle>{t("eng.new")}</DialogTitle>
+                <DialogDescription>{t("eng.newDesc")}</DialogDescription>
               </DialogHeader>
               <CreateForm onCreated={() => setDialogOpen(false)} />
             </DialogContent>
@@ -63,9 +65,9 @@ export default function Engagements() {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Tabs value={filtro} onValueChange={(v) => setFiltro(v as Filtro)}>
           <TabsList>
-            <TabsTrigger value="tutti">Tutti</TabsTrigger>
-            <TabsTrigger value="attivi">Attivi</TabsTrigger>
-            <TabsTrigger value="bozze">Bozze{bozze > 0 ? ` (${bozze})` : ""}</TabsTrigger>
+            <TabsTrigger value="tutti">{t("eng.tabAll")}</TabsTrigger>
+            <TabsTrigger value="attivi">{t("eng.tabActive")}</TabsTrigger>
+            <TabsTrigger value="bozze">{t("eng.tabDrafts")}{bozze > 0 ? ` (${bozze})` : ""}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -76,8 +78,8 @@ export default function Engagements() {
           <RowsSkeleton rows={4} />
         </Card>
       ) : !items.length ? (
-        <EmptyState title={filtro === "tutti" ? "Nessun ingaggio" : "Nessun ingaggio in questo stato"}>
-          Crea un ingaggio per racchiudere in un perimetro approvato le azioni di un run.
+        <EmptyState title={filtro === "tutti" ? t("eng.none") : t("eng.noneState")}>
+          {t("eng.noneHint")}
         </EmptyState>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">

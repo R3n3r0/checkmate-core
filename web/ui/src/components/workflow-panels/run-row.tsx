@@ -13,6 +13,7 @@ import { formatDuration } from "@/features/flow/nodeview";
 import { cn } from "@/lib/utils";
 import { formatParams } from "@/lib/params";
 import { formatDate, timeAgo } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
 export function RunRow({
   r,
@@ -29,6 +30,7 @@ export function RunRow({
   onToggle: (id: number) => void;
   onResume: (id: number) => void;
 }) {
+  const t = useT();
   const durata = r.summary?.duration_ms ?? (r.finished_at ? new Date(r.finished_at).getTime() - new Date(r.started_at).getTime() : undefined);
   const comparabile = isConcluded(r.status) && !r.output_pruned;
   return (
@@ -38,10 +40,10 @@ export function RunRow({
         checked={selected}
         disabled={!comparabile}
         onCheckedChange={() => onToggle(r.id)}
-        aria-label={`Seleziona l'esecuzione #${r.id} per il confronto`}
-        title={comparabile ? "Seleziona per il confronto" : r.output_pruned ? "Output tolto dalla pulizia dei run vecchi: non si confronta" : "Si confrontano solo esecuzioni concluse"}
+        aria-label={t("wf.selectRunCompare", { id: r.id })}
+        title={comparabile ? t("wf.selectForCompare") : r.output_pruned ? t("wf.prunedNoCompare") : t("wf.onlyConcludedCompare")}
       />
-      <Link to={`/runs/${r.id}`} className="min-w-0 flex-1 space-y-1" title="Apri il risultato dell'esecuzione">
+      <Link to={`/runs/${r.id}`} className="min-w-0 flex-1 space-y-1" title={t("wf.openRunResult")}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <RunStatusBadge status={r.status} />
           <span className="font-mono text-xs text-muted-foreground">#{r.id}</span>
@@ -49,25 +51,25 @@ export function RunRow({
             {timeAgo(r.started_at)}
           </span>
           {durata !== undefined && durata >= 0 && <span className="text-xs text-muted-foreground">{formatDuration(durata)}</span>}
-          <span className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground" title={r.trigger_id != null ? `Lanciata dal trigger #${r.trigger_id}` : "Lanciata a mano"}>
+          <span className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground" title={r.trigger_id != null ? t("wf.fromTrigger", { id: r.trigger_id }) : t("wf.byHand")}>
             {r.trigger_id != null ? (
               <>
                 <CalendarClock className="size-3" />#{r.trigger_id}
               </>
             ) : (
               <>
-                <Hand className="size-3" /> a mano
+                <Hand className="size-3" /> {t("wf.handLabel")}
               </>
             )}
           </span>
           {r.resumed_from != null && (
-            <span className="inline-flex items-center gap-0.5 font-mono text-[11px] text-muted-foreground" title={`Ripresa dell'esecuzione #${r.resumed_from}`}>
+            <span className="inline-flex items-center gap-0.5 font-mono text-[11px] text-muted-foreground" title={t("wf.resumeOf", { id: r.resumed_from })}>
               <RotateCcw className="size-3" />#{r.resumed_from}
             </span>
           )}
           {r.output_pruned && (
-            <span className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground" title="Output dei nodi tolto dalla pulizia dei run vecchi: resta il riepilogo">
-              <Archive className="size-3" /> archiviato
+            <span className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground" title={t("wf.prunedTip")}>
+              <Archive className="size-3" /> {t("wf.archived")}
             </span>
           )}
         </div>
@@ -75,7 +77,7 @@ export function RunRow({
         {r.error && <div className="truncate text-xs text-sev-critical" title={r.error}>{r.error}</div>}
         {r.summary && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs tabular-nums">{r.summary.findings} finding</span>
+            <span className="text-xs tabular-nums">{t("wf.findingsN", { n: r.summary.findings })}</span>
             <DigestStrip d={r.summary} />
             <DigestEvents d={r.summary} />
           </div>
@@ -87,10 +89,10 @@ export function RunRow({
           size="sm"
           className="h-7 px-2 text-xs"
           disabled={resuming != null}
-          title="Riprendi: riusa i nodi riusciti e riesegue il resto"
+          title={t("wf.resumeTip")}
           onClick={() => onResume(r.id)}
         >
-          {resuming === r.id ? <Loader2 className="animate-spin" /> : <RotateCcw />} Riprendi
+          {resuming === r.id ? <Loader2 className="animate-spin" /> : <RotateCcw />} {t("wf.resume")}
         </Button>
       )}
     </li>

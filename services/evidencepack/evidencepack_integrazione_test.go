@@ -23,9 +23,6 @@ import (
 // non deve finire fra quelli "fuori catalogo".
 func TestCatalogoAllineatoACompliancemap(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("..", "..", "plugins", "compliancemap", "mapping.json"))
-	if os.IsNotExist(err) {
-		t.Skip("compliance-map non presente in questa edizione: salto il controllo di allineamento")
-	}
 	if err != nil {
 		t.Fatal(err)
 	}

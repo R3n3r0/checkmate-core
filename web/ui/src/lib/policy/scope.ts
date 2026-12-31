@@ -5,6 +5,7 @@ import type { PolicyRule, PolicyRuleRequest } from "./rule-types";
 import type { RuleChip } from "./chips";
 import { TEAM_RE } from "./shared";
 import { parseTarget } from "./targets";
+import { tr } from "@/lib/i18n";
 
 /** MaxAmbiti del server: le voci di un ambito. */
 export const MAX_TARGETS = 256;
@@ -18,8 +19,8 @@ export const isScope = (r: Pick<PolicyRule, "outcome">) => r.outcome === "consen
 export function scopeChips(r: Pick<PolicyRule, "team" | "targets">, max = TARGET_CHIPS): RuleChip[] {
   const out: RuleChip[] = [
     r.team === "*"
-      ? { kind: "team", label: "tutti i team", title: "Ambito di tutta l'azienda: vale per i workflow di ogni team" }
-      : { kind: "team", label: `team ${r.team}`, title: `Bersagli che i workflow del team ${r.team} possono raggiungere` },
+      ? { kind: "team", label: tr("pol.allScopeTeam"), title: tr("pol.allScopeTeamTitle") }
+      : { kind: "team", label: tr("pol.chip.team", { team: r.team }), title: tr("pol.scopeTeamTitle", { team: r.team }) },
   ];
   const t = r.targets ?? [];
   for (const v of t.slice(0, max)) out.push({ kind: "target", label: v, title: targetTitle(v) });
@@ -28,7 +29,7 @@ export function scopeChips(r: Pick<PolicyRule, "team" | "targets">, max = TARGET
 }
 
 const targetTitle = (v: string) =>
-  v.startsWith("*.") ? `I sottodomini di ${v.slice(2)}, non ${v.slice(2)} stesso` : v.includes("/") ? `Gli indirizzi della rete ${v}` : `Esattamente ${v}`;
+  v.startsWith("*.") ? tr("pol.targetSubdomains", { d: v.slice(2) }) : v.includes("/") ? tr("pol.targetNetwork", { v }) : tr("pol.targetExact", { v });
 
 /** Stato del form di un ambito: i bersagli restano il testo della textarea, uno per riga. */
 export interface ScopeForm {
@@ -66,12 +67,12 @@ export function requestFromScopeForm(f: ScopeForm): PolicyRuleRequest {
 /** Il primo errore del form di un ambito, se c'è. */
 export function scopeFormError(f: ScopeForm): string | null {
   const req = requestFromScopeForm(f);
-  if (!req.name) return "Dai un nome all'ambito.";
-  if (req.team !== "*" && !TEAM_RE.test(req.team)) return "Team: «*» per tutta l'azienda, oppure il nome di un team (minuscole, cifre, - e _).";
+  if (!req.name) return tr("pol.scopeErr.name");
+  if (req.team !== "*" && !TEAM_RE.test(req.team)) return tr("pol.scopeErr.team");
   const p = parseTargets(f.targets);
-  if (p.errors.length) return `Bersagli, riga ${p.errors[0].line}: ${p.errors[0].error}`;
-  if (!p.targets.length) return "Scrivi almeno un bersaglio, uno per riga.";
-  if (p.targets.length > MAX_TARGETS) return `Al massimo ${MAX_TARGETS} bersagli per ambito (sono ${p.targets.length}): dividili in più ambiti.`;
+  if (p.errors.length) return tr("pol.scopeErr.targetLine", { line: p.errors[0].line, error: p.errors[0].error });
+  if (!p.targets.length) return tr("pol.scopeErr.noTargets");
+  if (p.targets.length > MAX_TARGETS) return tr("pol.scopeErr.maxTargets", { max: MAX_TARGETS, n: p.targets.length });
   return null;
 }
 

@@ -6,8 +6,10 @@ import type { JSONSchemaProp } from "@/api/types";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePlugins } from "@/hooks/api";
 import { pluginChoices, toggleItem } from "@/features/schema/schema";
+import { useT } from "@/lib/i18n";
 
 export function PluginMultiSelect({ id, value, p, onChange }: { id: string; value: unknown; p: JSONSchemaProp; onChange: (v: string[] | undefined) => void }) {
+  const t = useT();
   const q = usePlugins();
   const selected = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
   const choices = pluginChoices(q.data ?? [], p);
@@ -19,8 +21,8 @@ export function PluginMultiSelect({ id, value, p, onChange }: { id: string; valu
   };
   return (
     <div id={id} role="group" className="max-h-60 space-y-0.5 overflow-y-auto rounded-md border p-1.5">
-      {q.isLoading && <p className="px-1.5 py-1 text-xs text-muted-foreground">Caricamento dei plugin…</p>}
-      {!q.isLoading && !choices.length && <p className="px-1.5 py-1 text-xs text-muted-foreground">Nessun plugin installato fra quelli ammessi.</p>}
+      {q.isLoading && <p className="px-1.5 py-1 text-xs text-muted-foreground">{t("form.loadingPlugins")}</p>}
+      {!q.isLoading && !choices.length && <p className="px-1.5 py-1 text-xs text-muted-foreground">{t("form.noPluginsAllowed")}</p>}
       {choices.map((pl) => {
         const cid = `${id}-${pl.id}`;
         return (
@@ -39,7 +41,7 @@ export function PluginMultiSelect({ id, value, p, onChange }: { id: string; valu
           <label key={s} htmlFor={cid} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 hover:bg-accent">
             <Checkbox id={cid} checked onCheckedChange={() => set(s, false)} />
             <span className="font-mono text-xs">{s}</span>
-            <span className="text-[11px] text-sev-medium">non installato o non ammesso</span>
+            <span className="text-[11px] text-sev-medium">{t("form.pluginStale")}</span>
           </label>
         );
       })}

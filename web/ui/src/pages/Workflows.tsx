@@ -7,7 +7,8 @@ import { useNavigate } from "react-router";
 import { PageHeader } from "@/components/layout/AppShell";
 import { WorkflowSheet } from "@/components/WorkflowPanels";
 import { usePermissions, useWorkflows } from "@/hooks/api";
-import { denyReason } from "@/lib/permissions";
+import { denyReasonKey } from "@/lib/permissions";
+import { useT } from "@/lib/i18n";
 import type { WorkflowSummary } from "@/api/types";
 import { RunParamsDialog } from "@/components/ParamsForm";
 import { useMyTeams } from "@/components/TeamField";
@@ -18,20 +19,22 @@ import { WorkflowTable } from "./workflows/workflow-table";
 import { DeleteDialog } from "./workflows/delete-dialog";
 
 export default function Workflows() {
+  const t = useT();
   const q = useWorkflows();
   const nav = useNavigate();
   const [detail, setDetail] = useState<{ wf: WorkflowSummary; tab: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState<WorkflowSummary | null>(null);
   const perms = usePermissions();
   const teams = useMyTeams();
-  const readOnly = denyReason(perms, "write");
+  const readOnlyKey = denyReasonKey(perms, "write");
+  const readOnly = readOnlyKey ? t(readOnlyKey) : undefined;
   const a = useWorkflowActions((w) => setDetail({ wf: w, tab: "runs" }));
 
   return (
     <>
       <PageHeader
-        title="Workflow"
-        description="Grafi di plugin eseguiti a mano o da un trigger cron."
+        title={t("nav.workflows")}
+        description={t("wf.subtitle")}
         actions={perms.write && <HeaderActions fileRef={a.fileRef} importing={a.importing} onImport={(f) => void a.importFile(f)} />}
       />
       {a.importError && <ImportError message={a.importError} onDismiss={() => a.setImportError(null)} />}

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { WorkflowParam } from "@/api/types";
+import { useT } from "@/lib/i18n";
 
 /** I campi dei valori: un testo per string, un'area con un valore per riga per list. */
 export function ParamFields({
@@ -23,6 +24,7 @@ export function ParamFields({
   /** Testo sotto un campo vuoto, per esempio «vuoto: vale il default». */
   hint?: (d: WorkflowParam) => string | undefined;
 }) {
+  const t = useT();
   return (
     <div className="space-y-3">
       {defs
@@ -39,7 +41,7 @@ export function ParamFields({
                 <code className="ml-1 font-normal text-muted-foreground">{d.name}</code>
               </Label>
               {d.type === "list" ? (
-                <Textarea id={id} className="min-h-16 font-mono text-sm" placeholder="un valore per riga" value={form[d.name] ?? ""} aria-invalid={!!err} onChange={(e) => onChange(d.name, e.target.value)} />
+                <Textarea id={id} className="min-h-16 font-mono text-sm" placeholder={t("form.listPerLine")} value={form[d.name] ?? ""} aria-invalid={!!err} onChange={(e) => onChange(d.name, e.target.value)} />
               ) : (
                 <Input id={id} className="font-mono" value={form[d.name] ?? ""} aria-invalid={!!err} onChange={(e) => onChange(d.name, e.target.value)} />
               )}

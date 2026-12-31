@@ -1,13 +1,15 @@
 import { Link } from "react-router";
 import { Boxes, Puzzle, Server, Workflow } from "lucide-react";
+import { useT } from "@/lib/i18n";
 import type { DashboardSummary } from "@/api/types";
 
 export function InventoryCounters({ d }: { d: DashboardSummary | undefined }) {
+  const t = useT();
   const items = [
-    { label: "Host", v: d?.hosts, icon: Server, to: "/inventory" },
-    { label: "Host con finding", v: d ? (d.finding_hosts ?? d.assets) : undefined, icon: Boxes, to: "/findings" },
-    { label: "Workflow", v: d?.workflows, icon: Workflow, to: "/workflows" },
-    { label: "Plugin", v: d?.plugins, icon: Puzzle, to: "/plugins" },
+    { label: t("dash.inv.hosts"), v: d?.hosts, icon: Server, to: "/inventory" },
+    { label: t("dash.inv.findingHosts"), v: d ? (d.finding_hosts ?? d.assets) : undefined, icon: Boxes, to: "/findings" },
+    { label: t("dash.inv.workflows"), v: d?.workflows, icon: Workflow, to: "/workflows" },
+    { label: t("dash.inv.plugins"), v: d?.plugins, icon: Puzzle, to: "/plugins" },
   ];
   return (
     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

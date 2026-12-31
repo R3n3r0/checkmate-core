@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { TriageState } from "@/api/types";
 import { MAX_ASSIGNEE, MAX_REASON, isoDay, maxExpiryDay } from "@/lib/triage";
+import { useT } from "@/lib/i18n";
 import { useMe } from "./use-me";
 
 export function Field({ label, htmlFor, children, hint }: { label: string; htmlFor?: string; children: ReactNode; hint?: string }) {
@@ -38,21 +39,22 @@ export function ReasonFields({
   setExpires: (s: string) => void;
   idPrefix: string;
 }) {
+  const t = useT();
   const required = state === "accepted_risk" || state === "false_positive";
   return (
     <>
-      <Field label={required ? "Motivo (obbligatorio)" : "Nota (facoltativa)"} htmlFor={`${idPrefix}-reason`}>
+      <Field label={required ? t("tf.reasonRequired") : t("tf.noteOptional")} htmlFor={`${idPrefix}-reason`}>
         <Textarea
           id={`${idPrefix}-reason`}
           value={reason}
           maxLength={MAX_REASON}
           onChange={(e) => setReason(e.target.value)}
-          placeholder={state === "false_positive" ? "Perché non è un problema reale" : state === "accepted_risk" ? "Perché il rischio è accettabile, e chi l'ha deciso" : ""}
+          placeholder={state === "false_positive" ? t("tf.reasonFalsePh") : state === "accepted_risk" ? t("tf.reasonAcceptedPh") : ""}
           className="min-h-16 text-sm"
         />
       </Field>
       {state === "accepted_risk" && (
-        <Field label="Accettato fino al" htmlFor={`${idPrefix}-expires`} hint="Al massimo fra un anno: alla scadenza il finding torna da valutare.">
+        <Field label={t("tf.acceptedUntil")} htmlFor={`${idPrefix}-expires`} hint={t("tf.acceptedUntilHint")}>
           <Input
             id={`${idPrefix}-expires`}
             type="date"
@@ -70,14 +72,15 @@ export function ReasonFields({
 
 /** Assegnatario come testo libero, con la scorciatoia «a me». */
 export function AssigneeField({ value, onChange, id }: { value: string; onChange: (s: string) => void; id: string }) {
+  const t = useT();
   const me = useMe();
   return (
-    <Field label="Assegnatario" htmlFor={id}>
+    <Field label={t("tf.assignee")} htmlFor={id}>
       <div className="flex gap-2">
-        <Input id={id} value={value} maxLength={MAX_ASSIGNEE} onChange={(e) => onChange(e.target.value)} placeholder="Nessuno" />
+        <Input id={id} value={value} maxLength={MAX_ASSIGNEE} onChange={(e) => onChange(e.target.value)} placeholder={t("tf.assigneeNonePh")} />
         {me && (
-          <Button type="button" variant="outline" size="sm" className="h-9 shrink-0" onClick={() => onChange(me)} title={`Assegna a ${me}`}>
-            <UserPlus /> A me
+          <Button type="button" variant="outline" size="sm" className="h-9 shrink-0" onClick={() => onChange(me)} title={t("tf.assignToMeTip", { me })}>
+            <UserPlus /> {t("tf.assignToMe")}
           </Button>
         )}
       </div>

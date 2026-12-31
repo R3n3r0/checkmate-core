@@ -6,23 +6,24 @@
 import type { FindingFilters, Plugin, WorkflowSaveRequest } from "@/api/types";
 import { cronProblem } from "@/features/flow/cron";
 import { NO_HOST } from "@/lib/hosts";
+import { tr } from "@/lib/i18n";
 
 /** ID del nodo integrato che compone il report. */
 export const REPORT_NODE_ID = "findings-report@builtin";
 
 export interface CronPreset {
   key: "daily" | "weekly" | "monthly";
-  label: string;
+  labelKey: string;
   cron: string;
   /** Periodo del confronto nel riepilogo: lo stesso della frequenza. */
   compareDays: number;
 }
 
-/** Frequenze proposte: alle 8:00, ora del server. */
+/** Frequenze proposte: alle 8:00, ora del server. Etichetta via t(labelKey). */
 export const CRON_PRESETS: CronPreset[] = [
-  { key: "daily", label: "Ogni giorno alle 8:00", cron: "0 8 * * *", compareDays: 1 },
-  { key: "weekly", label: "Ogni lunedì alle 8:00", cron: "0 8 * * 1", compareDays: 7 },
-  { key: "monthly", label: "Il primo del mese alle 8:00", cron: "0 8 1 * *", compareDays: 30 },
+  { key: "daily", labelKey: "rep.preset.daily", cron: "0 8 * * *", compareDays: 1 },
+  { key: "weekly", labelKey: "rep.preset.weekly", cron: "0 8 * * 1", compareDays: 7 },
+  { key: "monthly", labelKey: "rep.preset.monthly", cron: "0 8 1 * *", compareDays: 30 },
 ];
 
 export const DEFAULT_PRESET = CRON_PRESETS[1];
@@ -49,8 +50,8 @@ export interface ReportScheduleForm {
 
 export function defaultForm(): ReportScheduleForm {
   return {
-    name: "Report settimanale dei finding",
-    title: "Report settimanale dei finding",
+    name: tr("rep.defaultName"),
+    title: tr("rep.defaultName"),
     recipients: "",
     preset: DEFAULT_PRESET.key,
     cron: DEFAULT_PRESET.cron,
@@ -93,20 +94,20 @@ export function compareDaysOf(form: Pick<ReportScheduleForm, "preset">): number 
 /** Problemi del form, per campo; vuoto se si può creare. */
 export function formProblems(form: ReportScheduleForm): Partial<Record<keyof ReportScheduleForm, string>> {
   const p: Partial<Record<keyof ReportScheduleForm, string>> = {};
-  if (!form.name.trim()) p.name = "Serve un nome per il workflow.";
+  if (!form.name.trim()) p.name = tr("rep.err.name");
   const rec = parseRecipients(form.recipients);
-  if (rec.bad.length) p.recipients = `Indirizzi non validi: ${rec.bad.join(", ")}`;
-  else if (!rec.ok.length) p.recipients = "Indica almeno un destinatario.";
+  if (rec.bad.length) p.recipients = tr("rep.err.recipientsBad", { list: rec.bad.join(", ") });
+  else if (!rec.ok.length) p.recipients = tr("rep.err.recipientsNone");
   if (form.preset === "custom") {
     const c = cronProblem(form.cron);
     if (c) p.cron = c;
   }
-  if (!form.smtpHost.trim()) p.smtpHost = "Serve l'host SMTP.";
+  if (!form.smtpHost.trim()) p.smtpHost = tr("rep.err.smtpHost");
   const port = Number(form.smtpPort);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) p.smtpPort = "Porta fra 1 e 65535.";
-  if (!EMAIL.test(form.from.trim())) p.from = "Serve un mittente valido.";
+  if (!Number.isInteger(port) || port < 1 || port > 65535) p.smtpPort = tr("rep.err.port");
+  if (!EMAIL.test(form.from.trim())) p.from = tr("rep.err.from");
   if (form.smtpPasswordEnv.trim() && !ENV_NAME.test(form.smtpPasswordEnv.trim())) {
-    p.smtpPasswordEnv = "Il nome di una variabile d'ambiente: lettere, cifre e _.";
+    p.smtpPasswordEnv = tr("rep.err.pwEnv");
   }
   return p;
 }
@@ -179,8 +180,8 @@ export function buildReportWorkflow(
       name: form.name.trim(),
       enabled: true,
       nodes: [
-        { key: "report", name: "Report dei finding", plugin_id: REPORT_NODE_ID, config: reportConfig, pos_x: 80, pos_y: 120 },
-        { key: "email", name: "Email", plugin_id: notifyId, config: notifyConfig, pos_x: 420, pos_y: 120 },
+        { key: "report", name: tr("rep.nodeReport"), plugin_id: REPORT_NODE_ID, config: reportConfig, pos_x: 80, pos_y: 120 },
+        { key: "email", name: tr("rep.nodeEmail"), plugin_id: notifyId, config: notifyConfig, pos_x: 420, pos_y: 120 },
       ],
       edges,
     },

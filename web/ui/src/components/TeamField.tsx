@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSession } from "@/hooks/api";
 import { cn } from "@/lib/utils";
+import { tr, useT } from "@/lib/i18n";
 
 /** I team della sessione: null se vede tutto (admin, token, demo). */
 export function useMyTeams(): string[] | null {
@@ -20,9 +21,9 @@ export function TeamChip({ team, className }: { team?: string; className?: strin
   return (
     <span
       className={cn("inline-flex items-center gap-1 rounded border px-1.5 text-[11px] text-muted-foreground", className)}
-      title={team ? `Team ${team}: lo vedono e lo gestiscono le persone del team` : "Comune: lo vedono tutti, lo modifica un amministratore"}
+      title={team ? tr("tfd.teamTitle", { team }) : tr("tfd.commonTitle")}
     >
-      <Users className="size-3" /> {team || "comune"}
+      <Users className="size-3" /> {team || tr("tfd.common")}
     </span>
   );
 }
@@ -32,14 +33,15 @@ export function TeamChip({ team, className }: { team?: string; className?: strin
  * team di default di chi la crea.
  */
 export function TeamField({ value, onChange, disabled, className }: { value: string | undefined; onChange: (team: string) => void; disabled?: boolean; className?: string }) {
+  const t = useT();
   const mine = useMyTeams();
   if (mine == null) {
     return (
       <Input
-        aria-label="Team"
+        aria-label={t("tfd.team")}
         className={cn("h-8 w-36 font-mono", className)}
-        placeholder="team (vuoto: comune)"
-        title="Il team che vede e gestisce la risorsa; vuoto: comune, la vedono tutti"
+        placeholder={t("tfd.placeholder")}
+        title={t("tfd.inputTitle")}
         value={value ?? ""}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value.trim().toLowerCase())}
@@ -49,13 +51,13 @@ export function TeamField({ value, onChange, disabled, className }: { value: str
   if (mine.length <= 1) return <TeamChip team={value || mine[0]} className={className} />;
   return (
     <Select value={value && mine.includes(value) ? value : undefined} disabled={disabled} onValueChange={onChange}>
-      <SelectTrigger className={cn("h-8 w-36", className)} aria-label="Team">
-        <SelectValue placeholder="scegli il team" />
+      <SelectTrigger className={cn("h-8 w-36", className)} aria-label={t("tfd.team")}>
+        <SelectValue placeholder={t("tfd.choose")} />
       </SelectTrigger>
       <SelectContent>
-        {mine.map((t) => (
-          <SelectItem key={t} value={t}>
-            {t}
+        {mine.map((tm) => (
+          <SelectItem key={tm} value={tm}>
+            {tm}
           </SelectItem>
         ))}
       </SelectContent>

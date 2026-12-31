@@ -9,20 +9,22 @@ import { api } from "@/api/client";
 import { timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { modeRows, newModeTeam, offeredModes, TARGET_MODES, targetModeLabel, type TargetMode, type TeamTargetMode } from "@/lib/policy";
+import { tr, useT } from "@/lib/i18n";
 import { listModes } from "./api";
 
 export function Modes() {
+  const t = useT();
   const q = useApiQuery(["policy-modes"], listModes);
   const [team, setTeam] = useState("");
   const [mode, setMode] = useState<TargetMode>("registra");
   const put = useApiMutation(
     ({ team, mode }: { team: string; mode: TargetMode }) =>
       api<TeamTargetMode>(`/api/admin/policy/modes/${encodeURIComponent(team)}`, { method: "PUT", json: { mode } }),
-    { invalidate: ["policy-modes", "policy"], success: (r) => `${r.team === "*" ? "Tutti i team" : `Team ${r.team}`}: ${targetModeLabel(r.mode)}` },
+    { invalidate: ["policy-modes", "policy"], success: (r) => tr("pol.modeSet", { team: r.team === "*" ? tr("pol.teamAll") : tr("pol.teamThe", { team: r.team }), mode: targetModeLabel(r.mode) }) },
   );
   const remove = useApiMutation((team: string) => api<void>(`/api/admin/policy/modes/${encodeURIComponent(team)}`, { method: "DELETE" }), {
     invalidate: ["policy-modes", "policy"],
-    success: "Modalità tolta",
+    success: tr("pol.modeRemoved"),
   });
 
   const applica = q.data?.applica ?? false;
@@ -34,38 +36,33 @@ export function Modes() {
   return (
     <section className="space-y-3">
       <h4 className="flex items-center gap-2 text-sm font-medium">
-        <Gauge className="size-4" /> Modalità per team
+        <Gauge className="size-4" /> {t("pol.modesTitle")}
       </h4>
       <ul className="space-y-0.5 text-xs text-muted-foreground">
         {modes.map((m) => (
           <li key={m.value}>
-            <span className="font-medium text-foreground">{m.label}</span>: {m.hint}
+            <span className="font-medium text-foreground">{t(m.labelKey)}</span>: {t(m.hintKey)}
           </li>
         ))}
         {applica ? (
-          <li>
-            Conviene partire da <span className="font-medium text-foreground">solo registra</span>: guardi nei run cosa verrebbe negato e nel log a quali host i plugin si collegano davvero (anche le API fisse e i resolver scelti nella config, che vanno negli ambiti), completi gli ambiti e poi passi ad applica.
-          </li>
+          <li>{t("pol.startRecord")}</li>
         ) : (
-          <li>
-            <span className="font-medium text-foreground">applica</span> è spento su questo server;
-            <span className="font-medium text-foreground">solo registra</span> mostra nei run cosa verrebbe negato.
-          </li>
+          <li>{t("pol.enforceOff")}</li>
         )}
       </ul>
 
       {q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : !q.data ? (
-        <div className="text-sm text-muted-foreground">caricamento…</div>
+        <div className="text-sm text-muted-foreground">{t("pol.loading")}</div>
       ) : (
         <ul className="divide-y rounded-md border text-sm">
           {rows.map((r) => (
             <li key={r.team} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
               <span className="min-w-28 font-medium">
                 {r.team === "*" ? (
-                  <span title="La modalità dei team che non ne hanno una propria">
-                    tutti i team <span className="font-mono text-xs text-muted-foreground">*</span>
+                  <span title={t("pol.allTeamsStarTitle")}>
+                    {t("pol.allTeams")} <span className="font-mono text-xs text-muted-foreground">*</span>
                   </span>
                 ) : (
                   <span className="font-mono">{r.team}</span>
@@ -75,21 +72,21 @@ export function Modes() {
                 modes={modes}
                 value={r.mode}
                 disabled={put.isPending}
-                label={r.team === "*" ? "tutti i team" : `il team ${r.team}`}
+                label={r.team === "*" ? t("pol.teamAll") : t("pol.teamThe", { team: r.team })}
                 onChange={(m) => {
                   if (m !== r.mode || !r.saved) put.mutate({ team: r.team, mode: m });
                 }}
               />
               {r.unknown && (
-                <span className="text-[11px] text-sev-medium" title={r.unknown === "applica" ? "Applica è spento su questo server: il server lo tratta come «solo registra»" : "Valore scritto a mano nel DB: il server lo tratta come «solo registra»"}>
-                  nel DB «{r.unknown}»
+                <span className="text-[11px] text-sev-medium" title={r.unknown === "applica" ? t("pol.inDbApplica") : t("pol.inDbManual")}>
+                  {t("pol.inDb", { v: r.unknown })}
                 </span>
               )}
-              {r.team === "*" && !r.saved && <span className="text-xs text-muted-foreground">non impostata: vale off</span>}
+              {r.team === "*" && !r.saved && <span className="text-xs text-muted-foreground">{t("pol.notSetOff")}</span>}
               <span className="ml-auto flex items-center gap-1">
                 {r.updated_at && (
-                  <span className="mr-2 text-xs text-muted-foreground" title={r.updated_by ? `da ${r.updated_by}` : undefined}>
-                    modificata {timeAgo(r.updated_at)}
+                  <span className="mr-2 text-xs text-muted-foreground" title={r.updated_by ? t("pol.byActor", { by: r.updated_by }) : undefined}>
+                    {t("pol.modifiedF", { ago: timeAgo(r.updated_at) })}
                   </span>
                 )}
                 {r.saved && (
@@ -98,10 +95,10 @@ export function Modes() {
                     size="sm"
                     disabled={remove.isPending}
                     onClick={() => remove.mutate(r.team)}
-                    aria-label={r.team === "*" ? "Togli la modalità di tutti i team" : `Togli la modalità del team ${r.team}`}
-                    title={r.team === "*" ? "I team senza una modalità propria tornano a off" : `Il team ${r.team} torna alla modalità di tutti i team (${targetModeLabel(star.mode)})`}
+                    aria-label={r.team === "*" ? t("pol.removeAllMode") : t("pol.removeTeamMode", { team: r.team })}
+                    title={r.team === "*" ? t("pol.removeAllModeTip") : t("pol.removeTeamModeTip", { team: r.team, mode: targetModeLabel(star.mode) })}
                   >
-                    <Trash2 /> Togli
+                    <Trash2 /> {t("pol.remove")}
                   </Button>
                 )}
               </span>
@@ -120,12 +117,12 @@ export function Modes() {
         }}
       >
         <div className="space-y-1">
-          <Label htmlFor="mode-team">Team con una modalità propria</Label>
+          <Label htmlFor="mode-team">{t("pol.ownModeTeam")}</Label>
           <Input id="mode-team" value={team} onChange={(e) => setTeam(e.target.value)} placeholder="web" className="w-44 font-mono" />
         </div>
-        <ModeChoice modes={modes} value={mode} onChange={setMode} label="il team nuovo" />
+        <ModeChoice modes={modes} value={mode} onChange={setMode} label={t("pol.teamNew")} />
         <Button type="submit" size="sm" variant="outline" disabled={put.isPending || !added || "error" in added}>
-          <Plus /> Aggiungi
+          <Plus /> {t("pol.add")}
         </Button>
         {added && "error" in added && <span className="text-xs text-muted-foreground">{added.error}</span>}
       </form>
@@ -147,8 +144,9 @@ function ModeChoice({
   label: string;
   disabled?: boolean;
 }) {
+  const t = useT();
   return (
-    <div role="radiogroup" aria-label={`Modalità per ${label}`} className="inline-flex rounded-md border p-0.5">
+    <div role="radiogroup" aria-label={t("pol.modeFor", { label })} className="inline-flex rounded-md border p-0.5">
       {modes.map((m) => {
         const on = value === m.value;
         return (
@@ -159,13 +157,13 @@ function ModeChoice({
             aria-checked={on}
             disabled={disabled}
             onClick={() => onChange(m.value)}
-            title={m.hint}
+            title={t(m.hintKey)}
             className={cn(
               "rounded px-2 py-0.5 text-xs disabled:opacity-50",
               on ? (m.value === "applica" ? "bg-sev-critical/15 text-sev-critical" : m.value === "registra" ? "bg-sev-medium/15 text-sev-medium" : "bg-muted text-foreground") : "text-muted-foreground hover:bg-accent",
             )}
           >
-            {m.label}
+            {t(m.labelKey)}
           </button>
         );
       })}

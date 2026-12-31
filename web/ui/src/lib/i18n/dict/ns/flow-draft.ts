@@ -1,0 +1,67 @@
+// Namespace "flow-draft": la finestra "Descrivi il workflow" (nl-builder),
+// il campo della descrizione e l'anteprima della bozza.
+
+import type { Bundle } from "../types";
+
+export const bundle: Bundle = {
+  en: {
+    "dd.cronCopied": "Cron expression copied",
+    "dd.copyFailed": "Copy failed",
+    "dd.title": "Describe the workflow",
+    "dd.descPre": "The LLM model from ",
+    "dd.descPost": " proposes a draft with the installed plugins; the server verifies it. Nothing is saved or run: the draft goes to the editor and you save it.",
+    "dd.close": "Close",
+    "dd.regenerate": "Regenerate",
+    "dd.generate": "Generate draft",
+    "dd.replaceCanvas": "Replace the canvas",
+    "dd.applyToEditor": "Apply to the editor",
+
+    "dd.whatToDo": "What it should do",
+    "dd.ex1": "Every Monday at 8, find acme.com subdomains, scan the ports and notify me on Slack with the webhook in SLACK_WEBHOOK",
+    "dd.ex2": "Every quarter the NIS2 evidence pack for the last 90 days via email to ciso@acme.com",
+    "dd.ex3": "Scan 10.0.0.0/24 with nmap and open a Jira ticket for critical findings",
+    "dd.secretsNote": "Write targets and recipients in full: the model does not invent them. Secrets are given only by the name of the environment variable.",
+
+    "dd.model": "Model {model}",
+    "dd.rounds": "{n} correction rounds",
+    "dd.verified": "Verified",
+    "dd.toFix": "To fix",
+    "dd.nodes": "Nodes ({n})",
+    "dd.edges": "Links ({n})",
+    "dd.proposedTrigger": "Proposed trigger",
+    "dd.copyCronAria": "Copy the cron expression",
+    "dd.validatorRejected": "The validator rejected the draft:",
+    "dd.canFixInEditor": "You can apply it and fix it in the editor, or change the description and regenerate it.",
+    "dd.notEmptyReplace": "The canvas is not empty: applying the draft replaces the current nodes (until you save, you can leave without saving). Press «Apply» again to confirm.",
+  },
+  it: {
+    "dd.cronCopied": "Espressione cron copiata",
+    "dd.copyFailed": "Copia non riuscita",
+    "dd.title": "Descrivi il workflow",
+    "dd.descPre": "Il modello LLM delle ",
+    "dd.descPost": " propone una bozza con i plugin installati; il server la verifica. Nulla viene salvato né eseguito: la bozza va nell'editor e la salvi tu.",
+    "dd.close": "Chiudi",
+    "dd.regenerate": "Rigenera",
+    "dd.generate": "Genera bozza",
+    "dd.replaceCanvas": "Sostituisci il canvas",
+    "dd.applyToEditor": "Applica all'editor",
+
+    "dd.whatToDo": "Cosa deve fare",
+    "dd.ex1": "Ogni lunedì alle 8 trova i sottodomini di acme.it, scansiona le porte e avvisami su Slack con il webhook in SLACK_WEBHOOK",
+    "dd.ex2": "Ogni trimestre il pacchetto di evidenze NIS2 degli ultimi 90 giorni via email a ciso@acme.it",
+    "dd.ex3": "Scansiona 10.0.0.0/24 con nmap e apri un ticket Jira per i finding critical",
+    "dd.secretsNote": "Scrivi bersagli e destinatari per esteso: il modello non li inventa. I segreti si indicano solo con il nome della variabile d'ambiente.",
+
+    "dd.model": "Modello {model}",
+    "dd.rounds": "{n} round di correzione",
+    "dd.verified": "Verificata",
+    "dd.toFix": "Da correggere",
+    "dd.nodes": "Nodi ({n})",
+    "dd.edges": "Collegamenti ({n})",
+    "dd.proposedTrigger": "Trigger proposto",
+    "dd.copyCronAria": "Copia l'espressione cron",
+    "dd.validatorRejected": "Il validatore ha rifiutato la bozza:",
+    "dd.canFixInEditor": "Puoi applicarla e correggerla nell'editor, o cambiare la descrizione e rigenerarla.",
+    "dd.notEmptyReplace": "Il canvas non è vuoto: applicando la bozza i nodi attuali vengono sostituiti (finché non salvi, puoi uscire senza salvare). Premi di nuovo «Applica» per confermare.",
+  },
+};

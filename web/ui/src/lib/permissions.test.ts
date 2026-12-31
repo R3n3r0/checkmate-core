@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { denyReason, isRole, permissionsFor } from "./permissions";
+import { denyReasonKey, isRole, permissionsFor } from "./permissions";
 
 describe("permissionsFor", () => {
   it("admin può tutto", () => {
@@ -21,18 +21,18 @@ describe("permissionsFor", () => {
   });
 });
 
-describe("denyReason", () => {
+describe("denyReasonKey", () => {
   it("nessun motivo se l'azione è permessa", () => {
-    expect(denyReason(permissionsFor("admin"), "managePlugins")).toBeUndefined();
-    expect(denyReason(permissionsFor("operator"), "write")).toBeUndefined();
+    expect(denyReasonKey(permissionsFor("admin"), "managePlugins")).toBeUndefined();
+    expect(denyReasonKey(permissionsFor("operator"), "write")).toBeUndefined();
   });
 
   it("spiega cosa manca", () => {
-    expect(denyReason(permissionsFor("operator"), "managePlugins")).toMatch(/admin/);
-    expect(denyReason(permissionsFor("viewer"), "write")).toMatch(/sola lettura/);
-    expect(denyReason(permissionsFor("viewer"), "managePlugins")).toMatch(/sola lettura/);
-    expect(denyReason(permissionsFor("operator"), "manageSettings")).toMatch(/amministratore/);
-    expect(denyReason(permissionsFor("admin"), "manageSettings")).toBeUndefined();
+    expect(denyReasonKey(permissionsFor("operator"), "managePlugins")).toBe("deny.plugins");
+    expect(denyReasonKey(permissionsFor("viewer"), "write")).toBe("deny.readonly");
+    expect(denyReasonKey(permissionsFor("viewer"), "managePlugins")).toBe("deny.readonly");
+    expect(denyReasonKey(permissionsFor("operator"), "manageSettings")).toBe("deny.settings");
+    expect(denyReasonKey(permissionsFor("admin"), "manageSettings")).toBeUndefined();
   });
 });
 

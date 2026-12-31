@@ -1,0 +1,71 @@
+// Namespace "engagements2": il pannello dei risultati di un ingaggio, l'input
+// a elenco e il selettore dell'ingaggio nel dialogo di run.
+
+import type { Bundle } from "../types";
+
+export const bundle: Bundle = {
+  en: {
+    "eng.lineN": "line {line}: {error}",
+    "eng.moreErrors": "…and {n} more errors",
+
+    "eng.resultsFallback": "Engagement results",
+    "eng.resultsDesc": "Engagement #{id} · {status} · v{v}",
+    "eng.imposes": "What it imposes on a bound run",
+    "eng.threshold": "Threshold",
+    "eng.perimeterWord": "Scope",
+    "eng.windowsWord": "Windows",
+    "eng.everyHour": "at any hour",
+    "eng.boundRuns": "Bound runs ({n})",
+    "eng.noBoundRuns": "No bound run",
+    "eng.noBoundRunsHint": "The runs bound to this engagement appear here, newest first.",
+    "eng.col.run": "Run",
+    "eng.col.status": "Status",
+    "eng.col.started": "Start",
+    "eng.runN": "run #{id}",
+    "eng.workflowN": "workflow #{id}",
+    "eng.engChangedAfter": "engagement changed after",
+    "eng.engChangedTip": "The run started with a now-superseded version of the engagement: the node's approval was invalidated (§2.4)",
+
+    "eng.sel.verifying": "checking the nodes against the scope…",
+    "eng.sel.allIn": "✓ All nodes fall within this engagement.",
+    "eng.sel.deniedNodes": "⚠ {n} node(s) out of scope — will be denied: {names}",
+    "eng.sel.gatedNodes": "⚠ {n} node(s) over threshold or window — will ask for an approval: {names}",
+    "eng.sel.label": "Engagement (scope)",
+    "eng.sel.aria": "Engagement to bind the run to",
+    "eng.sel.none": "None",
+    "eng.sel.thresholdNote": "Threshold: {tag}. The run stays within the scope and the windows; a node over the threshold stops awaiting approval.",
+    "eng.sel.boundNote": "Bound to an engagement, the run respects its scope, windows and intrusivity threshold (active engagements only).",
+  },
+  it: {
+    "eng.lineN": "riga {line}: {error}",
+    "eng.moreErrors": "…e altri {n} errori",
+
+    "eng.resultsFallback": "Risultati dell'ingaggio",
+    "eng.resultsDesc": "Ingaggio #{id} · {status} · v{v}",
+    "eng.imposes": "Cosa impone a un run legato",
+    "eng.threshold": "Soglia",
+    "eng.perimeterWord": "Perimetro",
+    "eng.windowsWord": "Finestre",
+    "eng.everyHour": "a ogni ora",
+    "eng.boundRuns": "Run legati ({n})",
+    "eng.noBoundRuns": "Nessun run legato",
+    "eng.noBoundRunsHint": "I run che si legano a questo ingaggio compaiono qui, dal più recente.",
+    "eng.col.run": "Run",
+    "eng.col.status": "Stato",
+    "eng.col.started": "Avvio",
+    "eng.runN": "run #{id}",
+    "eng.workflowN": "workflow #{id}",
+    "eng.engChangedAfter": "ingaggio modificato dopo",
+    "eng.engChangedTip": "Il run è partito con una versione dell'ingaggio ormai superata: l'approvazione del nodo è stata invalidata (§2.4)",
+
+    "eng.sel.verifying": "verifico i nodi contro il perimetro…",
+    "eng.sel.allIn": "✓ Tutti i nodi rientrano in questo ingaggio.",
+    "eng.sel.deniedNodes": "⚠ {n} nodo/i fuori perimetro — saranno negati: {names}",
+    "eng.sel.gatedNodes": "⚠ {n} nodo/i oltre soglia o finestra — chiederanno un'approvazione: {names}",
+    "eng.sel.label": "Ingaggio (perimetro)",
+    "eng.sel.aria": "Ingaggio a cui legare il run",
+    "eng.sel.none": "Nessuno",
+    "eng.sel.thresholdNote": "Soglia: {tag}. Il run resta nel perimetro e nelle finestre; un nodo oltre la soglia si ferma in attesa di approvazione.",
+    "eng.sel.boundNote": "Legato a un ingaggio, il run rispetta il suo perimetro, le finestre e la soglia d'intrusività (solo ingaggi attivi).",
+  },
+};

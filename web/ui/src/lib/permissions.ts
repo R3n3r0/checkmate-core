@@ -18,10 +18,11 @@ export interface Permissions {
   manageSettings: boolean;
 }
 
-export const ROLE_LABEL: Record<Role, string> = {
-  admin: "Amministratore",
-  operator: "Operatore",
-  viewer: "Sola lettura",
+/** Chiavi i18n dei ruoli: usa t(ROLE_KEY[r]). */
+export const ROLE_KEY: Record<Role, string> = {
+  admin: "role.admin",
+  operator: "role.operator",
+  viewer: "role.viewer",
 };
 
 const ROLES: readonly string[] = ["admin", "operator", "viewer"];
@@ -41,10 +42,10 @@ export function permissionsFor(role: string | null | undefined): Permissions {
   };
 }
 
-/** Perché un'azione è disattivata, da mostrare nel tooltip; undefined se è permessa. */
-export function denyReason(p: Permissions, action: "write" | "managePlugins" | "manageSettings"): string | undefined {
+/** Perché un'azione è disattivata, come chiave i18n (usa t); undefined se è permessa. */
+export function denyReasonKey(p: Permissions, action: "write" | "managePlugins" | "manageSettings"): string | undefined {
   if (p[action]) return undefined;
-  if (action === "managePlugins" && p.write) return "Installare e disinstallare plugin richiede il ruolo admin";
-  if (action === "manageSettings") return "Solo un amministratore può cambiare queste impostazioni";
-  return "Il tuo ruolo è in sola lettura";
+  if (action === "managePlugins" && p.write) return "deny.plugins";
+  if (action === "manageSettings") return "deny.settings";
+  return "deny.readonly";
 }

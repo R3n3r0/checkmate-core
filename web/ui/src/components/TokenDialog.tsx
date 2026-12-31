@@ -11,8 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useT } from "@/lib/i18n";
 
 export function TokenDialogHost() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [value, setValue] = useState("");
@@ -47,15 +49,15 @@ export function TokenDialogHost() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {admin ? <ShieldAlert className="size-5 text-sev-high" /> : <KeyRound className="size-5 text-primary" />}
-            {admin ? "Serve il token di amministrazione" : "Token API richiesto"}
+            {admin ? t("tk.adminTitle") : t("tk.apiTitle")}
           </DialogTitle>
           <DialogDescription>
-            Il token viene inviato come header <code>Authorization: Bearer</code> e resta salvato in questo browser.
+            {t("tk.desc")}
           </DialogDescription>
         </DialogHeader>
         <Alert>
           <AlertDescription className="text-xs">
-            <span className="font-medium text-foreground">Messaggio del server:</span> {message}
+            <span className="font-medium text-foreground">{t("tk.serverMsg")}</span> {message}
           </AlertDescription>
         </Alert>
         <form
@@ -77,15 +79,15 @@ export function TokenDialogHost() {
             {sso && !admin && (
               <Button type="button" variant="outline" asChild className="sm:mr-auto">
                 <a href={loginURL()}>
-                  <LogIn /> Accedi con SSO
+                  <LogIn /> {t("tk.sso")}
                 </a>
               </Button>
             )}
             <Button type="button" variant="ghost" onClick={() => close(null)}>
-              Annulla
+              {t("tk.cancel")}
             </Button>
             <Button type="submit" disabled={!value.trim()}>
-              Usa token e riprova
+              {t("tk.useRetry")}
             </Button>
           </DialogFooter>
         </form>

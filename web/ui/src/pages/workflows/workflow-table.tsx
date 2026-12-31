@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, RowsSkeleton } from "@/components/states";
 import type { WorkflowSummary } from "@/api/types";
 import { downloadExport } from "@/lib/playbook";
 import { errorText } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { WorkflowRow } from "./workflow-row";
 
 export function WorkflowTable({
@@ -39,6 +40,7 @@ export function WorkflowTable({
   onDetail: (w: WorkflowSummary, tab: string) => void;
   onDelete: (w: WorkflowSummary) => void;
 }) {
+  const t = useT();
   return (
     <Card className="gap-0 overflow-hidden p-0">
       {error ? (
@@ -48,17 +50,17 @@ export function WorkflowTable({
           <RowsSkeleton />
         </div>
       ) : !data.length ? (
-        <EmptyState title="Nessun workflow" className="m-3">
-          Crea il primo dal pulsante «Nuovo workflow».
+        <EmptyState title={t("wf.none")} className="m-3">
+          {t("wf.noneHint")}
         </EmptyState>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-16 pl-4">Attivo</TableHead>
-              <TableHead>Nome</TableHead>
-              <TableHead className="hidden sm:table-cell">Nodi</TableHead>
-              <TableHead className="hidden md:table-cell">Aggiornato</TableHead>
+              <TableHead className="w-16 pl-4">{t("wf.col.active")}</TableHead>
+              <TableHead>{t("wf.col.name")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t("wf.col.nodes")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("wf.col.updated")}</TableHead>
               <TableHead className="w-40 pr-4" />
             </TableRow>
           </TableHeader>
@@ -77,7 +79,7 @@ export function WorkflowTable({
                 onOpen={() => onOpen(w)}
                 onTriggers={() => onDetail(w, "triggers")}
                 onRuns={() => onDetail(w, "runs")}
-                onExport={() => void downloadExport(w.id, w.name).catch((e) => toast.error(`Esportazione fallita: ${errorText(e)}`))}
+                onExport={() => void downloadExport(w.id, w.name).catch((e) => toast.error(t("wf.exportFailed", { err: errorText(e) })))}
                 onDelete={() => onDelete(w)}
               />
             ))}

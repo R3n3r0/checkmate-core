@@ -1,16 +1,17 @@
 import { Boxes, Crosshair, FileClock, Hourglass, LayoutDashboard, Puzzle, Server, Settings, ShieldAlert, Tags, Workflow } from "lucide-react";
 
+// Le voci portano chiavi i18n (label, group): la shell le traduce con t().
 export const NAV = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, group: "Monitoraggio" },
-  { to: "/findings", label: "Finding", icon: ShieldAlert, group: "Monitoraggio" },
-  { to: "/hosts", label: "Asset", icon: Tags, group: "Monitoraggio" },
-  { to: "/inventory", label: "Inventario", icon: Server, group: "Monitoraggio" },
-  { to: "/workflows", label: "Workflow", icon: Workflow, group: "Automazione" },
-  { to: "/plugins", label: "Plugin", icon: Puzzle, group: "Automazione" },
-  { to: "/engagements", label: "Ingaggi", icon: Crosshair, group: "Automazione" },
-  { to: "/approvals", label: "Approvazioni", icon: Hourglass, group: "Automazione" },
-  { to: "/audit", label: "Audit", icon: FileClock, group: "Sistema" },
-  { to: "/settings", label: "Impostazioni", icon: Settings, group: "Sistema" },
+  { to: "/", label: "nav.dashboard", icon: LayoutDashboard, group: "nav.group.monitoring" },
+  { to: "/findings", label: "nav.findings", icon: ShieldAlert, group: "nav.group.monitoring" },
+  { to: "/hosts", label: "nav.assets", icon: Tags, group: "nav.group.monitoring" },
+  { to: "/inventory", label: "nav.inventory", icon: Server, group: "nav.group.monitoring" },
+  { to: "/workflows", label: "nav.workflows", icon: Workflow, group: "nav.group.automation" },
+  { to: "/plugins", label: "nav.plugins", icon: Puzzle, group: "nav.group.automation" },
+  { to: "/engagements", label: "nav.engagements", icon: Crosshair, group: "nav.group.automation" },
+  { to: "/approvals", label: "nav.approvals", icon: Hourglass, group: "nav.group.automation" },
+  { to: "/audit", label: "nav.audit", icon: FileClock, group: "nav.group.system" },
+  { to: "/settings", label: "nav.settings", icon: Settings, group: "nav.group.system" },
 ] as const;
 
 export const BrandIcon = Boxes;

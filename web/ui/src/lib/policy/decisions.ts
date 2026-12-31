@@ -3,6 +3,7 @@
 
 import type { PolicyDecision } from "@/api/types";
 import type { NodePolicyPreview, WorkflowPolicyPreview } from "./rule-types";
+import { tr } from "@/lib/i18n";
 
 /** Come si mostra una decisione: "avrebbe negato" è un consenti in sola registrazione. */
 export type DecisionTone = "consenti" | "nega" | "avrebbe-negato" | "approvazione";
@@ -15,16 +16,16 @@ export function decisionTone(d: Pick<PolicyDecision, "esito" | "solo_registra">)
 /** Etichetta della decisione e se il motivo va mostrato (non per un consenti pieno). */
 export function decisionView(d: Pick<PolicyDecision, "esito" | "solo_registra">): { tone: DecisionTone; label: string; showMotivo: boolean } {
   const tone = decisionTone(d);
-  const label = { consenti: "consentito", nega: "negato", "avrebbe-negato": "avrebbe negato (solo registra)", approvazione: "approvazione" }[tone];
+  const label = { consenti: tr("pol.decision.consenti"), nega: tr("pol.decision.nega"), "avrebbe-negato": tr("pol.decision.avrebbeNegato"), approvazione: tr("pol.decision.approvazione") }[tone];
   return { tone, label, showMotivo: tone !== "consenti" };
 }
 
 const STATO_APPROVAZIONE: Record<string, string> = {
-  pending: "in attesa di approvazione",
-  approved: "approvata",
-  rejected: "rifiutata",
-  expired: "scaduta senza decisione",
-  cancelled: "annullata",
+  pending: "pol.stato.pending",
+  approved: "pol.stato.approved",
+  rejected: "pol.stato.rejected",
+  expired: "pol.stato.expired",
+  cancelled: "pol.stato.cancelled",
 };
 
 /**
@@ -35,9 +36,9 @@ const STATO_APPROVAZIONE: Record<string, string> = {
 export function approvalText(d: Pick<PolicyDecision, "approvazione">): string | null {
   const a = d.approvazione;
   if (!a) return null;
-  const stato = STATO_APPROVAZIONE[a.stato] ?? a.stato;
-  const da = a.decisa_da && (a.stato === "approved" || a.stato === "rejected") ? ` da ${a.decisa_da}` : "";
-  return `${stato}${da} (richiesta #${a.id})`;
+  const stato = STATO_APPROVAZIONE[a.stato] ? tr(STATO_APPROVAZIONE[a.stato]) : a.stato;
+  const da = a.decisa_da && (a.stato === "approved" || a.stato === "rejected") ? tr("pol.approvalBy", { who: a.decisa_da }) : "";
+  return tr("pol.approvalText", { stato, da, id: a.id });
 }
 
 /** Chiave del nodo sul canvas per l'ID del database (vedi flow/convert). */
@@ -59,10 +60,10 @@ export function blockedNodes(p: WorkflowPolicyPreview | undefined | null): Map<s
 /** Testo della spia di un nodo: esito, regola e motivo, su più righe. */
 export function blockedTitle(d: Pick<NodePolicyPreview, "esito" | "regola" | "motivo" | "solo_registra">): string {
   const head = {
-    approvazione: "Chiederebbe un'approvazione",
-    "avrebbe-negato": "In «solo registra» parte, ma in «applica» la policy lo negherebbe",
-    nega: "La policy negherebbe questo nodo",
-    consenti: "La policy consente questo nodo",
+    approvazione: tr("pol.blocked.approvazione"),
+    "avrebbe-negato": tr("pol.blocked.avrebbeNegato"),
+    nega: tr("pol.blocked.nega"),
+    consenti: tr("pol.blocked.consenti"),
   }[decisionTone(d)];
-  return [`${head}${d.regola ? ` (regola ${d.regola})` : ""}`, d.motivo].filter(Boolean).join("\n");
+  return [`${head}${d.regola ? tr("pol.blocked.rule", { rule: d.regola }) : ""}`, d.motivo].filter(Boolean).join("\n");
 }

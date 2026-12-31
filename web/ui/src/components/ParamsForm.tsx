@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import type { Criticality, ParamValues, RunAssetsRequest, WorkflowParam } from "@/api/types";
 import { parseTags } from "@/lib/assets";
 import { newParam, paramDefsError, paramForm, placeholder, readParamForm } from "@/lib/params";
+import { useT } from "@/lib/i18n";
 import { ParamFields } from "@/components/params-form/param-fields";
 import { AssetScopeFields, RunModeToggle } from "@/components/params-form/asset-scope";
 import { EngagementSelect } from "@/components/params-form/engagement-select";
@@ -54,6 +55,7 @@ export function RunParamsDialog({
   /** Il workflow da lanciare: serve all'anteprima di cosa l'ingaggio bloccherebbe. */
   wfId?: number;
 }) {
+  const t = useT();
   const [form, setForm] = useState(() => paramForm(defs, initialAssets ? initialAssets.params : initial));
   const [touched, setTouched] = useState(false);
   const [ingaggioId, setIngaggioId] = useState<number | undefined>(undefined);
@@ -65,17 +67,15 @@ export function RunParamsDialog({
   const [crit, setCrit] = useState<Criticality | "">(initialAssets?.assets.criticality ?? "");
   const onAssets = canAssets && mode === "assets";
   const { values, errors } = readParamForm(defs, form, { skip: onAssets ? [assetParam] : [] });
-  const tagProblem = onAssets && tag.trim() && parseTags(tag).invalid.length ? "Tag non valido" : null;
+  const tagProblem = onAssets && tag.trim() && parseTags(tag).invalid.length ? t("rp.tagInvalid") : null;
   const bad = Object.keys(errors).length > 0 || !!tagProblem;
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Esegui {name}</DialogTitle>
+          <DialogTitle>{t("rp.runName", { name })}</DialogTitle>
           <DialogDescription>
-            {onAssets
-              ? "Un run per ogni asset confermato che corrisponde, in background, con l'host nel parametro scelto. Ogni run conserva i suoi valori nello storico."
-              : "I valori valgono solo per questo run, che li conserva nello storico."}
+            {onAssets ? t("rp.descAssets") : t("rp.descOne")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -100,10 +100,10 @@ export function RunParamsDialog({
           {error && <p className="rounded-md border border-sev-critical/40 bg-sev-critical/10 px-2 py-1.5 text-xs text-sev-critical">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onCancel}>
-              Annulla
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={touched && bad}>
-              <Play /> {onAssets ? "Esegui sugli asset" : "Esegui"}
+              <Play /> {onAssets ? t("rp.runAssets") : t("rp.run")}
             </Button>
           </DialogFooter>
         </form>
@@ -126,6 +126,7 @@ export function ParamsEditorDialog({
   onOpenChange: (o: boolean) => void;
   onSave: (defs: WorkflowParam[]) => void;
 }) {
+  const t = useT();
   const [rows, setRows] = useState<DefDraft[]>(() => defs.map(draftOf));
   const set = (i: number, patch: Partial<DefDraft>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const out = rows.map(defOf);
@@ -134,28 +135,26 @@ export function ParamsEditorDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Parametri del workflow</DialogTitle>
+          <DialogTitle>{t("rp.paramsTitle")}</DialogTitle>
           <DialogDescription>
-            I valori arrivano a ogni run o dal trigger. Nella config di un nodo si usano come <code>{placeholder("nome")}</code>: un campo che è solo il segnaposto prende il valore così
-            com'è (una lista resta una lista), dentro un testo più lungo si sostituisce col testo. I finding si separano per bersaglio: segna i parametri che lo identificano, così
-            cambiare un'opzione non li sdoppia.
+            {t("rp.paramsDescPre")}<code>{placeholder("nome")}</code>{t("rp.paramsDescPost")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          {!rows.length && <p className="text-xs text-muted-foreground">Nessun parametro: il workflow gira sempre con la config scritta nei nodi.</p>}
+          {!rows.length && <p className="text-xs text-muted-foreground">{t("rp.noParams")}</p>}
           {rows.map((r, i) => (
             <ParamDefRow key={i} row={r} readOnly={readOnly} onChange={(patch) => set(i, patch)} onRemove={() => setRows((x) => x.filter((_, j) => j !== i))} />
           ))}
           {!readOnly && (
             <Button variant="outline" size="sm" onClick={() => setRows((r) => [...r, draftOf(newParam(r.map(defOf)))])}>
-              <Plus /> Aggiungi parametro
+              <Plus /> {t("rp.addParam")}
             </Button>
           )}
         </div>
         <DialogFooter className="items-center">
           {error && <span className="mr-auto text-xs text-sev-critical">{error}</span>}
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            {readOnly ? "Chiudi" : "Annulla"}
+            {readOnly ? t("rp.close") : t("common.cancel")}
           </Button>
           {!readOnly && (
             <Button
@@ -165,7 +164,7 @@ export function ParamsEditorDialog({
                 onOpenChange(false);
               }}
             >
-              Applica
+              {t("rp.apply")}
             </Button>
           )}
         </DialogFooter>

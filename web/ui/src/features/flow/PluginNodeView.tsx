@@ -16,17 +16,19 @@ import { NodeBadges } from "./plugin-node-view/node-badges";
 import { InputPorts } from "./plugin-node-view/input-ports";
 import { OutputPorts } from "./plugin-node-view/output-ports";
 import { iconOf } from "@/features/plugins/PluginBadges";
-import { SEVERITY_CLASSES, SEVERITY_LABEL } from "@/lib/severity";
+import { SEVERITY_CLASSES, SEVERITY_KEY } from "@/lib/severity";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 const STATUS = {
-  SUCCESS: { Icon: CheckCircle2, label: "Riuscito", cls: "text-emerald-500" },
-  FAILED: { Icon: XCircle, label: "Fallito", cls: "text-sev-critical" },
-  SKIPPED: { Icon: CircleSlash, label: "Saltato", cls: "text-muted-foreground" },
-  WAITING: { Icon: Hourglass, label: "In attesa di approvazione", cls: "text-sev-medium" },
+  SUCCESS: { Icon: CheckCircle2, labelKey: "fnode.status.SUCCESS", cls: "text-emerald-500" },
+  FAILED: { Icon: XCircle, labelKey: "fnode.status.FAILED", cls: "text-sev-critical" },
+  SKIPPED: { Icon: CircleSlash, labelKey: "fnode.status.SKIPPED", cls: "text-muted-foreground" },
+  WAITING: { Icon: Hourglass, labelKey: "fnode.status.WAITING", cls: "text-sev-medium" },
 } as const;
 
 function PluginNodeViewImpl({ id, data, selected }: NodeProps<PluginNode>) {
+  const t = useT();
   // Tipo e lato della porta da cui parte il collegamento in corso, se c'è.
   const drag = useConnection((c) => {
     if (!c.inProgress) return null;
@@ -76,35 +78,35 @@ function PluginNodeViewImpl({ id, data, selected }: NodeProps<PluginNode>) {
     >
       {/* Arrivo degli archi tratteggiati dal nodo Parametri: non si collega a mano. */}
       {fromParams && <Handle type="target" position={Position.Left} id={PARAMS_HANDLE} isConnectable={false} className="top-5! size-1.5! border-0! bg-primary/40!" />}
-      <div className="space-y-0.5 border-b px-3 py-2" title={data.missingPlugin ? `${data.pluginId} · non installato` : data.pluginId}>
+      <div className="space-y-0.5 border-b px-3 py-2" title={data.missingPlugin ? t("fnode.notInstalledSuffix", { id: data.pluginId }) : data.pluginId}>
         <div className="flex items-center gap-1.5 text-[11px]">
           <Icon className={cn("size-3.5 shrink-0", cat.color)} aria-hidden />
-          <span className={cn("truncate font-medium", cat.color)}>{cat.label}</span>
+          <span className={cn("truncate font-medium", cat.color)}>{t(cat.labelKey)}</span>
           <NodeBadges missing={missing} policy={data.policy} noInput={data.noInput} paramRefs={data.paramRefs} st={st} dur={dur} error={run?.error} />
         </div>
         <div className="flex items-center gap-1.5 text-sm font-medium">
           <span className="truncate">{data.name}</span>
           {giri > 1 && (
-            <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-primary/15 px-1 font-mono text-[10px] text-primary" title={`${giri} esecuzioni: il nodo sta a valle di un nodo che itera`}>
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-primary/15 px-1 font-mono text-[10px] text-primary" title={t("fnode.runsTitle", { n: giri })}>
               <Repeat className="size-2.5" />×{giri}
             </span>
           )}
           {run?.reused && (
-            <span className="inline-flex shrink-0 items-center gap-0.5 rounded border border-dashed px-1 text-[10px] font-normal text-muted-foreground" title="Esito riusato dal run ripreso: il nodo non è stato rieseguito">
-              <RotateCcw className="size-2.5" /> riusato
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded border border-dashed px-1 text-[10px] font-normal text-muted-foreground" title={t("fnode.reusedTitle")}>
+              <RotateCcw className="size-2.5" /> {t("fnode.reused")}
             </span>
           )}
           {data.collects && (
-            <span className="inline-flex shrink-0 items-center rounded border px-1 text-[10px] text-muted-foreground" title="Aggrega i giri del ciclo: gira una volta sola, alla fine, con la lista dei valori">
+            <span className="inline-flex shrink-0 items-center rounded border px-1 text-[10px] text-muted-foreground" title={t("fnode.collectsTitle")}>
               <Sigma className="size-2.5" />
             </span>
           )}
         </div>
         {data.missingPlugin ? (
-          <div className="truncate text-[11px] text-sev-critical">plugin non installato</div>
+          <div className="truncate text-[11px] text-sev-critical">{t("fnode.pluginNotInstalled")}</div>
         ) : summary?.missing.length ? (
-          <div className="truncate text-[11px] text-muted-foreground italic" title={`Da configurare: ${summary.missing.join(", ")}`}>
-            non configurato
+          <div className="truncate text-[11px] text-muted-foreground italic" title={t("fnode.toConfigure", { list: summary.missing.join(", ") })}>
+            {t("fnode.notConfigured")}
           </div>
         ) : summary?.text ? (
           <div className="truncate font-mono text-[11px] text-muted-foreground" title={summary.text}>
@@ -112,16 +114,16 @@ function PluginNodeViewImpl({ id, data, selected }: NodeProps<PluginNode>) {
           </div>
         ) : null}
         {counts && (
-          <div className="flex items-center gap-2 pt-0.5 text-[10px] tabular-nums" aria-label="Finding prodotti nell'ultima esecuzione">
+          <div className="flex items-center gap-2 pt-0.5 text-[10px] tabular-nums" aria-label={t("fnode.findingsAria")}>
             {nonZero(counts).length ? (
               nonZero(counts).map(([s, n]) => (
-                <span key={s} className="inline-flex items-center gap-1" title={`${n} ${SEVERITY_LABEL[s].toLowerCase()}`}>
+                <span key={s} className="inline-flex items-center gap-1" title={`${n} ${t(SEVERITY_KEY[s]).toLowerCase()}`}>
                   <span className={cn("size-1.5 rounded-full", SEVERITY_CLASSES[s].dot)} />
                   {n}
                 </span>
               ))
             ) : (
-              <span className="text-muted-foreground">nessun finding</span>
+              <span className="text-muted-foreground">{t("fnode.noFinding")}</span>
             )}
           </div>
         )}
@@ -140,7 +142,7 @@ function PluginNodeViewImpl({ id, data, selected }: NodeProps<PluginNode>) {
         />
         <OutputPorts outputs={data.outputs} connected={data.connectedOut} dragSide={dragSide} dragType={dragType} />
       </div>
-      {!data.inputs.length && !data.outputs.length && <div className="px-3 pb-2 text-[11px] text-muted-foreground">nessuna porta</div>}
+      {!data.inputs.length && !data.outputs.length && <div className="px-3 pb-2 text-[11px] text-muted-foreground">{t("fnode.noPort")}</div>}
     </div>
   );
 }

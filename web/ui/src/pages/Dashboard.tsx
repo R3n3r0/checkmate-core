@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/layout/AppShell";
 import { TrendChart } from "@/components/TrendChart";
 import { ErrorState } from "@/components/states";
 import { useDashboard } from "@/hooks/api";
+import { useT } from "@/lib/i18n";
 import { KpiGrid } from "./dashboard/kpi-cards";
 import { SeverityChartCard } from "./dashboard/severity-chart";
 import { DeltaTiles } from "./dashboard/delta-tiles";
@@ -11,6 +12,7 @@ import { RecentRunsCard } from "./dashboard/recent-runs";
 import { InventoryCounters } from "./dashboard/inventory-counters";
 
 export default function Dashboard() {
+  const t = useT();
   const q = useDashboard();
   const d = q.data;
 
@@ -18,7 +20,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Esposizione attuale, andamento e attività delle ultime 24 ore." />
+      <PageHeader title={t("nav.dashboard")} description={t("dash.subtitle")} />
 
       <KpiGrid d={d} />
 

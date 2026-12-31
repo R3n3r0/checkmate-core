@@ -7,6 +7,7 @@ import { POLICY_EFFECTS, POLICY_ORIGINS } from "./chips";
 import { MAX_WINDOWS, splitWindows, windowError } from "./windows";
 import { isScope, requestFromScopeForm, scopeFormFromRule } from "./scope";
 import { TEAM_RE } from "./shared";
+import { tr } from "@/lib/i18n";
 
 /** Stato del form di una regola: le liste di testo restano stringhe finché si scrive. */
 export interface PolicyRuleForm {
@@ -105,17 +106,17 @@ const SECRET_RE = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
 /** Il primo errore del form, se c'è: lo stesso controllo del server, con parole da console. */
 export function ruleFormError(f: PolicyRuleForm): string | null {
   const req = requestFromForm(f);
-  if (!req.name) return "Dai un nome alla regola.";
-  if (req.team !== "*" && !TEAM_RE.test(req.team)) return "Team: «*» per tutti, oppure il nome di un team (minuscole, cifre, - e _).";
+  if (!req.name) return tr("pol.ruleErr.name");
+  if (req.team !== "*" && !TEAM_RE.test(req.team)) return tr("pol.ruleErr.team");
   const badTeam = req.except_teams.find((t) => !TEAM_RE.test(t));
-  if (badTeam) return `Eccetto: «${badTeam}» non è un nome di team valido.`;
+  if (badTeam) return tr("pol.ruleErr.except", { team: badTeam });
   const badSecret = req.secrets.find((s) => !SECRET_RE.test(s));
-  if (badSecret) return `Segreti: «${badSecret}» non è un nome di variabile (lettere, cifre e _).`;
-  if (!req.secrets.length && !req.effects.length && !req.origins.length) return "Scegli almeno una condizione fra effetti, origini e segreti.";
-  if (req.windows.length > MAX_WINDOWS) return `Al massimo ${MAX_WINDOWS} finestre per regola (sono ${req.windows.length}).`;
+  if (badSecret) return tr("pol.ruleErr.secret", { secret: badSecret });
+  if (!req.secrets.length && !req.effects.length && !req.origins.length) return tr("pol.ruleErr.condition");
+  if (req.windows.length > MAX_WINDOWS) return tr("pol.ruleErr.maxWindows", { max: MAX_WINDOWS, n: req.windows.length });
   for (const [i, w] of req.windows.entries()) {
     const e = windowError(w);
-    if (e) return `Finestra ${i + 1}: ${e}`;
+    if (e) return tr("pol.ruleErr.windowN", { i: i + 1, e });
   }
   return null;
 }

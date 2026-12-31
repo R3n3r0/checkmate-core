@@ -8,23 +8,6 @@ import type { TriageCause, TriageFilter, TriageState } from "@/api/types";
 
 export const TRIAGE_STATES: TriageState[] = ["none", "acknowledged", "accepted_risk", "false_positive", "fixed_pending_verification"];
 
-export const TRIAGE_LABEL: Record<TriageState, string> = {
-  none: "Da valutare",
-  acknowledged: "Presa in carico",
-  accepted_risk: "Rischio accettato",
-  false_positive: "Falso positivo",
-  fixed_pending_verification: "Corretto, da verificare",
-};
-
-/** Etichetta breve per le pastiglie dell'intestazione di un host. */
-export const TRIAGE_SHORT: Record<TriageState, string> = {
-  none: "da valutare",
-  acknowledged: "in carico",
-  accepted_risk: "accettati",
-  false_positive: "falsi positivi",
-  fixed_pending_verification: "da verificare",
-};
-
 export const TRIAGE_CLASSES: Record<TriageState, string> = {
   none: "text-muted-foreground bg-muted border-border",
   acknowledged: "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/30",
@@ -33,20 +16,39 @@ export const TRIAGE_CLASSES: Record<TriageState, string> = {
   fixed_pending_verification: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
 };
 
-export const CAUSE_LABEL: Record<TriageCause, string> = {
-  user: "",
-  expired: "accettazione scaduta",
-  resolved: "risolto da un run",
-  seen_again: "ancora visto da un run",
-  escalated: "gravità salita",
+/** Chiavi i18n degli stati di triage: usa t(TRIAGE_KEY[s]). */
+export const TRIAGE_KEY: Record<TriageState, string> = {
+  none: "triage.state.none",
+  acknowledged: "triage.state.acknowledged",
+  accepted_risk: "triage.state.accepted_risk",
+  false_positive: "triage.state.false_positive",
+  fixed_pending_verification: "triage.state.fixed_pending_verification",
 };
 
-/** Opzioni del filtro della pagina Finding; "active" è la vista predefinita. */
-export const TRIAGE_FILTERS: { value: TriageFilter | "all"; label: string }[] = [
-  { value: "active", label: "Attivi" },
-  { value: "all", label: "Ogni triage" },
-  ...TRIAGE_STATES.map((s) => ({ value: s, label: TRIAGE_LABEL[s] })),
-  { value: "suppressed", label: "Accettati e falsi positivi" },
+/** Chiavi i18n delle etichette brevi di triage. */
+export const TRIAGE_SHORT_KEY: Record<TriageState, string> = {
+  none: "triage.short.none",
+  acknowledged: "triage.short.acknowledged",
+  accepted_risk: "triage.short.accepted_risk",
+  false_positive: "triage.short.false_positive",
+  fixed_pending_verification: "triage.short.fixed_pending_verification",
+};
+
+/** Chiavi i18n della causa di un cambio di triage automatico; user = nessuna. */
+export const CAUSE_KEY: Record<TriageCause, string> = {
+  user: "",
+  expired: "triage.cause.expired",
+  resolved: "triage.cause.resolved",
+  seen_again: "triage.cause.seen_again",
+  escalated: "triage.cause.escalated",
+};
+
+/** Opzioni del filtro come coppie valore/chiave i18n (TRIAGE_KEY per gli stati). */
+export const TRIAGE_FILTER_OPTIONS: { value: TriageFilter | "all"; key: string }[] = [
+  { value: "active", key: "triage.filter.active" },
+  { value: "all", key: "triage.filter.all" },
+  ...TRIAGE_STATES.map((s) => ({ value: s, key: TRIAGE_KEY[s] })),
+  { value: "suppressed", key: "triage.filter.suppressed" },
 ];
 
 export function isTriageState(s: unknown): s is TriageState {

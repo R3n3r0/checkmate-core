@@ -5,6 +5,7 @@
 
 import * as ep from "@/api/endpoints";
 import { WORKFLOW_EXPORT_FORMAT, type WorkflowExport } from "@/api/types";
+import { tr } from "@/lib/i18n";
 
 /** Limite del file da importare: un workflow vero sta in poche decine di KB. */
 export const MAX_IMPORT_BYTES = 1 << 20;
@@ -27,13 +28,13 @@ export function parseImport(text: string): { value?: WorkflowExport; error?: str
   try {
     v = JSON.parse(text);
   } catch {
-    return { error: "Il file non è JSON valido" };
+    return { error: tr("pb.notJson") };
   }
-  if (!v || typeof v !== "object" || Array.isArray(v)) return { error: "Il file non contiene un workflow esportato" };
+  if (!v || typeof v !== "object" || Array.isArray(v)) return { error: tr("pb.notExported") };
   const x = v as Partial<WorkflowExport>;
-  if (x.format !== WORKFLOW_EXPORT_FORMAT) return { error: `Formato non riconosciuto: serve "${WORKFLOW_EXPORT_FORMAT}" (un file esportato da checkmate)` };
-  if (typeof x.name !== "string" || !x.name.trim()) return { error: "Il workflow non ha un nome" };
-  if (!Array.isArray(x.nodes) || !x.nodes.length) return { error: "Il workflow non ha nodi" };
+  if (x.format !== WORKFLOW_EXPORT_FORMAT) return { error: tr("pb.badFormat", { fmt: WORKFLOW_EXPORT_FORMAT }) };
+  if (typeof x.name !== "string" || !x.name.trim()) return { error: tr("pb.noName") };
+  if (!Array.isArray(x.nodes) || !x.nodes.length) return { error: tr("pb.noNodes") };
   return { value: { format: x.format, name: x.name, params: Array.isArray(x.params) ? x.params : [], nodes: x.nodes, edges: Array.isArray(x.edges) ? x.edges : [] } };
 }
 

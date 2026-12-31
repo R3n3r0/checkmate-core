@@ -20,23 +20,25 @@ import {
 import { listRules } from "./api";
 import { PolicyChips } from "./chips";
 import { ScopeFormView } from "./scope-form";
+import { tr, useT } from "@/lib/i18n";
 
 export function Scopes() {
+  const t = useT();
   const q = useApiQuery(["policy-rules"], listRules);
   // null: form chiuso; 0: ambito nuovo; altrimenti l'ID della riga in modifica.
   const [editing, setEditing] = useState<number | null>(null);
   const save = useApiMutation(
     ({ id, req }: { id: number; req: PolicyRuleRequest }) =>
       id ? api<PolicyRule>(`/api/admin/policy/rules/${id}`, { method: "PUT", json: req }) : api<PolicyRule>("/api/admin/policy/rules", { method: "POST", json: req }),
-    { invalidate: ["policy-rules", "policy"], success: (r) => `Ambito salvato: ${r.name}` },
+    { invalidate: ["policy-rules", "policy"], success: (r) => tr("pol.scopeSaved", { name: r.name }) },
   );
   const toggle = useApiMutation(
     (r: PolicyRule) => api<PolicyRule>(`/api/admin/policy/rules/${r.db_id}`, { method: "PUT", json: withEnabled(r, !r.enabled) }),
-    { invalidate: ["policy-rules", "policy"], success: (r) => (r.enabled ? `Ambito attivato: ${r.name}` : `Ambito disattivato: ${r.name}`) },
+    { invalidate: ["policy-rules", "policy"], success: (r) => (r.enabled ? tr("pol.scopeEnabled", { name: r.name }) : tr("pol.scopeDisabled", { name: r.name })) },
   );
   const remove = useApiMutation((id: number) => api<void>(`/api/admin/policy/rules/${id}`, { method: "DELETE" }), {
     invalidate: ["policy-rules", "policy"],
-    success: "Ambito eliminato",
+    success: tr("pol.scopeDeleted"),
   });
 
   const scopes = (q.data ?? []).filter(isScope);
@@ -46,17 +48,16 @@ export function Scopes() {
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h4 className="flex items-center gap-2 text-sm font-medium">
-          <Crosshair className="size-4" /> Ambiti autorizzati
+          <Crosshair className="size-4" /> {t("pol.scopesTitle")}
         </h4>
         {editing == null && (
           <Button size="sm" variant="outline" onClick={() => setEditing(0)}>
-            <Plus /> Nuovo ambito
+            <Plus /> {t("pol.newScope")}
           </Button>
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        I bersagli che i nodi di rete privata (net:private) di un team possono raggiungere: host esatti, sottodomini (*.esempio.it, non esempio.it), IP e reti fino a /16. Un ambito di «*»
-        vale per tutti i team. Si confrontano i bersagli scritti nella config e negli ingressi, senza DNS; i workflow comuni restano fuori.
+        {t("pol.scopesDesc")}
       </p>
 
       {editing != null && (
@@ -76,9 +77,9 @@ export function Scopes() {
       {q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : !q.data ? (
-        <div className="text-sm text-muted-foreground">caricamento…</div>
+        <div className="text-sm text-muted-foreground">{t("pol.loading")}</div>
       ) : scopes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nessun ambito: con un team in «solo registra», ogni bersaglio dei suoi nodi di rete privata risulta fuori ambito.</p>
+        <p className="text-sm text-muted-foreground">{t("pol.noScope")}</p>
       ) : (
         <ul className="divide-y rounded-md border text-sm">
           {scopes.map((r) => (
@@ -89,8 +90,8 @@ export function Scopes() {
               <PolicyChips chips={scopeChips(r)} />
               <span className="ml-auto flex items-center gap-1">
                 {r.updated_at && (
-                  <span className="mr-2 text-xs text-muted-foreground" title={r.updated_by ? `da ${r.updated_by}` : undefined}>
-                    modificato {timeAgo(r.updated_at)}
+                  <span className="mr-2 text-xs text-muted-foreground" title={r.updated_by ? t("pol.byActor", { by: r.updated_by }) : undefined}>
+                    {t("pol.modifiedM", { ago: timeAgo(r.updated_at) })}
                   </span>
                 )}
                 <Switch
@@ -98,11 +99,11 @@ export function Scopes() {
                   checked={r.enabled}
                   disabled={toggle.isPending}
                   onCheckedChange={() => toggle.mutate(r)}
-                  aria-label={r.enabled ? `Disattiva ${r.name}` : `Attiva ${r.name}`}
-                  title={r.enabled ? "Attivo: disattivalo per toglierlo dagli ambiti senza cancellarlo" : "Disattivato"}
+                  aria-label={r.enabled ? t("pol.disable", { name: r.name }) : t("pol.enable", { name: r.name })}
+                  title={r.enabled ? t("pol.activeTip") : t("pol.disabledTip")}
                 />
-                <Button variant="ghost" size="sm" disabled={editing != null} onClick={() => setEditing(r.db_id ?? null)} aria-label={`Modifica ${r.name}`}>
-                  <Pencil /> Modifica
+                <Button variant="ghost" size="sm" disabled={editing != null} onClick={() => setEditing(r.db_id ?? null)} aria-label={t("pol.edit", { name: r.name })}>
+                  <Pencil /> {t("common.edit")}
                 </Button>
                 <Button
                   variant="ghost"
@@ -111,9 +112,9 @@ export function Scopes() {
                   onClick={() => {
                     if (r.db_id) remove.mutate(r.db_id);
                   }}
-                  aria-label={`Elimina ${r.name}`}
+                  aria-label={t("pol.delete", { name: r.name })}
                 >
-                  <Trash2 /> Elimina
+                  <Trash2 /> {t("common.delete")}
                 </Button>
               </span>
             </li>

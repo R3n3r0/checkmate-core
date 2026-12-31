@@ -8,6 +8,7 @@ import type { Port } from "@/api/types";
 import { isCompatible } from "../ports";
 import { portLabel } from "../nodeview";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 export function InputPorts({
   inputs,
@@ -30,6 +31,7 @@ export function InputPorts({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   const wired = new Set(connected ?? []);
   return (
     <div className="space-y-1">
@@ -41,7 +43,7 @@ export function InputPorts({
           <div
             key={p.name}
             className={cn("relative flex h-5 items-center pl-3 text-[11px]", cold && "opacity-35")}
-            title={`${p.name} · tipo ${p.type}${p.required ? " · obbligatorio" : ""}${on ? " · collegato" : ""}${p.description ? `\n${p.description}` : ""}`}
+            title={`${p.name}${t("fnode.portType", { type: p.type })}${p.required ? t("fnode.required") : ""}${on ? t("fnode.linked") : ""}${p.description ? `\n${p.description}` : ""}`}
           >
             <Handle
               type="target"
@@ -63,14 +65,16 @@ export function InputPorts({
             onToggle();
           }}
           aria-expanded={expanded}
-          title={expanded ? "Raccogli gli ingressi facoltativi scollegati" : hidden.map((p) => p.name).join(", ")}
+          title={expanded ? t("fnode.collapseOptional") : hidden.map((p) => p.name).join(", ")}
         >
           {expanded ? (
             <>
-              <ChevronUp className="size-3" /> meno ingressi
+              <ChevronUp className="size-3" /> {t("fnode.lessInputs")}
             </>
+          ) : hidden.length === 1 ? (
+            t("fnode.moreInputs1", { n: hidden.length })
           ) : (
-            `+ ${hidden.length} ${hidden.length === 1 ? "ingresso" : "ingressi"}`
+            t("fnode.moreInputsN", { n: hidden.length })
           )}
         </button>
       )}

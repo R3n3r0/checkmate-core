@@ -4,21 +4,23 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Plugin } from "@/api/types";
+import { useT } from "@/lib/i18n";
 
 export function UninstallDialog({ plugin, onClose, onConfirm }: { plugin: Plugin | null; onClose: () => void; onConfirm: () => void }) {
+  const t = useT();
   return (
     <Dialog open={!!plugin} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Disinstallare {plugin?.id}?</DialogTitle>
-          <DialogDescription>I workflow che lo usano non potranno più essere eseguiti finché non viene reinstallato.</DialogDescription>
+          <DialogTitle>{t("pl.uninstallTitle", { id: plugin?.id ?? "" })}</DialogTitle>
+          <DialogDescription>{t("pl.uninstallDesc")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Annulla
+            {t("common.cancel")}
           </Button>
           <Button variant="destructive" onClick={onConfirm}>
-            Disinstalla
+            {t("pl.uninstall")}
           </Button>
         </DialogFooter>
       </DialogContent>

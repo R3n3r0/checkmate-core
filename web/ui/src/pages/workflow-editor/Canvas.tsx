@@ -6,6 +6,7 @@ import { Map as MapIcon, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PARAMS_NODE_ID } from "@/features/flow/layout";
+import { useT } from "@/lib/i18n";
 import type { Edge } from "@xyflow/react";
 import type { PluginNode } from "@/features/flow/convert";
 import { GRID, minimapColor, minimapStroke, nodeTypes, type FlowNode } from "./helpers";
@@ -16,12 +17,13 @@ import type { GraphActions } from "./useGraphActions";
 import type { RunActions } from "./useRunActions";
 
 export function Canvas({ st, view, graph, run }: { st: EditorState; view: EditorView; graph: GraphActions; run: RunActions }) {
+  const t = useT();
   const { canvasRef, nodes, mode, theme, minimap, sel, setSel, setParamsBox, onNodesChange, onEdgesChange, touch } = st;
   const { viewNodes, viewEdges } = view;
   return (
     <div className="flex min-h-0 flex-1">
       <div ref={canvasRef} className="relative min-w-0 flex-1">
-        <ErrorBoundary title="Qualcosa è andato storto nel disegnare il canvas">
+        <ErrorBoundary title={t("ed.canvasError")}>
           <ReactFlow<FlowNode, Edge>
             nodes={viewNodes}
             edges={viewEdges}
@@ -69,14 +71,14 @@ export function Canvas({ st, view, graph, run }: { st: EditorState; view: Editor
             connectionLineStyle={{ stroke: "var(--primary)", strokeWidth: 2 }}
           >
             <Background variant={BackgroundVariant.Dots} gap={GRID[0]} size={1.2} color="var(--border)" />
-            <Controls showInteractive={false} position="bottom-left" fitViewOptions={st.fitOptions} aria-label="Controlli del canvas">
-              <ControlButton onClick={graph.toggleMinimap} aria-label={minimap ? "Nascondi la minimappa" : "Mostra la minimappa"} title={minimap ? "Nascondi la minimappa" : "Mostra la minimappa"} aria-pressed={minimap}>
+            <Controls showInteractive={false} position="bottom-left" fitViewOptions={st.fitOptions} aria-label={t("ed.canvasControls")}>
+              <ControlButton onClick={graph.toggleMinimap} aria-label={minimap ? t("ed.hideMinimap") : t("ed.showMinimap")} title={minimap ? t("ed.hideMinimap") : t("ed.showMinimap")} aria-pressed={minimap}>
                 <MapIcon />
               </ControlButton>
             </Controls>
             {nodes.length > 0 && (
               <Panel position="top-left">
-                <Button size="icon" className="size-10 rounded-full shadow-md" onClick={graph.openAdd} aria-label="Aggiungi nodo" title="Aggiungi nodo (A)">
+                <Button size="icon" className="size-10 rounded-full shadow-md" onClick={graph.openAdd} aria-label={t("ed.addNode")} title={t("ed.addNodeTip")}>
                   <Plus className="size-5" />
                 </Button>
               </Panel>
@@ -86,7 +88,7 @@ export function Canvas({ st, view, graph, run }: { st: EditorState; view: Editor
                 pannable
                 zoomable
                 position="bottom-right"
-                ariaLabel="Minimappa del flow"
+                ariaLabel={t("ed.minimapAria")}
                 className="checkmate-minimap"
                 style={{ width: 168, height: 108 }}
                 bgColor="var(--card)"
@@ -106,12 +108,12 @@ export function Canvas({ st, view, graph, run }: { st: EditorState; view: Editor
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
             <div className="pointer-events-auto flex max-w-sm flex-col items-center gap-3 rounded-xl border border-dashed bg-background/80 p-8 text-center backdrop-blur-sm">
               <Button size="lg" className="h-12 px-6 text-base" onClick={graph.openAdd}>
-                <Plus className="size-5" /> Aggiungi il primo nodo
+                <Plus className="size-5" /> {t("ed.addFirstNode")}
               </Button>
               <p className="text-xs text-muted-foreground">
-                Scegli la tipologia (scansione, notifiche, IA…), poi il plugin. Scorciatoia: <kbd className="rounded border px-1">A</kbd>
+                {t("ed.pickTypeHint")} <kbd className="rounded border px-1">A</kbd>
               </p>
-              {mode === "demo" && <div className="text-xs text-muted-foreground">(modalità demo: il flow resta in memoria)</div>}
+              {mode === "demo" && <div className="text-xs text-muted-foreground">{t("ed.demoInMemory")}</div>}
             </div>
           </div>
         )}

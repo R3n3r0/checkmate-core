@@ -6,20 +6,19 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePermissions } from "@/hooks/api";
 import { isDemo } from "@/api/mode";
+import { useT } from "@/lib/i18n";
 import { Keys } from "./access-card/keys";
 import { Sessions } from "./access-card/sessions";
 
 export function AccessCard() {
+  const t = useT();
   const perms = usePermissions();
   if (!perms.manageSettings || isDemo()) return null;
   return (
     <Card className="lg:col-span-2">
       <CardHeader>
-        <CardTitle className="text-sm">Token API e sessioni</CardTitle>
-        <CardDescription>
-          Un token per ogni automazione, con il suo ruolo, la sua scadenza e, se serve, i team entro cui lavora: si revoca da solo, senza toccare gli altri. Le sessioni SSO si
-          ricontrollano con l'identity provider; chiuderne una obbliga la persona a rientrare.
-        </CardDescription>
+        <CardTitle className="text-sm">{t("acc.title")}</CardTitle>
+        <CardDescription>{t("acc.desc")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <Keys />

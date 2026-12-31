@@ -1,0 +1,71 @@
+// Namespace "resultview": il rendering dell'output di un plugin (ResultView)
+// e la traccia del nodo agente (AgentTrace, trace.ts).
+
+import type { Bundle } from "../types";
+
+export const bundle: Bundle = {
+  en: {
+    "rv.open": "open",
+    "rv.closed": "closed",
+    "rv.galleryDropped": "{n} images not shown (invalid format or over the cap).",
+
+    "rv.stop.done": "completed",
+    "rv.stop.maxSteps": "stopped: max_steps",
+    "rv.stop.timeout": "stopped: timeout",
+    "rv.stop.modelError": "model error",
+
+    "rv.step.ok": "ok",
+    "rv.step.error": "error",
+    "rv.step.rejected": "rejected",
+    "rv.step.limit": "over the limit",
+    "rv.step.deniedPolicy": "rejected by the policy",
+    "rv.findingsN": "{n} findings",
+    "rv.wouldDeny": "would have denied",
+    "rv.wouldDenyTip": "In «log only»: the call ran, but in «enforce» the policy would have denied it",
+    "rv.args": "Arguments (secrets redacted)",
+    "rv.output": "Output (truncated, untrusted data)",
+    "rv.noFinding": "The tool emitted no finding: it does not count toward coverage.",
+    "rv.turnsBase": "{calls} turns · {tools} calls",
+    "rv.rejectedSuffix": " ({n} rejected)",
+    "rv.errorsSuffix": " · {n} errors",
+    "rv.findingsOn": "{n} findings on",
+    "rv.report": "Report (model-generated, to be verified)",
+    "rv.steps": "Steps",
+    "rv.coverage": "coverage",
+    "rv.complete": "complete",
+    "rv.incomplete": "incomplete ({n} missing)",
+    "rv.noTool": "No tool called.",
+  },
+  it: {
+    "rv.open": "aperta",
+    "rv.closed": "chiusa",
+    "rv.galleryDropped": "{n} immagini non mostrate (formato non valido o oltre il tetto).",
+
+    "rv.stop.done": "completato",
+    "rv.stop.maxSteps": "fermato: max_steps",
+    "rv.stop.timeout": "fermato: timeout",
+    "rv.stop.modelError": "errore del modello",
+
+    "rv.step.ok": "ok",
+    "rv.step.error": "errore",
+    "rv.step.rejected": "rifiutato",
+    "rv.step.limit": "oltre il limite",
+    "rv.step.deniedPolicy": "rifiutato dalla policy",
+    "rv.findingsN": "{n} finding",
+    "rv.wouldDeny": "avrebbe negato",
+    "rv.wouldDenyTip": "In «solo registra»: la chiamata è partita, ma in «applica» la policy l'avrebbe negata",
+    "rv.args": "Argomenti (segreti redatti)",
+    "rv.output": "Uscita (troncata, dato non fidato)",
+    "rv.noFinding": "Lo strumento non ha emesso finding: non conta per la copertura.",
+    "rv.turnsBase": "{calls} turni · {tools} chiamate",
+    "rv.rejectedSuffix": " ({n} rifiutate)",
+    "rv.errorsSuffix": " · {n} errori",
+    "rv.findingsOn": "{n} finding su",
+    "rv.report": "Report (generato dal modello, da verificare)",
+    "rv.steps": "Passi",
+    "rv.coverage": "copertura",
+    "rv.complete": "completa",
+    "rv.incomplete": "incompleta ({n} mancanti)",
+    "rv.noTool": "Nessuno strumento chiamato.",
+  },
+};

@@ -90,9 +90,6 @@ func NomiPlugin(t testing.TB) map[string]bool {
 		t.Fatal(err)
 	}
 	nomi := map[string]bool{NomeAgente: true, NomeSLA: true, NomeEventi: true, NomeReport: true, NomeMetaSync: true, NomeApprovazione: true, NomeEvidenze: true, NomeGrafo: true}
-	for _, n := range plugincontract.NomiEnterprise {
-		nomi[n] = true
-	}
 	for _, f := range file {
 		if strings.HasSuffix(f, "_test.go") {
 			continue

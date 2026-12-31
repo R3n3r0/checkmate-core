@@ -4,6 +4,7 @@
 // testo con un valore per riga.
 
 import type { ParamValues, WorkflowParam } from "@/api/types";
+import { tr } from "@/lib/i18n";
 
 // Limiti di services/flow/parametri.go.
 export const MAX_PARAMS = 20;
@@ -25,11 +26,11 @@ export function paramRefs(config: unknown): string[] {
 
 /** Perché le definizioni non vanno salvate; undefined se vanno bene. */
 export function paramDefsError(defs: WorkflowParam[]): string | undefined {
-  if (defs.length > MAX_PARAMS) return `Al massimo ${MAX_PARAMS} parametri`;
+  if (defs.length > MAX_PARAMS) return tr("params.errMaxDefs", { max: MAX_PARAMS });
   const seen = new Set<string>();
   for (const [i, d] of defs.entries()) {
-    if (!NAME.test(d.name)) return `Parametro ${i + 1}: il nome va in minuscolo, con cifre e _, a partire da una lettera (al massimo 40)`;
-    if (seen.has(d.name)) return `Parametro "${d.name}" ripetuto`;
+    if (!NAME.test(d.name)) return tr("params.errName", { i: i + 1 });
+    if (seen.has(d.name)) return tr("params.errDup", { name: d.name });
     seen.add(d.name);
   }
   return undefined;
@@ -41,9 +42,9 @@ export function paramDefsError(defs: WorkflowParam[]): string | undefined {
  * bene.
  */
 export function paramRefsError(defs: WorkflowParam[], configs: unknown[]): string | undefined {
-  if (configs.some((c) => /\{\{\s*params\.\s*\}\}/.test(JSON.stringify(c ?? {})))) return "Un nodo ha un segnaposto senza nome: scrivi {{params.<nome>}}";
+  if (configs.some((c) => /\{\{\s*params\.\s*\}\}/.test(JSON.stringify(c ?? {})))) return tr("params.errPlaceholderNoName");
   const missing = undeclaredRefs(defs, configs);
-  if (missing.length) return `I nodi usano ${missing.map(placeholder).join(", ")}, che non è fra i parametri del workflow`;
+  if (missing.length) return tr("params.errUndeclared", { refs: missing.map(placeholder).join(", ") });
   return undefined;
 }
 
@@ -97,16 +98,16 @@ export function readParamForm(
     const raw = form[d.name] ?? "";
     if (d.type === "list") {
       const list = splitList(raw);
-      if (list.length > MAX_LIST_ITEMS) errors[d.name] = `Al massimo ${MAX_LIST_ITEMS} valori`;
-      else if (list.some((v) => new TextEncoder().encode(v).length > MAX_VALUE_BYTES)) errors[d.name] = `Un valore supera ${MAX_VALUE_BYTES} byte`;
+      if (list.length > MAX_LIST_ITEMS) errors[d.name] = tr("params.errListMax", { max: MAX_LIST_ITEMS });
+      else if (list.some((v) => new TextEncoder().encode(v).length > MAX_VALUE_BYTES)) errors[d.name] = tr("params.errValueBytes", { max: MAX_VALUE_BYTES });
       if (list.length) values[d.name] = list;
     } else {
       const v = raw.trim();
-      if (new TextEncoder().encode(v).length > MAX_VALUE_BYTES) errors[d.name] = `Testo oltre ${MAX_VALUE_BYTES} byte`;
+      if (new TextEncoder().encode(v).length > MAX_VALUE_BYTES) errors[d.name] = tr("params.errTextBytes", { max: MAX_VALUE_BYTES });
       if (v) values[d.name] = v;
     }
     const hasDefault = d.default !== undefined && valueText(d.default) !== "";
-    if (d.required && values[d.name] === undefined && !(opts.withDefaults && hasDefault)) errors[d.name] = "Obbligatorio";
+    if (d.required && values[d.name] === undefined && !(opts.withDefaults && hasDefault)) errors[d.name] = tr("params.errRequired");
   }
   return { values, errors };
 }
@@ -133,13 +134,13 @@ export function newParam(defs: WorkflowParam[]): WorkflowParam {
  * server, o i valori.
  */
 export function resolveParams(defs: WorkflowParam[], given: ParamValues | undefined): { values?: ParamValues; error?: string } {
-  for (const k of Object.keys(given ?? {})) if (!defs.some((d) => d.name === k)) return { error: `il workflow non ha il parametro "${k}"` };
+  for (const k of Object.keys(given ?? {})) if (!defs.some((d) => d.name === k)) return { error: tr("params.errNoParam", { k }) };
   const values: ParamValues = {};
   for (const d of defs) {
     const v = given?.[d.name] ?? d.default;
     const empty = v === undefined || (Array.isArray(v) ? v.length === 0 : String(v).trim() === "");
     if (empty) {
-      if (d.required) return { error: `manca il parametro obbligatorio "${d.name}"` };
+      if (d.required) return { error: tr("params.errMissingRequired", { name: d.name }) };
       continue;
     }
     values[d.name] = v!;

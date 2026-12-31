@@ -15,8 +15,9 @@ import { ErrorState } from "@/components/states";
 import { useLlmSettings, usePermissions } from "@/hooks/api";
 import * as ep from "@/api/endpoints";
 import type { LlmSettings, LlmSettingsUpdate, LlmTestResult } from "@/api/types";
-import { denyReason } from "@/lib/permissions";
+import { denyReasonKey } from "@/lib/permissions";
 import { errorText } from "@/lib/format";
+import { tr, useT } from "@/lib/i18n";
 import { EffectiveBanner } from "@/components/llm-settings-card/effective-banner";
 import { EndpointFields } from "@/components/llm-settings-card/endpoint-fields";
 import { HttpSwitch } from "@/components/llm-settings-card/http-switch";
@@ -24,14 +25,14 @@ import { ApiKeyField, type KeyMode } from "@/components/llm-settings-card/api-ke
 import { TestResultBanner } from "@/components/llm-settings-card/test-result-banner";
 
 export function LlmSettingsCard() {
+  const t = useT();
   const q = useLlmSettings();
   return (
     <Card className="lg:col-span-2">
       <CardHeader>
-        <CardTitle className="text-sm">Modello LLM (agente)</CardTitle>
+        <CardTitle className="text-sm">{t("llm.title")}</CardTitle>
         <CardDescription>
-          Endpoint OpenAI o compatibile (OpenAI, OpenRouter, vLLM, Ollama, LM Studio…) usato dal nodo <code>agent</code>. Vale più di <code>OPENAI_BASE_URL</code> e{" "}
-          <code>OPENAI_API_KEY</code>; ogni nodo può scegliere solo un modello diverso, non l'endpoint.
+          {t("llm.descPre")}<code>agent</code>{t("llm.descPost")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -39,7 +40,7 @@ export function LlmSettingsCard() {
           <ErrorState error={q.error} onRetry={() => void q.refetch()} />
         ) : !q.data ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> caricamento…
+            <Loader2 className="size-4 animate-spin" /> {t("common.loading")}
           </div>
         ) : (
           // La key azzera il form quando il server restituisce un salvataggio nuovo.
@@ -51,6 +52,7 @@ export function LlmSettingsCard() {
 }
 
 function LlmForm({ data }: { data: LlmSettings }) {
+  const t = useT();
   const perms = usePermissions();
   const canEdit = perms.manageSettings;
   const qc = useQueryClient();
@@ -78,7 +80,7 @@ function LlmForm({ data }: { data: LlmSettings }) {
       await ep.saveLlmSettings(request());
       setTest(null);
       await qc.invalidateQueries({ predicate: (x) => x.queryKey.includes("llm-settings") });
-      toast.success("Impostazioni del modello LLM salvate");
+      toast.success(tr("llm.saved"));
     } catch (e) {
       toast.error(errorText(e));
     } finally {
@@ -119,14 +121,14 @@ function LlmForm({ data }: { data: LlmSettings }) {
       {canEdit ? (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => void probe()} disabled={testing || saving}>
-            {testing ? <Loader2 className="animate-spin" /> : <PlugZap />} Prova connessione
+            {testing ? <Loader2 className="animate-spin" /> : <PlugZap />} {t("llm.testConn")}
           </Button>
           <Button type="submit" disabled={saving || testing}>
-            {saving ? <Loader2 className="animate-spin" /> : <Save />} Salva
+            {saving ? <Loader2 className="animate-spin" /> : <Save />} {t("llm.save")}
           </Button>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">{denyReason(perms, "manageSettings")}.</p>
+        <p className="text-xs text-muted-foreground">{(() => { const k = denyReasonKey(perms, "manageSettings"); return k ? t(k) : ""; })()}.</p>
       )}
     </form>
   );

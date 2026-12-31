@@ -12,6 +12,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useTheme } from "@/lib/theme";
+import { useT } from "@/lib/i18n";
 import { useMode } from "@/api/mode";
 import { useSession } from "@/hooks/api";
 import { readStore, SIDEBAR_KEY, writeStore } from "@/lib/storage";
@@ -20,12 +21,14 @@ import { Logo } from "./app-shell/Logo";
 import { NavItems } from "./app-shell/NavItems";
 import { ModeBadge } from "./app-shell/ModeBadge";
 import { UserMenu } from "./app-shell/UserMenu";
+import { LocaleToggle } from "./app-shell/LocaleToggle";
 
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(() => readStore(SIDEBAR_KEY) === "collapsed");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const { theme, toggle } = useTheme();
+  const t = useT();
   const loc = useLocation();
   const mode = useMode();
   const session = useSession();
@@ -45,7 +48,8 @@ export function AppShell() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const title = NAV.find((n) => (n.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(n.to)))?.label ?? "";
+  const navKey = NAV.find((n) => (n.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(n.to)))?.label;
+  const title = navKey ? t(navKey) : "";
 
   // Le pagine partono solo quando si sa chi è l'utente: con l'SSO e senza
   // sessione le loro query aprirebbero il dialog del token sopra il login.
@@ -73,7 +77,7 @@ export function AppShell() {
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-64 bg-sidebar p-0">
-          <SheetTitle className="sr-only">Navigazione</SheetTitle>
+          <SheetTitle className="sr-only">{t("shell.nav")}</SheetTitle>
           <div className="flex h-14 items-center border-b px-3">
             <Logo />
           </div>
@@ -85,10 +89,10 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur sm:px-4">
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)} aria-label="Menu">
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)} aria-label={t("shell.menu")}>
             <Menu />
           </Button>
-          <Button variant="ghost" size="icon" className="hidden md:inline-flex" onClick={() => setCollapsed(!collapsed)} aria-label="Comprimi sidebar">
+          <Button variant="ghost" size="icon" className="hidden md:inline-flex" onClick={() => setCollapsed(!collapsed)} aria-label={t("shell.collapseSidebar")}>
             <PanelLeft />
           </Button>
           <h1 className="truncate text-sm font-medium">{title}</h1>
@@ -99,11 +103,12 @@ export function AppShell() {
             className="flex h-9 items-center gap-2 rounded-md border bg-muted/40 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent sm:w-64"
           >
             <Search className="size-4" />
-            <span className="hidden flex-1 text-left sm:inline">Cerca…</span>
+            <span className="hidden flex-1 text-left sm:inline">{t("shell.search")}</span>
             <kbd className="hidden rounded border bg-background px-1.5 font-mono text-[10px] sm:inline">⌘K</kbd>
           </button>
           <ModeBadge />
-          <Button variant="ghost" size="icon" onClick={toggle} aria-label="Cambia tema">
+          <LocaleToggle />
+          <Button variant="ghost" size="icon" onClick={toggle} aria-label={t("shell.toggleTheme")}>
             {theme === "dark" ? <Sun /> : <Moon />}
           </Button>
           <UserMenu />
@@ -111,7 +116,7 @@ export function AppShell() {
         <main className={cn("min-h-0 flex-1", fullBleed ? "overflow-hidden" : "overflow-y-auto")}>
           {!ready ? (
             <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Verifica dell'accesso…
+              <Loader2 className="size-4 animate-spin" /> {t("shell.checkingAccess")}
             </div>
           ) : fullBleed ? (
             <ErrorBoundary resetKey={loc.pathname}>

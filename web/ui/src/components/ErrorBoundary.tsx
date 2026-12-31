@@ -6,6 +6,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18n";
 
 interface Props {
   children: ReactNode;
@@ -43,15 +44,15 @@ export class ErrorBoundary extends Component<Props, State> {
         <div role="alert" className="w-full max-w-lg space-y-3 rounded-lg border border-sev-critical/40 bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <AlertTriangle className="size-4 text-sev-critical" />
-            {this.props.title ?? "Qualcosa è andato storto nel caricare questa pagina"}
+            {this.props.title ?? tr("eb.title")}
           </div>
           <pre className="max-h-40 overflow-auto rounded-md bg-muted/60 p-2 font-mono text-xs whitespace-pre-wrap text-muted-foreground">{error.message || String(error)}</pre>
           <div className="flex gap-2">
             <Button size="sm" onClick={() => window.location.reload()}>
-              <RotateCw /> Ricarica
+              <RotateCw /> {tr("eb.reload")}
             </Button>
             <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
-              Riprova senza ricaricare
+              {tr("eb.retryNoReload")}
             </Button>
           </div>
         </div>

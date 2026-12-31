@@ -12,6 +12,7 @@ import { useApiQuery, usePermissions, usePlugins, useWorkflow } from "@/hooks/ap
 import * as ep from "@/api/endpoints";
 import type { RunResponse } from "@/api/types";
 import { formatDate } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { useResume } from "@/components/workflow-panels/use-resume";
 
 export function RunDialog({
@@ -28,6 +29,7 @@ export function RunDialog({
   /** Mostra un altro run (quello nato dalla ripresa). */
   onOpen: (run: RunResponse) => void;
 }) {
+  const t = useT();
   // Un run in corso si aggiorna da solo: il server salva i nodi conclusi man mano.
   const q = useApiQuery(["run", runId], () => ep.getRun(runId!), {
     enabled: runId != null && !initial,
@@ -45,11 +47,11 @@ export function RunDialog({
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Esecuzione #{runId} {run && <RunStatusBadge status={run.status} />}
+            {t("wf.runN", { id: runId ?? "" })} {run && <RunStatusBadge status={run.status} />}
             {runId != null && (
               <Button variant="outline" size="sm" className="ml-auto h-7 px-2 text-xs" asChild>
                 <Link to={`/runs/${runId}`}>
-                  <ExternalLink /> Risultato completo
+                  <ExternalLink /> {t("wf.fullResult")}
                 </Link>
               </Button>
             )}

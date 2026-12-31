@@ -8,6 +8,7 @@ import { arr } from "@/api/normalize";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { draftEdgeLines, draftNodeLines } from "../draft";
+import { useT } from "@/lib/i18n";
 
 export function DraftPreview({
   draft,
@@ -20,6 +21,7 @@ export function DraftPreview({
   confirmReplace: boolean;
   onCopyCron: () => void;
 }) {
+  const t = useT();
   const errors = arr(draft.errors);
   const warnings = arr(draft.warnings);
   return (
@@ -28,17 +30,17 @@ export function DraftPreview({
         <div>
           <div className="font-medium">{draft.name}</div>
           <div className="text-xs text-muted-foreground">
-            {draft.model && <>Modello {draft.model}</>}
-            {draft.rounds > 1 && <> · {draft.rounds - 1} round di correzione</>}
+            {draft.model && <>{t("dd.model", { model: draft.model })}</>}
+            {draft.rounds > 1 && <> · {t("dd.rounds", { n: draft.rounds - 1 })}</>}
           </div>
         </div>
         {draft.valid ? (
           <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="size-3.5" /> Verificata
+            <CheckCircle2 className="size-3.5" /> {t("dd.verified")}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 text-xs text-sev-critical">
-            <AlertTriangle className="size-3.5" /> Da correggere
+            <AlertTriangle className="size-3.5" /> {t("dd.toFix")}
           </span>
         )}
       </div>
@@ -46,7 +48,7 @@ export function DraftPreview({
       {draft.notes && <p className="whitespace-pre-line text-muted-foreground">{draft.notes}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <div className="mb-1 text-xs font-medium">Nodi ({arr(draft.nodes).length})</div>
+          <div className="mb-1 text-xs font-medium">{t("dd.nodes", { n: arr(draft.nodes).length })}</div>
           <ul className="space-y-0.5 font-mono text-[11px]">
             {draftNodeLines(draft, plugins).map((l, i) => (
               <li key={i}>{l}</li>
@@ -54,7 +56,7 @@ export function DraftPreview({
           </ul>
         </div>
         <div>
-          <div className="mb-1 text-xs font-medium">Collegamenti ({arr(draft.edges).length})</div>
+          <div className="mb-1 text-xs font-medium">{t("dd.edges", { n: arr(draft.edges).length })}</div>
           <ul className="space-y-0.5 font-mono text-[11px]">
             {draftEdgeLines(draft).map((l, i) => (
               <li key={i}>{l}</li>
@@ -65,21 +67,21 @@ export function DraftPreview({
       {draft.cron && (
         <div className="flex items-center gap-2 text-xs">
           <CalendarClock className="size-3.5 text-muted-foreground" />
-          Trigger proposto <code className="rounded bg-muted px-1">{draft.cron}</code>
-          <Button variant="ghost" size="icon" className="size-6" onClick={onCopyCron} aria-label="Copia l'espressione cron">
+          {t("dd.proposedTrigger")} <code className="rounded bg-muted px-1">{draft.cron}</code>
+          <Button variant="ghost" size="icon" className="size-6" onClick={onCopyCron} aria-label={t("dd.copyCronAria")}>
             <Copy className="size-3" />
           </Button>
         </div>
       )}
       {errors.length > 0 && (
         <div className="rounded-md border border-sev-critical/40 bg-sev-critical/10 p-2 text-xs">
-          <div className="mb-1 font-medium text-sev-critical">Il validatore ha rifiutato la bozza:</div>
+          <div className="mb-1 font-medium text-sev-critical">{t("dd.validatorRejected")}</div>
           <ul className="list-disc space-y-0.5 pl-4">
             {errors.map((e, i) => (
               <li key={i}>{e}</li>
             ))}
           </ul>
-          <div className="mt-1 text-muted-foreground">Puoi applicarla e correggerla nell'editor, o cambiare la descrizione e rigenerarla.</div>
+          <div className="mt-1 text-muted-foreground">{t("dd.canFixInEditor")}</div>
         </div>
       )}
       {warnings.length > 0 && (
@@ -92,7 +94,7 @@ export function DraftPreview({
       {confirmReplace && (
         <Alert>
           <AlertTriangle />
-          <AlertDescription>Il canvas non è vuoto: applicando la bozza i nodi attuali vengono sostituiti (finché non salvi, puoi uscire senza salvare). Premi di nuovo «Applica» per confermare.</AlertDescription>
+          <AlertDescription>{t("dd.notEmptyReplace")}</AlertDescription>
         </Alert>
       )}
     </div>

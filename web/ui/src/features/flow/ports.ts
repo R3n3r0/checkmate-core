@@ -3,6 +3,7 @@
 // rifiuterebbe.
 
 import type { Port } from "@/api/types";
+import { tr } from "@/lib/i18n";
 
 export const TYPE_ANY = "any";
 
@@ -59,18 +60,18 @@ export function reaches(from: string, to: string, edges: LinkLike[]): boolean {
  * ingresso riceve da un solo edge), niente anelli (l'engine esegue un DAG).
  */
 export function checkLink(link: LinkLike, nodes: NodePorts[], edges: LinkLike[]): LinkCheck {
-  if (link.source === link.target) return { ok: false, reason: "Un nodo non può collegarsi a sé stesso." };
+  if (link.source === link.target) return { ok: false, reason: tr("ports.selfLink") };
   const src = nodes.find((n) => n.id === link.source);
   const dst = nodes.find((n) => n.id === link.target);
-  if (!src || !dst) return { ok: false, reason: "Nodo inesistente." };
+  if (!src || !dst) return { ok: false, reason: tr("ports.noNode") };
   const out = src.outputs.find((p) => p.name === link.sourceHandle);
   const inp = dst.inputs.find((p) => p.name === link.targetHandle);
-  if (!out || !inp) return { ok: false, reason: "Porta inesistente." };
-  if (!isCompatible(out.type, inp.type)) return { ok: false, reason: `Tipi incompatibili: ${out.type} → ${inp.type}` };
+  if (!out || !inp) return { ok: false, reason: tr("ports.noPort") };
+  if (!isCompatible(out.type, inp.type)) return { ok: false, reason: tr("ports.incompatible", { out: out.type, in: inp.type }) };
   if (edges.some((e) => e.target === link.target && e.targetHandle === link.targetHandle)) {
-    return { ok: false, reason: `L'ingresso ${inp.name} è già collegato.` };
+    return { ok: false, reason: tr("ports.inputTaken", { name: inp.name }) };
   }
-  if (reaches(link.target, link.source, edges)) return { ok: false, reason: "Il collegamento creerebbe un ciclo." };
+  if (reaches(link.target, link.source, edges)) return { ok: false, reason: tr("ports.cycle") };
   return { ok: true };
 }
 

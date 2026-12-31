@@ -9,8 +9,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"go-va-continous-scanner/plugincontract"
 )
 
 var (
@@ -60,9 +58,6 @@ func scansiona() (map[string]bool, error) {
 	}
 	out := map[string]bool{}
 	for _, n := range NodiIntegrati {
-		out[n] = true
-	}
-	for _, n := range plugincontract.NomiEnterprise {
 		out[n] = true
 	}
 	for _, f := range file {

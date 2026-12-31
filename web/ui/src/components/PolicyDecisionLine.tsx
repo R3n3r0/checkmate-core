@@ -9,6 +9,7 @@ import { Link } from "react-router";
 import type { PolicyDecision } from "@/api/types";
 import { approvalText, decisionView, type DecisionTone } from "@/lib/policy";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 const TONE: Record<DecisionTone, string> = {
   consenti: "text-muted-foreground",
@@ -18,10 +19,11 @@ const TONE: Record<DecisionTone, string> = {
 };
 
 export function PolicyDecisionLine({ d }: { d: PolicyDecision }) {
+  const t = useT();
   const v = decisionView(d);
   return (
     <p className={cn("text-xs", TONE[v.tone])} title={d.motivo}>
-      Policy: <span className="font-medium">{v.label}</span>
+      {t("rd.policy")} <span className="font-medium">{v.label}</span>
       {d.regola && (
         <>
           {" "}
@@ -40,9 +42,9 @@ export function PolicyDecisionLine({ d }: { d: PolicyDecision }) {
       {d.netguard && (
         <span
           className="ml-1"
-          title={d.netguard === "applica" ? "netguard ha rifiutato le connessioni verso host fuori dagli ambiti" : "netguard ha scritto nel log le connessioni verso host fuori dagli ambiti, senza fermarle"}
+          title={d.netguard === "applica" ? t("rd.netguardApplicaTip") : t("rd.netguardLogTip")}
         >
-          · connessioni: {d.netguard === "applica" ? "negli ambiti" : "registrate"}
+          · {t("rd.connections")} {d.netguard === "applica" ? t("rd.inScope") : t("rd.logged")}
         </span>
       )}
     </p>

@@ -16,6 +16,7 @@ import { formatParams } from "@/lib/params";
 import { orderPair } from "@/lib/runs";
 import { formatDuration } from "@/features/flow/nodeview";
 import { cn } from "@/lib/utils";
+import { tr, useT } from "@/lib/i18n";
 
 function RunCard({ r, label }: { r: RunRef; label: string }) {
   return (
@@ -30,7 +31,7 @@ function RunCard({ r, label }: { r: RunRef; label: string }) {
       </div>
       {r.params && <div className="mt-1 truncate font-mono text-[11px] text-muted-foreground">{formatParams(r.params)}</div>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="text-xs tabular-nums">{r.summary?.findings ?? "—"} finding</span>
+        <span className="text-xs tabular-nums">{r.summary?.findings ?? "—"} {tr("rc.findings")}</span>
         <DigestStrip d={r.summary} />
         <DigestEvents d={r.summary} />
       </div>
@@ -64,6 +65,7 @@ function FindingList({ title, items, cls, empty }: { title: string; items: RunFi
 }
 
 export default function RunCompare() {
+  const t = useT();
   const [sp] = useSearchParams();
   const a = Number(sp.get("base"));
   const b = Number(sp.get("target"));
@@ -71,8 +73,8 @@ export default function RunCompare() {
   const { base, target } = orderPair(a, b);
   const q = useApiQuery(["run-compare", base, target], () => ep.compareRuns(base, target), { enabled: valid });
 
-  const header = <PageHeader title="Confronto fra esecuzioni" description="Cosa cambia dalla più vecchia alla più recente: i finding comparsi, spariti e cambiati, e i nodi affiancati." />;
-  if (!valid) return (<>{header}<ErrorState error={new Error("Servono due esecuzioni diverse: base e target nell'indirizzo.")} /></>);
+  const header = <PageHeader title={t("rc.title")} description={t("rc.subtitle")} />;
+  if (!valid) return (<>{header}<ErrorState error={new Error(tr("rc.needTwo"))} /></>);
   if (q.error) return (<>{header}<ErrorState error={q.error} /></>);
   if (!q.data) return (<>{header}<RowsSkeleton rows={8} /></>);
   const c = q.data;
@@ -81,20 +83,20 @@ export default function RunCompare() {
     <>
       {header}
       <div className="mb-4 flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-        <RunCard r={c.base} label="Prima (base)" />
+        <RunCard r={c.base} label={t("rc.before")} />
         <ArrowRight className="mx-auto size-4 shrink-0 rotate-90 text-muted-foreground sm:rotate-0" />
-        <RunCard r={c.target} label="Dopo (target)" />
+        <RunCard r={c.target} label={t("rc.after")} />
       </div>
       {c.base.workflow_id !== c.target.workflow_id && (
-        <p className="mb-3 text-xs text-muted-foreground">Le due esecuzioni sono di workflow diversi: i finding si riconoscono dall'impronta, i nodi solo se sono gli stessi.</p>
+        <p className="mb-3 text-xs text-muted-foreground">{t("rc.diffWorkflows")}</p>
       )}
 
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
-          { n: c.added.length ? `+${c.added.length}` : "0", l: "comparsi", cls: c.added.length ? "text-sev-high" : "" },
-          { n: c.removed.length ? `−${c.removed.length}` : "0", l: "spariti", cls: c.removed.length ? "text-emerald-500" : "" },
-          { n: String(c.changed.length), l: "cambiati", cls: c.changed.length ? "text-sev-medium" : "" },
-          { n: String(c.unchanged), l: "invariati", cls: "" },
+          { n: c.added.length ? `+${c.added.length}` : "0", l: t("rc.appeared"), cls: c.added.length ? "text-sev-high" : "" },
+          { n: c.removed.length ? `−${c.removed.length}` : "0", l: t("rc.disappeared"), cls: c.removed.length ? "text-emerald-500" : "" },
+          { n: String(c.changed.length), l: t("rc.changed"), cls: c.changed.length ? "text-sev-medium" : "" },
+          { n: String(c.unchanged), l: t("rc.unchanged"), cls: "" },
         ].map((x) => (
           <div key={x.l} className="rounded-lg border px-3 py-2">
             <div className={cn("text-2xl font-semibold tabular-nums", x.cls || "text-muted-foreground")}>{x.n}</div>
@@ -102,14 +104,14 @@ export default function RunCompare() {
           </div>
         ))}
       </div>
-      {c.truncated && <p className="mb-3 text-xs text-muted-foreground">Elenchi troncati a 1000 finding ciascuno.</p>}
+      {c.truncated && <p className="mb-3 text-xs text-muted-foreground">{t("rc.truncated")}</p>}
 
       <div className="mb-6 grid gap-3 lg:grid-cols-3">
-        <FindingList title="Comparsi" items={c.added} cls="text-sev-high" empty="Nessun finding nuovo rispetto alla base." />
-        <FindingList title="Spariti" items={c.removed} cls="text-emerald-500" empty="Nessun finding della base è sparito." />
+        <FindingList title={t("rc.appearedTitle")} items={c.added} cls="text-sev-high" empty={t("rc.appearedEmpty")} />
+        <FindingList title={t("rc.disappearedTitle")} items={c.removed} cls="text-emerald-500" empty={t("rc.disappearedEmpty")} />
         <section className="rounded-lg border">
           <h3 className="border-b px-3 py-2 text-sm font-semibold text-sev-medium">
-            Cambiati <span className="tabular-nums">({c.changed.length})</span>
+            {t("rc.changedTitle")} <span className="tabular-nums">({c.changed.length})</span>
           </h3>
           {c.changed.length ? (
             <ul className="max-h-96 divide-y overflow-y-auto">
@@ -127,23 +129,23 @@ export default function RunCompare() {
               ))}
             </ul>
           ) : (
-            <p className="px-3 py-4 text-xs text-muted-foreground">Nessun finding ha cambiato gravità o titolo.</p>
+            <p className="px-3 py-4 text-xs text-muted-foreground">{t("rc.changedEmpty")}</p>
           )}
         </section>
       </div>
 
       <section>
         <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
-          <GitCompare className="size-4" /> Nodi affiancati
+          <GitCompare className="size-4" /> {t("rc.nodesSideBySide")}
         </h3>
         <div className="rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-3">Nodo</TableHead>
-                <TableHead>Esito prima → dopo</TableHead>
-                <TableHead className="hidden sm:table-cell">Durata</TableHead>
-                <TableHead className="pr-3 text-right">Finding</TableHead>
+                <TableHead className="pl-3">{t("rc.colNode")}</TableHead>
+                <TableHead>{t("rc.colOutcome")}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t("rc.colDuration")}</TableHead>
+                <TableHead className="pr-3 text-right">{t("rc.colFindings")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -158,9 +160,9 @@ export default function RunCompare() {
                     </TableCell>
                     <TableCell>
                       <span className="inline-flex items-center gap-1.5">
-                        {n.base_status ? <RunStatusBadge status={n.base_status} /> : <span className="text-xs text-muted-foreground">assente</span>}
+                        {n.base_status ? <RunStatusBadge status={n.base_status} /> : <span className="text-xs text-muted-foreground">{t("rc.absent")}</span>}
                         <ArrowRight className="size-3 text-muted-foreground" />
-                        {n.target_status ? <RunStatusBadge status={n.target_status} /> : <span className="text-xs text-muted-foreground">assente</span>}
+                        {n.target_status ? <RunStatusBadge status={n.target_status} /> : <span className="text-xs text-muted-foreground">{t("rc.absent")}</span>}
                       </span>
                     </TableCell>
                     <TableCell className="hidden text-xs text-muted-foreground tabular-nums sm:table-cell">
@@ -176,7 +178,7 @@ export default function RunCompare() {
               {!c.nodes.length && (
                 <TableRow>
                   <TableCell colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
-                    Nessun nodo in comune.
+                    {t("rc.noCommonNode")}
                   </TableCell>
                 </TableRow>
               )}

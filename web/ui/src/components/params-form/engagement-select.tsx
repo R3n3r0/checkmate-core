@@ -10,6 +10,7 @@ import { IntrusivityLegend } from "@/components/IntrusivityLegend";
 import { useApiQuery } from "@/hooks/api";
 import * as ep from "@/api/endpoints";
 import { livelloTag } from "@/lib/engagements";
+import { useT } from "@/lib/i18n";
 
 const NESSUN_INGAGGIO = "__nessuno__";
 
@@ -21,6 +22,7 @@ interface IngaggioScelta {
 
 /** Riepilogo dei nodi che l'ingaggio scelto fermerebbe, dall'anteprima backend. */
 function AnteprimaIngaggio({ wfId, ingaggioId }: { wfId: number; ingaggioId: number }) {
+  const t = useT();
   const q = useApiQuery(["workflow", wfId, "policy", ingaggioId], () => ep.workflowPolicy(wfId, "manuale", ingaggioId), {
     retry: false,
     staleTime: 15_000,
@@ -28,7 +30,7 @@ function AnteprimaIngaggio({ wfId, ingaggioId }: { wfId: number; ingaggioId: num
   if (q.isPending) {
     return (
       <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-        <Loader2 className="size-3 animate-spin" /> verifico i nodi contro il perimetro…
+        <Loader2 className="size-3 animate-spin" /> {t("eng.sel.verifying")}
       </p>
     );
   }
@@ -37,13 +39,13 @@ function AnteprimaIngaggio({ wfId, ingaggioId }: { wfId: number; ingaggioId: num
   const negati = della.filter((i) => i.esito === "nega");
   const gated = della.filter((i) => i.esito === "approvazione");
   if (!negati.length && !gated.length) {
-    return <p className="text-[11px] text-emerald-600 dark:text-emerald-500">✓ Tutti i nodi rientrano in questo ingaggio.</p>;
+    return <p className="text-[11px] text-emerald-600 dark:text-emerald-500">{t("eng.sel.allIn")}</p>;
   }
   const nomi = (xs: { node_name: string }[]) => xs.map((x) => x.node_name).slice(0, 4).join(", ") + (xs.length > 4 ? `, +${xs.length - 4}` : "");
   return (
     <div className="space-y-0.5 text-[11px] text-amber-600 dark:text-amber-500">
-      {negati.length > 0 && <p>⚠ {negati.length} nodo/i fuori perimetro — saranno negati: {nomi(negati)}</p>}
-      {gated.length > 0 && <p>⚠ {gated.length} nodo/i oltre soglia o finestra — chiederanno un'approvazione: {nomi(gated)}</p>}
+      {negati.length > 0 && <p>{t("eng.sel.deniedNodes", { n: negati.length, names: nomi(negati) })}</p>}
+      {gated.length > 0 && <p>{t("eng.sel.gatedNodes", { n: gated.length, names: nomi(gated) })}</p>}
     </div>
   );
 }
@@ -60,16 +62,17 @@ export function EngagementSelect({
   engagements: IngaggioScelta[];
   wfId?: number;
 }) {
+  const t = useT();
   const scelto = value != null ? engagements.find((e) => e.id === value) : undefined;
   return (
     <div className="space-y-1">
-      <Label className="text-xs">Ingaggio (perimetro)</Label>
+      <Label className="text-xs">{t("eng.sel.label")}</Label>
       <Select value={value == null ? NESSUN_INGAGGIO : String(value)} onValueChange={(v) => onChange(v === NESSUN_INGAGGIO ? undefined : Number(v))}>
-        <SelectTrigger className="h-8 w-full" aria-label="Ingaggio a cui legare il run">
+        <SelectTrigger className="h-8 w-full" aria-label={t("eng.sel.aria")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={NESSUN_INGAGGIO}>Nessuno</SelectItem>
+          <SelectItem value={NESSUN_INGAGGIO}>{t("eng.sel.none")}</SelectItem>
           {engagements.map((e) => (
             <SelectItem key={e.id} value={String(e.id)}>
               <span className="mr-1.5 font-mono text-[10px] text-muted-foreground">{livelloTag(e.livello)}</span>
@@ -81,13 +84,13 @@ export function EngagementSelect({
       {scelto ? (
         <div className="space-y-1.5 rounded-md border bg-muted/30 p-2">
           <p className="text-xs text-muted-foreground">
-            Soglia: <span className="font-mono">{livelloTag(scelto.livello)}</span>. Il run resta nel perimetro e nelle finestre; un nodo oltre la soglia si ferma in attesa di approvazione.
+            {t("eng.sel.thresholdNote", { tag: livelloTag(scelto.livello) })}
           </p>
           <IntrusivityLegend soglia={scelto.livello} />
           {wfId != null && <AnteprimaIngaggio wfId={wfId} ingaggioId={scelto.id} />}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">Legato a un ingaggio, il run rispetta il suo perimetro, le finestre e la soglia d'intrusività (solo ingaggi attivi).</p>
+        <p className="text-xs text-muted-foreground">{t("eng.sel.boundNote")}</p>
       )}
     </div>
   );

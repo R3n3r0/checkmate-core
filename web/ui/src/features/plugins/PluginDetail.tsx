@@ -11,7 +11,7 @@ export function PluginDetail({
   plugins,
   onClose,
   onUseExample,
-  useLabel = "Usa questa configurazione",
+  useLabel,
   onClosed,
 }: {
   pluginId: string | null;

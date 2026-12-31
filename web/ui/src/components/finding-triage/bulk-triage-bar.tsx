@@ -9,6 +9,7 @@ import { useApiMutation } from "@/hooks/api";
 import * as ep from "@/api/endpoints";
 import type { BulkTriageResult, TriageRequest } from "@/api/types";
 import { MAX_BULK, defaultExpiryDay, triageBody, triageFormError } from "@/lib/triage";
+import { tr, useT } from "@/lib/i18n";
 import { ReasonFields, AssigneeField } from "./fields";
 import { INVALIDATE } from "./use-me";
 
@@ -16,9 +17,9 @@ type BulkMode = "accept" | "false_positive" | "assign" | null;
 
 /** Riepilogo di una modifica in blocco per il toast. */
 export function bulkSummary(r: BulkTriageResult): string {
-  const parts = [`${r.updated} aggiornati`];
-  if (r.unchanged) parts.push(`${r.unchanged} già così`);
-  if (r.errors.length) parts.push(`${r.errors.length} rifiutati (${r.errors[0].error})`);
+  const parts = [tr("bulk.updated", { n: r.updated })];
+  if (r.unchanged) parts.push(tr("bulk.unchanged", { n: r.unchanged }));
+  if (r.errors.length) parts.push(tr("bulk.rejected", { n: r.errors.length, err: r.errors[0].error }));
   return parts.join(", ");
 }
 
@@ -28,6 +29,7 @@ export function bulkSummary(r: BulkTriageResult): string {
  * scadenza o assegnatario.
  */
 export function BulkTriageBar({ ids, onClear }: { ids: number[]; onClear: () => void }) {
+  const t = useT();
   const [mode, setMode] = useState<BulkMode>(null);
   const [reason, setReason] = useState("");
   const [expires, setExpires] = useState(defaultExpiryDay());
@@ -52,38 +54,34 @@ export function BulkTriageBar({ ids, onClear }: { ids: number[]; onClear: () => 
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 border-b bg-primary/5 px-3 py-2" role="toolbar" aria-label="Azioni sui finding selezionati">
-        <span className="text-sm font-medium tabular-nums">{ids.length} selezionati</span>
-        {tooMany && <span className="text-xs text-destructive">al massimo {MAX_BULK} per volta</span>}
+      <div className="flex flex-wrap items-center gap-2 border-b bg-primary/5 px-3 py-2" role="toolbar" aria-label={t("bulk.toolbarAria")}>
+        <span className="text-sm font-medium tabular-nums">{t("bulk.selected", { n: ids.length })}</span>
+        {tooMany && <span className="text-xs text-destructive">{t("bulk.tooMany", { max: MAX_BULK })}</span>}
         <div className="ml-auto flex flex-wrap gap-1.5">
           <Button size="sm" variant="outline" disabled={run.isPending || tooMany} onClick={() => submit({ state: "acknowledged" })}>
-            <ClipboardCheck /> Prendi in carico
+            <ClipboardCheck /> {t("bulk.acknowledge")}
           </Button>
           <Button size="sm" variant="outline" disabled={run.isPending || tooMany} onClick={() => setMode("accept")}>
-            <ShieldCheck /> Accetta rischio
+            <ShieldCheck /> {t("bulk.acceptRisk")}
           </Button>
           <Button size="sm" variant="outline" disabled={run.isPending || tooMany} onClick={() => setMode("false_positive")}>
-            <Ban /> Falso positivo
+            <Ban /> {t("bulk.falsePositive")}
           </Button>
           <Button size="sm" variant="outline" disabled={run.isPending || tooMany} onClick={() => setMode("assign")}>
-            <UserPlus /> Assegna
+            <UserPlus /> {t("bulk.assign")}
           </Button>
-          <Button size="sm" variant="ghost" onClick={onClear} aria-label="Deseleziona tutto">
-            <X /> Deseleziona
+          <Button size="sm" variant="ghost" onClick={onClear} aria-label={t("bulk.deselectAll")}>
+            <X /> {t("bulk.deselect")}
           </Button>
         </div>
       </div>
       <Dialog open={mode != null} onOpenChange={(o) => !o && setMode(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{mode === "accept" ? "Accetta il rischio" : mode === "false_positive" ? "Segna come falso positivo" : "Assegna"}</DialogTitle>
+            <DialogTitle>{mode === "accept" ? t("bulk.dlgAccept") : mode === "false_positive" ? t("bulk.dlgFalse") : t("bulk.dlgAssign")}</DialogTitle>
             <DialogDescription>
-              {ids.length} finding.{" "}
-              {mode === "accept"
-                ? "Escono dai conteggi degli aperti e dalle scadenze SLA fino alla scadenza, anche se un run li risolve e poi li ritrova."
-                : mode === "false_positive"
-                  ? "Escono dai conteggi degli aperti e dalle scadenze SLA; restano visibili con il filtro «Ogni triage»."
-                  : "Vuoto toglie l'assegnatario."}
+              {t("bulk.countFindings", { n: ids.length })}{" "}
+              {mode === "accept" ? t("bulk.descAccept") : mode === "false_positive" ? t("bulk.descFalse") : t("bulk.descAssign")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -108,7 +106,7 @@ export function BulkTriageBar({ ids, onClear }: { ids: number[]; onClear: () => 
             {error && <p className="text-xs text-destructive">{error}</p>}
             <DialogFooter>
               <Button type="submit" disabled={run.isPending || !!error}>
-                {run.isPending && <Loader2 className="animate-spin" />} Applica
+                {run.isPending && <Loader2 className="animate-spin" />} {t("bulk.apply")}
               </Button>
             </DialogFooter>
           </form>

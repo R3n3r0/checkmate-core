@@ -9,6 +9,7 @@ import type { ParamValues, RunAssetsRequest, RunResponse, Workflow } from "@/api
 import { flowToRequest, groupNodeRuns, workflowToFlow } from "@/features/flow/convert";
 import { paramRefsError } from "@/lib/params";
 import { errorText } from "@/lib/format";
+import { tr } from "@/lib/i18n";
 import type { EditorState } from "./useEditorState";
 
 export function useRunActions(st: EditorState, onCreated: (id: number) => void) {
@@ -49,9 +50,9 @@ export function useRunActions(st: EditorState, onCreated: (id: number) => void) 
     setBusy("save");
     try {
       const wf = await persist();
-      toast.success(`Flow salvato: ${wf.name}`);
+      toast.success(tr("wfa.saved", { name: wf.name }));
     } catch (e) {
-      toast.error(`Salvataggio fallito: ${errorText(e)}`);
+      toast.error(tr("wfa.saveFailed", { err: errorText(e) }));
     }
     setBusy(null);
   };
@@ -79,14 +80,19 @@ export function useRunActions(st: EditorState, onCreated: (id: number) => void) 
     };
   };
 
-  const mostraEsito = (res: RunResponse, wf: Workflow, cosa: "Esecuzione" | "Ripresa") => {
+  const mostraEsito = (res: RunResponse, wf: Workflow, kind: "run" | "resume") => {
     setRuns(groupNodeRuns(res.node_runs, new Map(wf.nodes.map((n) => [n.id, `n${n.id}`]))));
     setLastRun({ run: res, wf });
     setPanel("run");
     void qc.invalidateQueries({ predicate: (q) => ["runs", "dashboard", "findings"].some((k) => q.queryKey.includes(k)) });
-    const action = { label: "Risultato", onClick: () => nav(`/runs/${res.id}`) };
-    if (res.status === "SUCCESS") toast.success(`${cosa} riuscita`, { action });
-    else toast.error(res.error ? `${cosa} fallita: ${res.error}` : `${cosa} fallita`, { action });
+    const action = { label: tr("wfa.result"), onClick: () => nav(`/runs/${res.id}`) };
+    if (res.status === "SUCCESS") toast.success(tr(kind === "run" ? "wfa.runOk" : "wfa.resumeOk"), { action });
+    else {
+      const msg = res.error
+        ? tr(kind === "run" ? "wfa.runFailErr" : "wfa.resumeFailErr", { err: res.error })
+        : tr(kind === "run" ? "wfa.runFail" : "wfa.resumeFail");
+      toast.error(msg, { action });
+    }
   };
 
   const execute = async (wf: Workflow, values?: ParamValues, ingaggioId?: number) => {
@@ -96,7 +102,7 @@ export function useRunActions(st: EditorState, onCreated: (id: number) => void) 
       const oltre = mode === "demo" ? 0 : ((await ep.listRuns(wf.id).catch(() => []))[0]?.id ?? 0);
       const ferma = seguiAvanzamento(wf.id, new Map(wf.nodes.map((n) => [n.id, `n${n.id}`])), oltre);
       try {
-        mostraEsito(await ep.runWorkflow(wf.id, values, ingaggioId), wf, "Esecuzione");
+        mostraEsito(await ep.runWorkflow(wf.id, values, ingaggioId), wf, "run");
       } finally {
         ferma();
       }
@@ -126,8 +132,8 @@ export function useRunActions(st: EditorState, onCreated: (id: number) => void) 
 
   const fermaGiro = async (wfId: number) => {
     try {
-      if (await ep.stopRunOnAssets(wfId)) toast.success("Esecuzione sugli asset fermata: i run in coda non partono");
-      else toast.info("L'esecuzione sugli asset era già finita");
+      if (await ep.stopRunOnAssets(wfId)) toast.success(tr("wfa.assetsStopped"));
+      else toast.info(tr("wfa.assetsAlreadyDone"));
     } catch (e) {
       toast.error(errorText(e));
     }
@@ -138,15 +144,15 @@ export function useRunActions(st: EditorState, onCreated: (id: number) => void) 
     try {
       const r = await ep.runOnAssets(wf.id, req);
       void qc.invalidateQueries({ predicate: (q) => ["runs", "dashboard"].some((k) => q.queryKey.includes(k)) });
-      const msg = `Avviati ${r.hosts.length} run${r.skipped ? ` (${r.skipped} esclusi oltre il limite)` : ""}`;
+      const msg = tr("wfa.started", { n: r.hosts.length }) + (r.skipped ? tr("wfa.skippedSuffix", { n: r.skipped }) : "");
       if (r.hosts.length)
         toast.success(msg, {
-          description: "Girano in background.",
-          action: { label: "Storico", onClick: () => setSheet("runs") },
-          cancel: { label: "Ferma", onClick: () => void fermaGiro(wf.id) },
+          description: tr("wfa.inBackground"),
+          action: { label: tr("wfa.history"), onClick: () => setSheet("runs") },
+          cancel: { label: tr("wfa.stop"), onClick: () => void fermaGiro(wf.id) },
           duration: 15000,
         });
-      else toast.info("Nessun asset confermato corrisponde al selettore");
+      else toast.info(tr("wfa.noAssetMatch"));
     } catch (e) {
       if (e instanceof ApiError && e.status === 400) setAsk({ wf, assets: req, error: e.message });
       else toast.error(errorText(e));
@@ -162,7 +168,7 @@ export function useRunActions(st: EditorState, onCreated: (id: number) => void) 
       const { wf } = lastRun;
       const ferma = seguiAvanzamento(wf.id, new Map(wf.nodes.map((n) => [n.id, `n${n.id}`])), lastRun.run.id);
       try {
-        mostraEsito(await ep.resumeRun(lastRun.run.id), wf, "Ripresa");
+        mostraEsito(await ep.resumeRun(lastRun.run.id), wf, "resume");
       } finally {
         ferma();
       }
@@ -188,7 +194,7 @@ export function useRunActions(st: EditorState, onCreated: (id: number) => void) 
       await persist();
       if (blocker.state === "blocked") blocker.proceed();
     } catch (e) {
-      toast.error(`Salvataggio fallito: ${errorText(e)}`);
+      toast.error(tr("wfa.saveFailed", { err: errorText(e) }));
       if (blocker.state === "blocked") blocker.reset();
     }
     setBusy(null);

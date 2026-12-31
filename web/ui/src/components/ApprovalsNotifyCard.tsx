@@ -19,8 +19,9 @@ import { ErrorState } from "@/components/states";
 import { usePermissions, useApprovalsNotifySettings } from "@/hooks/api";
 import * as ep from "@/api/endpoints";
 import type { ApprovalsNotifyConfig, ApprovalsNotifySettings, ApprovalsNotifyTestResult, NotifyChannel } from "@/api/types";
-import { denyReason } from "@/lib/permissions";
+import { denyReasonKey } from "@/lib/permissions";
 import { errorText } from "@/lib/format";
+import { tr, useT } from "@/lib/i18n";
 import { NOTIFY_CHANNELS, notifyErrors, notifyValid, parseRecipients, toRequest } from "@/lib/approvalsNotify";
 import { StatusSummary } from "@/components/approvals-notify/status-summary";
 import { DestinationFields } from "@/components/approvals-notify/destination-fields";
@@ -29,22 +30,20 @@ import { EventFields } from "@/components/approvals-notify/event-fields";
 import { TestResult } from "@/components/approvals-notify/test-result";
 
 export function ApprovalsNotifyCard() {
+  const t = useT();
   const q = useApprovalsNotifySettings();
   return (
     <Card className="lg:col-span-2">
       <CardHeader>
-        <CardTitle className="text-sm">Notifica approvazioni (policy)</CardTitle>
-        <CardDescription>
-          Quando una regola di policy apre una richiesta di approvazione, mandane avviso fuori dalla console: webhook, Slack, Teams, PagerDuty o email. I segreti (URL di
-          Slack/Teams, routing key, password SMTP) si indicano col <b>nome</b> di una variabile d'ambiente, mai in chiaro. I link puntano a <code>CHECKMATE_PUBLIC_URL</code>.
-        </CardDescription>
+        <CardTitle className="text-sm">{t("an.title")}</CardTitle>
+        <CardDescription>{t("an.desc")}</CardDescription>
       </CardHeader>
       <CardContent>
         {q.isError ? (
           <ErrorState error={q.error} onRetry={() => void q.refetch()} />
         ) : !q.data ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> caricamento…
+            <Loader2 className="size-4 animate-spin" /> {t("common.loading")}
           </div>
         ) : (
           <NotifyForm key={q.data.updated_at ?? "default"} data={q.data} />
@@ -55,6 +54,7 @@ export function ApprovalsNotifyCard() {
 }
 
 function NotifyForm({ data }: { data: ApprovalsNotifySettings }) {
+  const t = useT();
   const perms = usePermissions();
   const canEdit = perms.manageSettings;
   const qc = useQueryClient();
@@ -80,7 +80,7 @@ function NotifyForm({ data }: { data: ApprovalsNotifySettings }) {
       await ep.saveApprovalsNotify(current());
       setTest(null);
       await qc.invalidateQueries({ predicate: (x) => x.queryKey.includes("approvals-notify-settings") });
-      toast.success("Notifica delle approvazioni salvata");
+      toast.success(tr("an.saved"));
     } catch (e) {
       toast.error(errorText(e));
     } finally {
@@ -93,7 +93,7 @@ function NotifyForm({ data }: { data: ApprovalsNotifySettings }) {
     try {
       await ep.resetApprovalsNotify();
       await qc.invalidateQueries({ predicate: (x) => x.queryKey.includes("approvals-notify-settings") });
-      toast.success("Notifica ripristinata (spenta)");
+      toast.success(tr("an.resetDone"));
     } catch (e) {
       toast.error(errorText(e));
     } finally {
@@ -126,14 +126,14 @@ function NotifyForm({ data }: { data: ApprovalsNotifySettings }) {
       <div className="flex items-start gap-3">
         <Switch id="an-enabled" checked={cfg.enabled} onCheckedChange={(v) => set("enabled", v)} disabled={!canEdit} />
         <div className="space-y-1">
-          <Label htmlFor="an-enabled">Abilita la notifica</Label>
-          <p className="text-[11px] text-muted-foreground">Spenta per default: nessun avviso esce dal server.</p>
+          <Label htmlFor="an-enabled">{t("an.enable")}</Label>
+          <p className="text-[11px] text-muted-foreground">{t("an.enableHint")}</p>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="an-channel">Canale</Label>
+          <Label htmlFor="an-channel">{t("an.channel")}</Label>
           <Select value={cfg.channel} onValueChange={(v) => set("channel", v as NotifyChannel)} disabled={!canEdit}>
             <SelectTrigger id="an-channel" className="w-full">
               <SelectValue />
@@ -160,17 +160,17 @@ function NotifyForm({ data }: { data: ApprovalsNotifySettings }) {
       {canEdit ? (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => void probe()} disabled={testing || busy || !valid}>
-            {testing ? <Loader2 className="animate-spin" /> : <Send />} Prova notifica
+            {testing ? <Loader2 className="animate-spin" /> : <Send />} {t("an.testNotify")}
           </Button>
           <Button type="submit" disabled={busy || testing || !valid}>
-            {busy ? <Loader2 className="animate-spin" /> : <Save />} Salva
+            {busy ? <Loader2 className="animate-spin" /> : <Save />} {t("an.save")}
           </Button>
           <Button type="button" variant="outline" disabled={busy || !data.custom} onClick={() => void reset()}>
-            <RotateCcw /> Ripristina (spenta)
+            <RotateCcw /> {t("an.resetOff")}
           </Button>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">{denyReason(perms, "manageSettings")}.</p>
+        <p className="text-xs text-muted-foreground">{(() => { const k = denyReasonKey(perms, "manageSettings"); return k ? t(k) : ""; })()}.</p>
       )}
     </form>
   );

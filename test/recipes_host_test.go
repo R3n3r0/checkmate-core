@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
-	"strings"
 	"testing"
 	"time"
 
@@ -81,22 +80,6 @@ func leggiManifest(path string) (plugincontract.Manifest, error) {
 }
 
 // registroRicette compila i plugin delle ricette e ne registra i manifest.
-var pacchettiMancanti = map[string]bool{}
-
-func (r *ricetta) pluginMancanti() []string {
-	var out []string
-	for _, n := range r.nodi {
-		nome := n.plugin
-		if i := strings.IndexByte(nome, '@'); i >= 0 {
-			nome = nome[:i]
-		}
-		if pacchettiMancanti[nome] {
-			out = append(out, nome)
-		}
-	}
-	return out
-}
-
 func registroRicette(t *testing.T) *pluginhost.Registry {
 	t.Helper()
 	if _, err := exec.LookPath("go"); err != nil {
@@ -106,11 +89,7 @@ func registroRicette(t *testing.T) *pluginhost.Registry {
 	radice := filepath.Dir(filepath.Dir(file))
 	dir := t.TempDir()
 	pacchetti := make([]string, 0, len(pacchettoDi))
-	for nome, p := range pacchettoDi {
-		if _, err := os.Stat(filepath.Join(radice, "plugins", p)); err != nil {
-			pacchettiMancanti[nome] = true
-			continue
-		}
+	for _, p := range pacchettoDi {
 		pacchetti = append(pacchetti, "./plugins/"+p)
 	}
 	sort.Strings(pacchetti)
@@ -122,9 +101,6 @@ func registroRicette(t *testing.T) *pluginhost.Registry {
 	}
 	reg := pluginhost.NewRegistry()
 	for nome, p := range pacchettoDi {
-		if pacchettiMancanti[nome] {
-			continue
-		}
 		m, err := leggiManifest(filepath.Join(dir, p))
 		require.NoError(t, err)
 		require.Equal(t, nome, m.Name, "il plugin di plugins/%s", p)
@@ -152,9 +128,6 @@ func TestRicetteRoadmap(t *testing.T) {
 	router := routerRicette(t, reg)
 	for _, r := range ricetteRoadmap() {
 		t.Run(r.nome, func(t *testing.T) {
-			if m := r.pluginMancanti(); len(m) > 0 {
-				t.Skipf("ricetta usa plugin non presenti in questa edizione: %v", m)
-			}
 			require.Empty(t, controllaCicli(r, reg), "cicli")
 			w := call(router, http.MethodPost, "/api/workflows", r.richiesta(), nil)
 			require.Equal(t, http.StatusCreated, w.Code, w.Body.String())
@@ -167,9 +140,6 @@ func TestRicetteRoadmap(t *testing.T) {
 		})
 	}
 
-	if pacchettiMancanti["compliance-map"] {
-		return // compliance-map non c'è in questa edizione
-	}
 	// La prima forma di R10 (cron con compliance-map → evidence-pack) non
 	// si crea: compliance-map ha bisogno dei finding a monte.
 	vecchia := nuova("R10 come nella prima roadmap").

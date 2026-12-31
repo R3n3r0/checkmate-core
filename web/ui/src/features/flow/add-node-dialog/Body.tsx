@@ -19,6 +19,7 @@ import {
 import { CategoryStep } from "./CategoryStep";
 import { PluginItem } from "./PluginItem";
 import type { ConnectFrom } from "./types";
+import { useT } from "@/lib/i18n";
 
 export function Body({
   plugins,
@@ -31,6 +32,7 @@ export function Body({
   onPick: (p: Plugin, input?: Port, config?: Record<string, unknown>) => void;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
+  const t = useT();
   const [cat, setCat] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -93,16 +95,15 @@ export function Body({
   };
 
   const group = cat ? groups.find((g) => g.key === cat) : undefined;
-  const title = from ? "Collega a…" : group && !query ? group.info.label : "Aggiungi nodo";
+  const title = from ? t("add.connectTo") : group && !query ? t(group.info.labelKey) : t("add.addNode");
   const desc = from ? (
     <>
-      Plugin che possono ricevere <b className="text-foreground">{from.port.name}</b> <span className="font-mono">({from.port.type})</span> da {from.nodeName}: il nodo
-      scelto viene aggiunto già collegato.
+      {t("add.descFromPre")}<b className="text-foreground">{from.port.name}</b> <span className="font-mono">({from.port.type})</span>{t("add.descFromMid", { node: from.nodeName })}
     </>
   ) : group && !query ? (
-    group.info.blurb
+    t(group.info.blurbKey)
   ) : (
-    "Scegli la tipologia, poi il plugin. Lo configuri subito dopo nel pannello a destra."
+    t("add.descDefault")
   );
 
   return (
@@ -110,7 +111,7 @@ export function Body({
       <DialogHeader className="space-y-1 border-b p-4 pr-12 text-left">
         <div className="flex items-center gap-2">
           {cat && !from && !query && (
-            <button type="button" onClick={back} className="-ml-1 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Torna alle tipologie">
+            <button type="button" onClick={back} className="-ml-1 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label={t("add.backToCategories")}>
               <ArrowLeft className="size-4" />
             </button>
           )}
@@ -122,7 +123,7 @@ export function Body({
           <Input
             ref={inputRef}
             className="pl-8"
-            placeholder={from ? "Filtra i plugin compatibili…" : "Cerca fra tutti i plugin: nome, descrizione, ID…"}
+            placeholder={from ? t("add.filterCompatible") : t("add.searchAll")}
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
@@ -142,11 +143,11 @@ export function Body({
         ) : items.length === 0 ? (
           <p className="p-2 text-sm text-muted-foreground">
             {from
-              ? `Nessun plugin accetta ${from.port.type}${query ? ` con "${query}"` : ""}. I nodi di elaborazione (extract, map-fields, filter, merge) accettano qualunque tipo.`
-              : `Nessun plugin corrisponde a "${query}".`}
+              ? t("add.noneAccepts", { type: from.port.type, q: query ? t("add.withQ", { q: query }) : "" })
+              : t("add.noMatch", { q: query })}
           </p>
         ) : (
-          <div id="add-node-list" role="listbox" aria-label="Plugin" className="space-y-1.5">
+          <div id="add-node-list" role="listbox" aria-label={t("add.pluginAria")} className="space-y-1.5">
             {items.map((c, i) => (
               <PluginItem
                 key={c.plugin.id}
@@ -170,7 +171,7 @@ export function Body({
         plugins={plugins}
         onClose={() => setInfo(null)}
         onClosed={() => inputRef.current?.focus()}
-        useLabel="Aggiungi con questa configurazione"
+        useLabel={t("add.useConfigLabel")}
         onUseExample={(p, config) => {
           const input = p.id === info?.plugin.id ? info.input : undefined;
           setInfo(null);
@@ -179,8 +180,8 @@ export function Body({
       />
 
       <div className="hidden border-t px-4 py-2 text-[11px] text-muted-foreground sm:block">
-        <kbd className="rounded border px-1">↑</kbd> <kbd className="rounded border px-1">↓</kbd> per scegliere · <kbd className="rounded border px-1">Invio</kbd> per aggiungere ·{" "}
-        <kbd className="rounded border px-1">Esc</kbd> per chiudere
+        <kbd className="rounded border px-1">↑</kbd> <kbd className="rounded border px-1">↓</kbd> {t("add.kbdChoose")} · <kbd className="rounded border px-1">↵</kbd> {t("add.kbdAdd")} ·{" "}
+        <kbd className="rounded border px-1">Esc</kbd> {t("add.kbdClose")}
       </div>
     </div>
   );

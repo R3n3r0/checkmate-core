@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { errorText } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { promptProblem } from "./draft";
 import { PromptField } from "./draft-dialog/PromptField";
 import { DraftPreview } from "./draft-dialog/DraftPreview";
@@ -31,6 +32,7 @@ export function DraftDialog({
   canvasEmpty: boolean;
   onApply: (draft: WorkflowDraft) => void;
 }) {
+  const t = useT();
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<WorkflowDraft | null>(null);
@@ -66,9 +68,9 @@ export function DraftDialog({
     if (!draft?.cron) return;
     try {
       await navigator.clipboard.writeText(draft.cron);
-      toast.success("Espressione cron copiata");
+      toast.success(t("dd.cronCopied"));
     } catch {
-      toast.error("Copia non riuscita");
+      toast.error(t("dd.copyFailed"));
     }
   };
 
@@ -77,14 +79,14 @@ export function DraftDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="size-4" /> Descrivi il workflow
+            <Sparkles className="size-4" /> {t("dd.title")}
           </DialogTitle>
           <DialogDescription>
-            Il modello LLM delle{" "}
+            {t("dd.descPre")}
             <Link to="/settings" className="text-primary hover:underline">
-              Impostazioni
-            </Link>{" "}
-            propone una bozza con i plugin installati; il server la verifica. Nulla viene salvato né eseguito: la bozza va nell'editor e la salvi tu.
+              {t("nav.settings")}
+            </Link>
+            {t("dd.descPost")}
           </DialogDescription>
         </DialogHeader>
 
@@ -101,14 +103,14 @@ export function DraftDialog({
 
         <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
-            Chiudi
+            {t("dd.close")}
           </Button>
           <Button variant={draft ? "outline" : "default"} onClick={generate} disabled={busy || !!problem} title={problem ?? undefined}>
-            {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} {draft ? "Rigenera" : "Genera bozza"}
+            {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} {draft ? t("dd.regenerate") : t("dd.generate")}
           </Button>
           {draft && arr(draft.nodes).length > 0 && (
             <Button onClick={apply} disabled={busy}>
-              {confirmReplace ? "Sostituisci il canvas" : "Applica all'editor"}
+              {confirmReplace ? t("dd.replaceCanvas") : t("dd.applyToEditor")}
             </Button>
           )}
         </DialogFooter>

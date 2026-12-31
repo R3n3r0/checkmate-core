@@ -4,24 +4,26 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 export function ErrorState({ error, onRetry, className }: { error: unknown; onRetry?: () => void; className?: string }) {
+  const t = useT();
   const notFound = error instanceof ApiError && error.status === 404;
   return (
     <Alert variant="destructive" className={className}>
       <AlertTriangle />
-      <AlertTitle>{notFound ? "Funzione non disponibile su questo server" : "Errore nel caricamento"}</AlertTitle>
+      <AlertTitle>{notFound ? t("state.notFoundTitle") : t("state.errorTitle")}</AlertTitle>
       <AlertDescription>
         <p>
           {notFound
-            ? "L'API ha risposto 404: il server in esecuzione non espone ancora questo endpoint."
+            ? t("state.notFoundBody")
             : error instanceof Error
               ? error.message
               : String(error)}
         </p>
         {onRetry && (
           <Button size="sm" variant="outline" className="mt-2" onClick={onRetry}>
-            Riprova
+            {t("common.retry")}
           </Button>
         )}
       </AlertDescription>

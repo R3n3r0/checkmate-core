@@ -9,20 +9,22 @@ import { loginURL, tokenWorks } from "@/api/session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { errorText } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
 export default function Login({ message }: { message?: string }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
 
   const enterToken = async () => {
-    const t = await askToken("Inserisci API_TOKEN o ADMIN_TOKEN: l'accesso con token resta disponibile accanto all'SSO.");
-    if (!t) return;
+    const tok = await askToken(t("auth.tokenPrompt"));
+    if (!tok) return;
     setBusy(true);
     try {
-      if (await tokenWorks(t)) {
-        setToken(t); // ricarica la sessione
-        toast.success("Token accettato");
+      if (await tokenWorks(tok)) {
+        setToken(tok); // ricarica la sessione
+        toast.success(t("auth.tokenOk"));
       } else {
-        toast.error("Token non valido");
+        toast.error(t("auth.tokenBad"));
       }
     } catch (e) {
       toast.error(errorText(e));
@@ -41,17 +43,17 @@ export default function Login({ message }: { message?: string }) {
             <circle cx="16" cy="16" r="2.6" fill="currentColor" />
             <path d="M16 16 L27 9" stroke="currentColor" strokeWidth="1.6" />
           </svg>
-          <CardTitle>Accedi a checkmate</CardTitle>
-          <CardDescription>Entra con l'account della tua organizzazione. Il ruolo (admin, operator o viewer) dipende dai tuoi gruppi.</CardDescription>
+          <CardTitle>{t("auth.loginTitle")}</CardTitle>
+          <CardDescription>{t("auth.loginDesc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Button asChild className="w-full">
             <a href={loginURL()}>
-              <LogIn /> Accedi con SSO
+              <LogIn /> {t("auth.ssoBtn")}
             </a>
           </Button>
           <Button variant="ghost" className="w-full text-muted-foreground" onClick={enterToken} disabled={busy}>
-            <KeyRound /> Usa un token API
+            <KeyRound /> {t("auth.tokenBtn")}
           </Button>
           {message && <p className="pt-1 text-center text-xs text-muted-foreground">{message}</p>}
         </CardContent>

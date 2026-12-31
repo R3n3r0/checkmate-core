@@ -12,21 +12,21 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePermissions } from "@/hooks/api";
 import { isDemo } from "@/api/mode";
+import { useT } from "@/lib/i18n";
 import { Rules } from "./policy-card/rules";
 import { Scopes } from "./policy-card/scopes";
 import { Modes } from "./policy-card/modes";
 
 export function PolicyCard() {
+  const t = useT();
   const perms = usePermissions();
   if (!perms.manageSettings || isDemo()) return null;
   return (
     <Card className="lg:col-span-2">
       <CardHeader>
-        <CardTitle className="text-sm">Policy</CardTitle>
+        <CardTitle className="text-sm">{t("pol.title")}</CardTitle>
         <CardDescription>
-          Le regole negano o chiedono un'approvazione: un nodo che soddisfa tutte le condizioni di una regola che nega non parte, e il run registra quale regola l'ha fermato e perché; con una regola che chiede un'approvazione il nodo aspetta la decisione di un'altra persona nella pagina Approvazioni. Una regola che nega vince sempre.
-          Gli ambiti autorizzati dicono quali bersagli i nodi di rete privata di un team possono raggiungere, e la modalità del team dice se il controllo è spento, solo registrato o applicato: in applica netguard rifiuta anche le connessioni del plugin verso host fuori dagli ambiti.
-          Le regole dell'ambiente (PLUGIN_SECRET_TEAMS) si cambiano solo lì.
+          {t("pol.cardDesc")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">

@@ -2,8 +2,10 @@
 
 import type { Port } from "@/api/types";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 export function PortList({ title, ports, out }: { title: string; ports: Port[]; out?: boolean }) {
+  const t = useT();
   return (
     <div className="rounded-md border p-2.5">
       <div className="mb-1.5 text-xs font-medium">{title}</div>
@@ -20,7 +22,7 @@ export function PortList({ title, ports, out }: { title: string; ports: Port[]; 
           ))}
         </ul>
       ) : (
-        <div className="text-xs text-muted-foreground">niente</div>
+        <div className="text-xs text-muted-foreground">{t("pld.nothing")}</div>
       )}
     </div>
   );

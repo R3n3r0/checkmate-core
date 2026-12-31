@@ -14,6 +14,7 @@ import { ResultView, asOutput } from "./ResultView";
 import { PolicyDecisionLine } from "./PolicyDecisionLine";
 import { cn } from "@/lib/utils";
 import { formatParams } from "@/lib/params";
+import { useT } from "@/lib/i18n";
 
 export interface RunNodeInfo {
   id: number;
@@ -22,6 +23,7 @@ export interface RunNodeInfo {
 }
 
 function NodeBlock({ node, run, plugin, defaultOpen }: { node: RunNodeInfo; run: RunResponse; plugin?: Plugin; defaultOpen: boolean }) {
+  const t = useT();
   const giri = run.node_runs.filter((r) => r.node_id === node.id);
   const [open, setOpen] = useState(defaultOpen);
   const [giro, setGiro] = useState(0);
@@ -43,37 +45,37 @@ function NodeBlock({ node, run, plugin, defaultOpen }: { node: RunNodeInfo; run:
         <span className="font-medium">{node.name}</span>
         <span className="hidden font-mono text-xs text-muted-foreground sm:inline">{node.plugin_id}</span>
         {plugin?.manifest.collects && (
-          <span className="inline-flex items-center gap-1 rounded border px-1.5 text-[11px] text-muted-foreground" title="Aggrega i giri del ciclo: gira una volta sola alla fine">
-            <Sigma className="size-3" /> raccoglie
+          <span className="inline-flex items-center gap-1 rounded border px-1.5 text-[11px] text-muted-foreground" title={t("rr.collectsTip")}>
+            <Sigma className="size-3" /> {t("rr.collects")}
           </span>
         )}
         {giri.length > 1 && (
-          <span className="inline-flex items-center gap-1 rounded border border-primary/40 bg-primary/10 px-1.5 text-[11px] text-primary" title="Il nodo sta a valle di un nodo che itera">
-            <Repeat className="size-3" /> {giri.length} giri
+          <span className="inline-flex items-center gap-1 rounded border border-primary/40 bg-primary/10 px-1.5 text-[11px] text-primary" title={t("rr.lapsTip")}>
+            <Repeat className="size-3" /> {t("rr.laps", { n: giri.length })}
           </span>
         )}
         {giri.some((x) => x.status === "WAITING" && x.policy?.approvazione) && (
           <span
             className="inline-flex items-center gap-1 rounded border border-sev-medium/40 bg-sev-medium/10 px-1.5 text-[11px] text-sev-medium"
-            title="Una regola di policy chiede un'approvazione prima che il nodo parta: il run prosegue quando un'altra persona decide nella pagina Approvazioni."
+            title={t("rr.waitApprovalTip")}
           >
-            <Hourglass className="size-3" /> attende approvazione (policy)
+            <Hourglass className="size-3" /> {t("rr.waitApproval")}
           </span>
         )}
         {giri.some((x) => x.policy?.solo_registra) && (
           <span
             className="inline-flex items-center gap-1 rounded border border-sev-medium/40 bg-sev-medium/10 px-1.5 text-[11px] text-sev-medium"
-            title="Il team è in «solo registra» sui bersagli: il nodo è partito, ma in «applica» la policy l'avrebbe negato. Il motivo è nel dettaglio."
+            title={t("rr.wouldDenyTip")}
           >
-            <ShieldAlert className="size-3" /> avrebbe negato
+            <ShieldAlert className="size-3" /> {t("rr.wouldDeny")}
           </span>
         )}
         {reused && (
           <span
             className="inline-flex items-center gap-1 rounded border border-dashed px-1.5 text-[11px] text-muted-foreground"
-            title="Esito riusato dal run ripreso: il nodo non è stato rieseguito. I suoi finding restano aperti ma non vengono risolti da questo run."
+            title={t("rr.reusedTip")}
           >
-            <RotateCcw className="size-3" /> riusato
+            <RotateCcw className="size-3" /> {t("rr.reused")}
           </span>
         )}
         <span className="ml-auto">
@@ -95,25 +97,25 @@ function NodeBlock({ node, run, plugin, defaultOpen }: { node: RunNodeInfo; run:
                     x.status === "FAILED" && "border-sev-critical/50 text-sev-critical",
                   )}
                 >
-                  giro {x.iteration || i + 1}
+                  {t("rr.lap")} {x.iteration || i + 1}
                 </button>
               ))}
             </div>
           )}
           {g.policy && <PolicyDecisionLine d={g.policy} />}
-          {g.reused && <p className="text-xs text-muted-foreground">Esito ripreso dall'esecuzione #{run.resumed_from}: il nodo non è stato rieseguito.</p>}
-          {g.status === "SKIPPED" && <p className="text-xs text-muted-foreground">Saltato: nessun dato è arrivato dagli ingressi.</p>}
+          {g.reused && <p className="text-xs text-muted-foreground">{t("rr.reusedFrom", { id: run.resumed_from ?? 0 })}</p>}
+          {g.status === "SKIPPED" && <p className="text-xs text-muted-foreground">{t("rr.skipped")}</p>}
           {g.error && g.status !== "WAITING" && (
             <pre className="rounded-md border border-sev-critical/40 bg-sev-critical/10 p-2 text-xs whitespace-pre-wrap text-sev-critical">{g.error}</pre>
           )}
           {g.status === "WAITING" && (
             <p className="text-xs text-sev-medium">
-              {g.policy?.approvazione ? "Il nodo non è partito: la policy chiede un'approvazione. " : ""}
-              {g.error || "In attesa di approvazione."}
+              {g.policy?.approvazione ? t("rr.waitPolicyPrefix") : ""}
+              {g.error || t("rr.waitDefault")}
             </p>
           )}
           {out && (out.data || out.render) ? <ResultView ui={plugin?.manifest.ui} output={out} /> : null}
-          {out?.items && <p className="text-xs text-muted-foreground">Ha chiesto {out.items.length} giri sulla porta «{out.items_port || "prima uscita"}».</p>}
+          {out?.items && <p className="text-xs text-muted-foreground">{t("rr.askedLaps", { n: out.items.length, port: out.items_port || t("rr.firstOutput") })}</p>}
         </div>
       )}
     </div>
@@ -134,52 +136,53 @@ export function RunResults({
   onResume?: () => void;
   resuming?: boolean;
 }) {
+  const t = useT();
   const byId = new Map(plugins.map((p) => [p.id, p]));
   // Ordine dei node_runs: topologico, con i giri di un ciclo in ordine di
   // elemento, anche quando i rami indipendenti girano in parallelo.
   const order = [...new Set(run.node_runs.map((r) => r.node_id))];
-  const known = order.map((id) => nodes.find((n) => n.id === id) ?? { id, name: `nodo #${id}`, plugin_id: "" });
+  const known = order.map((id) => nodes.find((n) => n.id === id) ?? { id, name: t("rr.nodeNum", { id }), plugin_id: "" });
   const reused = new Set(run.node_runs.filter((r) => r.reused).map((r) => r.node_id)).size;
   const inCorso = run.status === "RUNNING" || run.status === "PENDING";
   return (
     <div className="space-y-2">
       {run.status === "FAILED" && onResume && (
         <div className="flex items-center gap-3 rounded-md border bg-muted/40 p-2">
-          <p className="flex-1 text-xs text-muted-foreground">Riprendendo, i nodi riusciti vengono riusati e si rieseguono solo quelli falliti o non arrivati, e ciò che sta a valle.</p>
+          <p className="flex-1 text-xs text-muted-foreground">{t("rr.resumeHint")}</p>
           <Button size="sm" variant="outline" onClick={onResume} disabled={resuming}>
-            {resuming ? <Loader2 className="animate-spin" /> : <RotateCcw />} Riprendi
+            {resuming ? <Loader2 className="animate-spin" /> : <RotateCcw />} {t("rr.resume")}
           </Button>
         </div>
       )}
       {(run.params || run.trigger_id != null) && (
         <p className="text-xs text-muted-foreground">
-          {run.trigger_id != null && <>Lanciata dal trigger #{run.trigger_id}{run.params ? " · " : ""}</>}
+          {run.trigger_id != null && <>{t("rr.launchedByTrigger", { id: run.trigger_id })}{run.params ? " · " : ""}</>}
           {run.params && (
             <>
-              Parametri: <code className="break-all">{formatParams(run.params)}</code>
+              {t("rr.paramsLabel")} <code className="break-all">{formatParams(run.params)}</code>
             </>
           )}
         </p>
       )}
       {run.resumed_from != null && (
         <p className="text-xs text-muted-foreground">
-          Ripresa dell'esecuzione #{run.resumed_from}
-          {reused > 0 ? `: ${reused} ${reused === 1 ? "nodo riusato" : "nodi riusati"}, non rieseguiti.` : "."}
+          {t("rr.resumeOf", { id: run.resumed_from })}
+          {reused > 0 ? t("rr.reusedTail", { n: reused, word: reused === 1 ? t("rr.reusedOne") : t("rr.reusedMany") }) : "."}
         </p>
       )}
       {inCorso && (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Loader2 className="size-3 animate-spin" /> In corso: compaiono i nodi già conclusi. I rami indipendenti girano in parallelo, quindi più nodi possono finire insieme.
+          <Loader2 className="size-3 animate-spin" /> {t("rr.inProgress")}
         </p>
       )}
       {run.status === "WAITING" && (
         <div className="flex items-center gap-3 rounded-md border border-sev-medium/40 bg-sev-medium/10 p-2">
           <Hourglass className="size-4 shrink-0 text-sev-medium" />
           <p className="flex-1 text-xs">
-            Il run è fermo su un nodo approval-gate: prosegue da solo, da dove si era fermato, quando qualcuno approva o rifiuta. {run.error}
+            {t("rr.waitingGate", { err: run.error ?? "" })}
           </p>
           <Button size="sm" variant="outline" asChild>
-            <Link to={`/approvals?run_id=${run.id}`}>Approvazioni</Link>
+            <Link to={`/approvals?run_id=${run.id}`}>{t("rr.approvals")}</Link>
           </Button>
         </div>
       )}
@@ -189,7 +192,7 @@ export function RunResults({
       {known.map((n, i) => (
         <NodeBlock key={n.id} node={n} run={run} plugin={byId.get(n.plugin_id)} defaultOpen={i === known.length - 1 || run.node_runs.some((r) => r.node_id === n.id && r.status === "FAILED")} />
       ))}
-      {!known.length && <p className="text-sm text-muted-foreground">{inCorso ? "Nessun nodo ancora concluso." : "Nessun nodo eseguito."}</p>}
+      {!known.length && <p className="text-sm text-muted-foreground">{inCorso ? t("rr.noNodeYet") : t("rr.noNode")}</p>}
     </div>
   );
 }

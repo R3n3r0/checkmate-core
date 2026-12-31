@@ -6,6 +6,7 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { SCALA_INTRUSIVITA, livelloLabel, livelloNum, livelloTag } from "@/lib/engagements";
+import { useT } from "@/lib/i18n";
 
 /** Il tag numerico del livello ("L1"), con l'etichetta estesa nel tooltip. */
 export function IntrusivityBadge({ livello, className }: { livello: string; className?: string }) {
@@ -21,6 +22,7 @@ export function IntrusivityBadge({ livello, className }: { livello: string; clas
  * evidenziati: un nodo a quel livello richiederebbe un'approvazione.
  */
 export function IntrusivityLegend({ soglia, className }: { soglia?: string; className?: string }) {
+  const t = useT();
   const nSoglia = soglia != null ? livelloNum(soglia) : undefined;
   return (
     <ul className={cn("space-y-1 text-[11px]", className)}>
@@ -32,9 +34,9 @@ export function IntrusivityLegend({ soglia, className }: { soglia?: string; clas
               L{l.n}
             </Badge>
             <span className={cn("text-muted-foreground", sopra && "text-amber-600 dark:text-amber-500")}>
-              <span className="font-medium text-foreground">{l.label}</span>
-              {!l.selezionabile && " · non selezionabile per un ingaggio"}
-              {sopra && " · richiederà un'approvazione"} — {l.help}
+              <span className="font-medium text-foreground">{t(l.labelKey)}</span>
+              {!l.selezionabile && t("eng.notSelectable")}
+              {sopra && t("eng.willApprove")} — {t(l.helpKey)}
             </span>
           </li>
         );

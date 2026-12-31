@@ -4,6 +4,7 @@
 
 import type { FindingTrend, Severity, TrendPoint } from "@/api/types";
 import { SEVERITIES } from "@/lib/severity";
+import { tr } from "@/lib/i18n";
 
 /** Periodi selezionabili nel grafico, in giorni. */
 export const TREND_PERIODS = [7, 30, 90, 365] as const;
@@ -50,7 +51,7 @@ export function trendDelta(t: FindingTrend | undefined | null, sev?: Severity): 
 export function deltaLabel(n: number): string {
   if (n > 0) return `+${n}`;
   if (n < 0) return `−${-n}`;
-  return "invariato";
+  return tr("tc.unchanged");
 }
 
 /** Riduce days a 1..MAX_TREND_DAYS, come il server. */
@@ -101,6 +102,6 @@ export function buildTrend(findings: TrendSource[], days: number, now: Date = ne
     days: n,
     generated_at: now.toISOString(),
     points,
-    approximation: "Aperti alla fine di ogni giorno, ricostruiti da first_seen e resolved_at.",
+    approximation: tr("tc.approximation"),
   };
 }

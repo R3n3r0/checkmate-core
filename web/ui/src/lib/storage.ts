@@ -21,3 +21,4 @@ export function writeStore(key: string, value: string): void {
 export const TOKEN_KEY = "checkmate.token";
 export const THEME_KEY = "checkmate.theme";
 export const SIDEBAR_KEY = "checkmate.sidebar";
+export const LOCALE_KEY = "checkmate.locale";

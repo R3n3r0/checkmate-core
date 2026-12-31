@@ -6,6 +6,7 @@ import type { Plugin } from "@/api/types";
 import { cn } from "@/lib/utils";
 import { iconOf } from "@/features/plugins/PluginBadges";
 import { categoryInfo, categoryOf, groupByCategory, pluginName } from "../catalog";
+import { useT } from "@/lib/i18n";
 
 export function CategoryStep({
   groups,
@@ -18,13 +19,14 @@ export function CategoryStep({
   onCat: (key: string) => void;
   onRecent: (p: Plugin) => void;
 }) {
-  if (!groups.length) return <p className="p-2 text-sm text-muted-foreground">Nessun plugin installato su questo server.</p>;
+  const t = useT();
+  if (!groups.length) return <p className="p-2 text-sm text-muted-foreground">{t("add.noPlugins")}</p>;
   return (
     <div className="space-y-4">
       {recents.length > 0 && (
         <div className="space-y-1.5">
           <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <History className="size-3" /> Usati di recente
+            <History className="size-3" /> {t("add.recent")}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {recents.map((p) => {
@@ -61,10 +63,10 @@ export function CategoryStep({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className="text-sm font-medium">{g.info.label}</span>
+                  <span className="text-sm font-medium">{t(g.info.labelKey)}</span>
                   <span className="rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground">{g.plugins.length}</span>
                 </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{g.info.blurb}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{t(g.info.blurbKey)}</span>
               </span>
               <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
             </button>

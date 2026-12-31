@@ -3,14 +3,7 @@
 // qui si prepara solo ciò che la console mostra.
 
 import type { Approval, ApprovalStatus } from "@/api/types";
-
-export const APPROVAL_LABEL: Record<ApprovalStatus, string> = {
-  pending: "In attesa",
-  approved: "Approvata",
-  rejected: "Rifiutata",
-  expired: "Scaduta",
-  cancelled: "Annullata",
-};
+import { tr } from "@/lib/i18n";
 
 export const APPROVAL_CLASSES: Record<ApprovalStatus, string> = {
   pending: "text-sev-medium bg-sev-medium/10 border-sev-medium/30",
@@ -20,23 +13,33 @@ export const APPROVAL_CLASSES: Record<ApprovalStatus, string> = {
   cancelled: "text-muted-foreground bg-muted border-border",
 };
 
-export const VIA_LABEL: Record<string, string> = {
-  console: "dalla console",
-  link: "con un link firmato",
-  timeout: "per scadenza",
-  system: "dal sistema",
+/** Chiavi i18n degli stati di approvazione: usa t(APPROVAL_STATUS_KEY[s]). */
+export const APPROVAL_STATUS_KEY: Record<ApprovalStatus, string> = {
+  pending: "approval.status.pending",
+  approved: "approval.status.approved",
+  rejected: "approval.status.rejected",
+  expired: "approval.status.expired",
+  cancelled: "approval.status.cancelled",
+};
+
+/** Chiavi i18n del canale di una decisione (console/link/timeout/system). */
+export const VIA_KEY: Record<string, string> = {
+  console: "approval.via.console",
+  link: "approval.via.link",
+  timeout: "approval.via.timeout",
+  system: "approval.via.system",
 };
 
 /** Quanto manca alla scadenza, in parole: "tra 3 h", "tra 2 g", "scaduta". */
 export function expiresIn(iso: string, now = Date.now()): string {
   const ms = Date.parse(iso) - now;
   if (!Number.isFinite(ms)) return "—";
-  if (ms <= 0) return "scaduta";
+  if (ms <= 0) return tr("appr.expired");
   const min = Math.ceil(ms / 60_000);
-  if (min < 60) return `tra ${min} min`;
+  if (min < 60) return tr("appr.inMin", { n: min });
   const h = Math.round(min / 60);
-  if (h < 48) return `tra ${h} h`;
-  return `tra ${Math.round(h / 24)} g`;
+  if (h < 48) return tr("appr.inH", { n: h });
+  return tr("appr.inDays", { n: Math.round(h / 24) });
 }
 
 /** La scadenza è vicina (meno di 6 ore): la console la evidenzia. */
@@ -47,8 +50,8 @@ export function expiresSoon(iso: string, now = Date.now()): boolean {
 
 /** Chi può decidere, in una frase. */
 export function whoDecides(a: Pick<Approval, "approver_role" | "approvers">): string {
-  const ruolo = a.approver_role === "admin" ? "un amministratore" : "un operatore o un amministratore";
-  return a.approvers?.length ? `${ruolo} fra ${a.approvers.join(", ")} (con SSO)` : ruolo;
+  const ruolo = a.approver_role === "admin" ? tr("appr.whoAdmin") : tr("appr.whoOpOrAdmin");
+  return a.approvers?.length ? tr("appr.whoAmong", { role: ruolo, names: a.approvers.join(", ") }) : ruolo;
 }
 
 /**
@@ -107,7 +110,7 @@ export function requesterOf(s: string | undefined): Requester | null {
       continue;
     }
     if (part === "token") {
-      out.names.push("un token statico (API_TOKEN o ADMIN_TOKEN)");
+      out.names.push(tr("appr.staticToken"));
       continue;
     }
     const i = part.indexOf(":");
@@ -118,9 +121,9 @@ export function requesterOf(s: string | undefined): Requester | null {
       if (j > 0) fields[f.slice(0, j)] = unescapeIdentity(f.slice(j + 1));
     }
     if (kind === "persona" && (fields.email || fields.sub)) {
-      out.names.push(fields.email || `subject ${fields.sub}`);
+      out.names.push(fields.email || `${tr("appr.subject")} ${fields.sub}`);
     } else if (kind === "apikey" && (fields.nome || fields.id)) {
-      out.names.push(`token API «${fields.nome ?? ""}»${fields.id ? ` (#${fields.id})` : ""}`);
+      out.names.push(`${tr("appr.apiToken")} «${fields.nome ?? ""}»${fields.id ? ` (#${fields.id})` : ""}`);
     } else {
       out.names.push(part);
     }

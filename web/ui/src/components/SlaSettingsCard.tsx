@@ -17,28 +17,27 @@ import { SeverityDot } from "@/components/badges";
 import { usePermissions, useSlaSettings } from "@/hooks/api";
 import * as ep from "@/api/endpoints";
 import type { SlaSettings } from "@/api/types";
-import { denyReason } from "@/lib/permissions";
+import { denyReasonKey } from "@/lib/permissions";
 import { errorText, formatDate } from "@/lib/format";
-import { SEVERITIES, SEVERITY_LABEL } from "@/lib/severity";
+import { SEVERITIES, SEVERITY_KEY } from "@/lib/severity";
 import { describePolicy, formFromPolicy, policyFromForm, samePolicy, slaFormErrors, type SlaForm } from "@/lib/sla";
+import { tr, useT } from "@/lib/i18n";
 
 export function SlaSettingsCard() {
+  const t = useT();
   const q = useSlaSettings();
   return (
     <Card className="lg:col-span-2">
       <CardHeader>
-        <CardTitle className="text-sm">Scadenze SLA</CardTitle>
-        <CardDescription>
-          Entro quanti giorni dalla prima osservazione va corretto un finding aperto, per gravità. Oltre, il finding è «in ritardo»: lo mostrano la pagina Finding e la
-          Dashboard, e il nodo <code>sla-breaches</code> lo emette per gli avvisi.
-        </CardDescription>
+        <CardTitle className="text-sm">{t("sla.title")}</CardTitle>
+        <CardDescription>{t("sla.desc")}</CardDescription>
       </CardHeader>
       <CardContent>
         {q.isError ? (
           <ErrorState error={q.error} onRetry={() => void q.refetch()} />
         ) : !q.data ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> caricamento…
+            <Loader2 className="size-4 animate-spin" /> {t("common.loading")}
           </div>
         ) : (
           // La key azzera il form quando il server restituisce un salvataggio nuovo.
@@ -50,6 +49,7 @@ export function SlaSettingsCard() {
 }
 
 function SlaFormView({ data }: { data: SlaSettings }) {
+  const t = useT();
   const perms = usePermissions();
   const canEdit = perms.manageSettings;
   const qc = useQueryClient();
@@ -79,17 +79,17 @@ function SlaFormView({ data }: { data: SlaSettings }) {
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (canEdit && policy) void run(() => ep.saveSlaSettings(policy), "Scadenze SLA salvate");
+        if (canEdit && policy) void run(() => ep.saveSlaSettings(policy), tr("sla.saved"));
       }}
     >
       <div className="rounded-md border px-3 py-2 text-xs">
         <div>
-          In uso: <b>{data.custom ? "impostate dalla console" : "predefinite"}</b> · {describePolicy(data.policy)}
+          {t("sla.inUse")} <b>{data.custom ? t("sla.fromConsole") : t("sla.default")}</b> · {describePolicy(data.policy)}
         </div>
         {data.updated_at && (
           <div className="mt-1 text-muted-foreground">
-            Ultima modifica {formatDate(data.updated_at)}
-            {data.updated_by ? ` da ${data.updated_by}` : ""}
+            {t("sla.lastMod", { date: formatDate(data.updated_at) })}
+            {data.updated_by ? t("sla.by", { by: data.updated_by }) : ""}
           </div>
         )}
       </div>
@@ -98,7 +98,7 @@ function SlaFormView({ data }: { data: SlaSettings }) {
         {SEVERITIES.map((s) => (
           <div key={s} className="space-y-1.5">
             <Label htmlFor={`sla-${s}`} className="flex items-center gap-1.5">
-              <SeverityDot severity={s} /> {SEVERITY_LABEL[s]}
+              <SeverityDot severity={s} /> {t(SEVERITY_KEY[s])}
             </Label>
             <div className="flex items-center gap-2">
               <Input
@@ -111,30 +111,27 @@ function SlaFormView({ data }: { data: SlaSettings }) {
                 aria-describedby={`sla-${s}-hint`}
                 className="w-24 font-mono tabular-nums"
               />
-              <span className="text-xs text-muted-foreground">giorni</span>
+              <span className="text-xs text-muted-foreground">{t("sla.daysUnit")}</span>
             </div>
             <p id={`sla-${s}-hint`} className={errors[s] ? "text-[11px] text-sev-critical" : "text-[11px] text-muted-foreground"}>
-              {errors[s] ?? (form[s].trim() === "0" ? "nessuna scadenza" : `default ${data.default[s] > 0 ? `${data.default[s]} g` : "nessuna"}`)}
+              {errors[s] ?? (form[s].trim() === "0" ? t("sla.noDeadlineShort") : t("sla.defaultValue", { v: data.default[s] > 0 ? t("sla.daysN", { n: data.default[s] }) : t("common.none") }))}
             </p>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-muted-foreground">
-        La scadenza parte da quando il finding è stato visto la prima volta e si ricalcola subito per tutti i finding aperti. I ritardi emessi da <code>sla-breaches</code> non
-        hanno a loro volta una scadenza.
-      </p>
+      <p className="text-[11px] text-muted-foreground">{t("sla.deadlineNote")}</p>
 
       {canEdit ? (
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy || !changed}>
-            {busy ? <Loader2 className="animate-spin" /> : <Save />} Salva
+            {busy ? <Loader2 className="animate-spin" /> : <Save />} {t("sla.save")}
           </Button>
-          <Button type="button" variant="outline" disabled={busy || !data.custom} onClick={() => void run(ep.resetSlaSettings, "Scadenze SLA ripristinate ai default")}>
-            <RotateCcw /> Ripristina predefinite
+          <Button type="button" variant="outline" disabled={busy || !data.custom} onClick={() => void run(ep.resetSlaSettings, tr("sla.resetDone"))}>
+            <RotateCcw /> {t("sla.resetDefaults")}
           </Button>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">{denyReason(perms, "manageSettings")}.</p>
+        <p className="text-xs text-muted-foreground">{(() => { const k = denyReasonKey(perms, "manageSettings"); return k ? t(k) : ""; })()}.</p>
       )}
     </form>
   );

@@ -11,20 +11,22 @@ import { useApiMutation, useHosts, usePermissions, usePortEnables } from "@/hook
 import { hosts } from "@/api/endpoints";
 import type { Host } from "@/api/types";
 import { formatDate } from "@/lib/format";
+import { tr, useT } from "@/lib/i18n";
 import { ConfirmDelete, Field } from "./confirm-delete";
 
 export function HostDialog({ host, open, onOpenChange }: { host?: Host; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useT();
   const [ip, setIp] = useState(host?.ip ?? "");
   const [alias, setAlias] = useState(host?.alias ?? "");
   const save = useApiMutation(
     () => (host ? hosts.update(host.id, { alias }) : hosts.create({ ip: ip.trim(), alias: alias.trim() })),
-    { invalidate: ["hosts", "dashboard"], success: host ? "Host aggiornato" : "Host creato" },
+    { invalidate: ["hosts", "dashboard"], success: host ? tr("asset.host.updated") : tr("asset.host.created") },
   );
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{host ? "Modifica host" : "Nuovo host"}</DialogTitle>
+          <DialogTitle>{host ? t("asset.host.edit") : t("asset.host.new")}</DialogTitle>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -34,15 +36,15 @@ export function HostDialog({ host, open, onOpenChange }: { host?: Host; open: bo
           }}
         >
           {/* L'IP non si modifica: l'API di update accetta solo l'alias. */}
-          <Field label="Indirizzo IP">
+          <Field label={t("asset.host.ip")}>
             <Input value={ip} disabled={!!host} onChange={(e) => setIp(e.target.value)} placeholder="10.0.0.1" className="font-mono" />
           </Field>
-          <Field label="Alias">
+          <Field label={t("asset.host.alias")}>
             <Input value={alias} onChange={(e) => setAlias(e.target.value)} placeholder="gw-milano-01" />
           </Field>
           <DialogFooter>
             <Button type="submit" disabled={save.isPending || !alias.trim() || (!host && !ip.trim())}>
-              Salva
+              {t("common.save")}
             </Button>
           </DialogFooter>
         </form>
@@ -52,24 +54,25 @@ export function HostDialog({ host, open, onOpenChange }: { host?: Host; open: bo
 }
 
 export function HostsTab({ filter }: { filter: string }) {
+  const t = useT();
   const q = useHosts();
   const ports = usePortEnables();
   const [edit, setEdit] = useState<Host | null>(null);
   const { write } = usePermissions();
-  const del = useApiMutation((id: number) => hosts.remove(id), { invalidate: ["hosts", "dashboard"], success: "Host eliminato" });
+  const del = useApiMutation((id: number) => hosts.remove(id), { invalidate: ["hosts", "dashboard"], success: tr("asset.host.deleted") });
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data) return <RowsSkeleton />;
   const rows = q.data.filter((h) => `${h.ip} ${h.alias}`.toLowerCase().includes(filter));
-  if (!rows.length) return <EmptyState title="Nessun host" />;
+  if (!rows.length) return <EmptyState title={t("asset.none.hosts")} />;
   return (
     <>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Alias</TableHead>
-            <TableHead>IP</TableHead>
-            <TableHead className="hidden sm:table-cell">Porte abilitate</TableHead>
-            <TableHead className="hidden md:table-cell">Aggiornato</TableHead>
+            <TableHead className="pl-4">{t("asset.col.alias")}</TableHead>
+            <TableHead>{t("asset.col.ip")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("asset.col.portsEnabled")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("asset.col.updated")}</TableHead>
             <TableHead className="w-24" />
           </TableRow>
         </TableHeader>
@@ -89,10 +92,10 @@ export function HostsTab({ filter }: { filter: string }) {
               <TableCell className="text-right">
                 {write && (
                   <>
-                    <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={() => setEdit(h)} aria-label="Modifica">
+                    <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={() => setEdit(h)} aria-label={t("common.edit")}>
                       <Pencil />
                     </Button>
-                    <ConfirmDelete what={`l'host ${h.alias}`} onConfirm={() => del.mutate(h.id)} pending={del.isPending} />
+                    <ConfirmDelete what={t("asset.whatHost", { alias: h.alias })} onConfirm={() => del.mutate(h.id)} pending={del.isPending} />
                   </>
                 )}
               </TableCell>

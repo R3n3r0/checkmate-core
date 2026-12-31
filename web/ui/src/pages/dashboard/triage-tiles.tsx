@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { Ban, Hourglass, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import type { DashboardSummary } from "@/api/types";
 
 /** Finestra dei rischi accettati «in scadenza», come findings.ExpiringDays. */
@@ -25,28 +26,29 @@ function TriageTile({ to, label, hint, value, icon: Icon, cls, alert }: { to: st
 }
 
 export function TriageTiles({ d }: { d: DashboardSummary | undefined }) {
+  const t = useT();
   return (
     <div className="mt-4 grid gap-3 sm:grid-cols-3">
       <TriageTile
         to="/findings?triage=accepted_risk"
-        label="Rischi accettati"
-        hint="Finding aperti con rischio accettato non scaduto: esclusi dagli aperti e dalle scadenze SLA"
+        label={t("dash.triage.accepted")}
+        hint={t("dash.triage.acceptedHint")}
         value={d?.accepted_total}
         icon={ShieldCheck}
         cls="text-amber-500"
       />
       <TriageTile
         to="/findings?triage=false_positive"
-        label="Falsi positivi"
-        hint="Finding aperti segnati come falsi positivi: esclusi dagli aperti e dalle scadenze SLA"
+        label={t("dash.triage.falsePos")}
+        hint={t("dash.triage.falsePosHint")}
         value={d?.false_positive_total}
         icon={Ban}
         cls="text-violet-500"
       />
       <TriageTile
         to={`/findings?triage=accepted_risk&expires_within=${ExpiringDays}`}
-        label={`Accettati in scadenza (${ExpiringDays} giorni)`}
-        hint="Rischi accettati che tornano da valutare nei prossimi 30 giorni: vanno rivisti o rinnovati"
+        label={t("dash.triage.expiring", { days: ExpiringDays })}
+        hint={t("dash.triage.expiringHint")}
         value={d?.accepted_expiring_30d}
         icon={Hourglass}
         cls="text-sev-medium"

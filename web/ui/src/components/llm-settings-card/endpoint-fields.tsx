@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { LlmSettings } from "@/api/types";
+import { useT } from "@/lib/i18n";
 
 type Props = {
   data: LlmSettings;
@@ -13,10 +14,11 @@ type Props = {
 
 // Campi Base URL e Modello dell'endpoint LLM.
 export function EndpointFields({ data, baseUrl, setBaseUrl, model, setModel, canEdit }: Props) {
+  const t = useT();
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="space-y-1.5">
-        <Label htmlFor="llm-base">Base URL</Label>
+        <Label htmlFor="llm-base">{t("llm.baseUrl")}</Label>
         <Input
           id="llm-base"
           value={baseUrl}
@@ -26,12 +28,12 @@ export function EndpointFields({ data, baseUrl, setBaseUrl, model, setModel, can
           autoComplete="off"
           className="font-mono"
         />
-        <p className="text-[11px] text-muted-foreground">Vuoto = {data.default_base_url} se c'è una chiave, altrimenti le variabili d'ambiente. https, oppure http solo verso un endpoint locale.</p>
+        <p className="text-[11px] text-muted-foreground">{t("llm.baseUrlHint", { d: data.default_base_url })}</p>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="llm-model">Modello</Label>
+        <Label htmlFor="llm-model">{t("llm.modelLabel")}</Label>
         <Input id="llm-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder={data.default_model} disabled={!canEdit} autoComplete="off" className="font-mono" />
-        <p className="text-[11px] text-muted-foreground">Vuoto = {data.default_model}. Un nodo può indicarne un altro nella sua config.</p>
+        <p className="text-[11px] text-muted-foreground">{t("llm.modelHint", { d: data.default_model })}</p>
       </div>
     </div>
   );

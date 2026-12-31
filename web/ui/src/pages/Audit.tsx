@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, RowsSkeleton } from "@/components/states";
 import { useAudit } from "@/hooks/api";
 import { formatDate, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 const SIZE = 30;
 
@@ -26,12 +27,13 @@ function statusCls(s: number) {
 }
 
 export default function Audit() {
+  const t = useT();
   const [page, setPage] = useState(1);
   const q = useAudit(page, SIZE);
   const pages = Math.max(1, Math.ceil((q.data?.total ?? 0) / SIZE));
   return (
     <>
-      <PageHeader title="Audit" description="Le operazioni che modificano lo stato del server, con esito, ruolo e, per chi è entrato con SSO, l'utente." />
+      <PageHeader title={t("nav.audit")} description={t("aud.subtitle")} />
       <Card className="gap-0 overflow-hidden p-0">
         {q.error ? (
           <ErrorState error={q.error} onRetry={() => q.refetch()} className="m-3" />
@@ -40,17 +42,17 @@ export default function Audit() {
             <RowsSkeleton rows={10} />
           </div>
         ) : !q.data.items.length ? (
-          <EmptyState title="Registro vuoto" className="m-3" />
+          <EmptyState title={t("aud.empty")} className="m-3" />
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-4">Quando</TableHead>
-                <TableHead>Richiesta</TableHead>
-                <TableHead>Esito</TableHead>
-                <TableHead className="hidden sm:table-cell">Chi</TableHead>
-                <TableHead className="hidden md:table-cell">Oggetto</TableHead>
-                <TableHead className="hidden pr-4 md:table-cell">Origine</TableHead>
+                <TableHead className="pl-4">{t("aud.when")}</TableHead>
+                <TableHead>{t("aud.request")}</TableHead>
+                <TableHead>{t("aud.status")}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t("aud.who")}</TableHead>
+                <TableHead className="hidden md:table-cell">{t("aud.object")}</TableHead>
+                <TableHead className="hidden pr-4 md:table-cell">{t("aud.origin")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className={cn(q.isPlaceholderData && "opacity-60")}>
@@ -77,13 +79,13 @@ export default function Audit() {
         )}
         <div className="flex items-center justify-between border-t px-4 py-2 text-xs text-muted-foreground">
           <span>
-            {q.data?.total ?? 0} voci · pagina {page} di {pages}
+            {t("aud.footer", { total: q.data?.total ?? 0, page, pages })}
           </span>
           <div className="flex gap-1">
-            <Button variant="outline" size="icon" className="size-8" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Pagina precedente">
+            <Button variant="outline" size="icon" className="size-8" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label={t("aud.prevPage")}>
               <ChevronLeft />
             </Button>
-            <Button variant="outline" size="icon" className="size-8" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Pagina successiva">
+            <Button variant="outline" size="icon" className="size-8" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label={t("aud.nextPage")}>
               <ChevronRight />
             </Button>
           </div>

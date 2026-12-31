@@ -9,6 +9,7 @@ import type { useFindingHosts, useFindings } from "@/hooks/api";
 import type { FindingFilters } from "@/api/types";
 import { hostFilterValue, NO_HOST } from "@/lib/hosts";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import { groupState, type Selection } from "./selection";
 import { FindingRow } from "./finding-row";
 import { HostGroup } from "./host-group";
@@ -28,6 +29,7 @@ interface FindingsResultsProps {
 }
 
 export function FindingsResults({ grouped, q, hq, sel, filters, hasFilters, toggled, setToggled, groupsOpenByDefault, openFinding, update }: FindingsResultsProps) {
+  const t = useT();
   const list = grouped ? hq : q;
   const pageIds = q.data?.items.map((f) => f.id) ?? [];
 
@@ -40,12 +42,8 @@ export function FindingsResults({ grouped, q, hq, sel, filters, hasFilters, togg
     );
   if (!list.data.items.length)
     return (
-      <EmptyState title="Nessun finding" className="m-3">
-        {filters.overdue
-          ? "Nessun finding aperto è oltre la scadenza SLA."
-          : hasFilters
-            ? "Nessun finding corrisponde ai filtri."
-            : "Nessun finding attivo: le scansioni non ne hanno ancora prodotti, o sono tutti rischi accettati e falsi positivi (filtro «Ogni triage»)."}
+      <EmptyState title={t("fnd.none")} className="m-3">
+        {filters.overdue ? t("fnd.noneOverdue") : hasFilters ? t("fnd.noneFilters") : t("fnd.noneActive")}
       </EmptyState>
     );
 
@@ -55,13 +53,13 @@ export function FindingsResults({ grouped, q, hq, sel, filters, hasFilters, togg
         <TableHeader>
           <TableRow>
             {sel && <TableHead className="w-8" />}
-            <TableHead className="w-28 pl-4">Gravità</TableHead>
-            <TableHead>Titolo</TableHead>
-            <TableHead className="hidden md:table-cell">Endpoint</TableHead>
-            <TableHead className="hidden lg:table-cell">Tipo</TableHead>
-            <TableHead className="hidden sm:table-cell">Stato</TableHead>
-            <TableHead className="hidden md:table-cell">Scadenza</TableHead>
-            <TableHead className="hidden pr-4 text-right sm:table-cell">Ultima vista</TableHead>
+            <TableHead className="w-28 pl-4">{t("fnd.col.severity")}</TableHead>
+            <TableHead>{t("fnd.col.title")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("fnd.col.endpoint")}</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("fnd.col.type")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("fnd.col.status")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("fnd.col.due")}</TableHead>
+            <TableHead className="hidden pr-4 text-right sm:table-cell">{t("fnd.col.lastSeen")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className={cn(hq.isPlaceholderData && "opacity-60")}>
@@ -90,17 +88,17 @@ export function FindingsResults({ grouped, q, hq, sel, filters, hasFilters, togg
             {sel && (
               <TableHead className="w-8 pr-0 pl-3">
                 {pageIds.length > 0 && (
-                  <Checkbox checked={groupState(pageIds, sel)} onCheckedChange={(c) => sel.set(pageIds, c === true)} aria-label="Seleziona i finding della pagina" />
+                  <Checkbox checked={groupState(pageIds, sel)} onCheckedChange={(c) => sel.set(pageIds, c === true)} aria-label={t("fnd.selectPage")} />
                 )}
               </TableHead>
             )}
-            <TableHead className="w-28 pl-4">Gravità</TableHead>
-            <TableHead>Titolo</TableHead>
-            <TableHead className="hidden md:table-cell">Asset</TableHead>
-            <TableHead className="hidden lg:table-cell">Tipo</TableHead>
-            <TableHead className="hidden sm:table-cell">Stato</TableHead>
-            <TableHead className="hidden md:table-cell">Scadenza</TableHead>
-            <TableHead className="hidden pr-4 text-right sm:table-cell">Ultima vista</TableHead>
+            <TableHead className="w-28 pl-4">{t("fnd.col.severity")}</TableHead>
+            <TableHead>{t("fnd.col.title")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("fnd.col.asset")}</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("fnd.col.type")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("fnd.col.status")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("fnd.col.due")}</TableHead>
+            <TableHead className="hidden pr-4 text-right sm:table-cell">{t("fnd.col.lastSeen")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className={cn(q.isPlaceholderData && "opacity-60")}>

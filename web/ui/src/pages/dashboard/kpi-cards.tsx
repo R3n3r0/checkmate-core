@@ -1,12 +1,14 @@
 import { Link } from "react-router";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SEVERITIES, SEVERITY_CLASSES, SEVERITY_LABEL } from "@/lib/severity";
+import { SEVERITIES, SEVERITY_CLASSES, SEVERITY_KEY } from "@/lib/severity";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import type { DashboardSummary } from "@/api/types";
 import type { Severity } from "@/api/types";
 
 function KpiCard({ sev, value }: { sev: Severity; value: number }) {
+  const t = useT();
   const c = SEVERITY_CLASSES[sev];
   return (
     <Link to={`/findings?severity=${sev}&status=open`} className="group">
@@ -15,13 +17,13 @@ function KpiCard({ sev, value }: { sev: Severity; value: number }) {
         <CardHeader className="px-4">
           <CardDescription className="flex items-center gap-1.5 text-xs">
             <span className={cn("size-2 rounded-full", c.dot)} />
-            {SEVERITY_LABEL[sev]}
+            {t(SEVERITY_KEY[sev])}
           </CardDescription>
         </CardHeader>
         <CardContent className="px-4">
           <div className="text-3xl font-semibold tabular-nums tracking-tight">{value}</div>
-          <div className="text-[11px] text-muted-foreground" title="Senza rischi accettati e falsi positivi">
-            aperti attivi
+          <div className="text-[11px] text-muted-foreground" title={t("dash.kpi.activeOpenTip")}>
+            {t("dash.kpi.activeOpen")}
           </div>
         </CardContent>
       </Card>

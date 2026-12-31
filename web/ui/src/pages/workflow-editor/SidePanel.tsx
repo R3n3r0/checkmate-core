@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RunResults } from "@/components/RunResults";
 import { RunStatusBadge } from "@/components/badges";
 import { WorkflowSummary } from "@/features/flow/WorkflowSummary";
+import { useT } from "@/lib/i18n";
 import { Inspector } from "./Inspector";
 import type { EditorState } from "./useEditorState";
 import type { EditorView } from "./useEditorView";
@@ -15,14 +16,15 @@ import type { GraphActions } from "./useGraphActions";
 import type { RunActions } from "./useRunActions";
 
 export function SidePanel({ st, view, graph, run }: { st: EditorState; view: EditorView; graph: GraphActions; run: RunActions }) {
+  const t = useT();
   const { panel, setPanel, lastRun, byId, plugins, id, name, enabled, nodes, edges, readOnly, busy, params } = st;
   const selNode = view.selNode;
   return (
     <Tabs value={panel} onValueChange={(v) => setPanel(v as "node" | "run")} className="flex h-full flex-col gap-0">
       <TabsList className="m-3 mb-0 grid w-auto grid-cols-2">
-        <TabsTrigger value="node">Nodo</TabsTrigger>
+        <TabsTrigger value="node">{t("ed.tabNode")}</TabsTrigger>
         <TabsTrigger value="run">
-          Esecuzione {lastRun && <RunStatusBadge status={lastRun.run.status} className="ml-1 px-1 py-0" />}
+          {t("ed.tabRun")} {lastRun && <RunStatusBadge status={lastRun.run.status} className="ml-1 px-1 py-0" />}
         </TabsTrigger>
       </TabsList>
       <TabsContent value="node" className="min-h-0 flex-1 overflow-y-auto">
@@ -58,13 +60,13 @@ export function SidePanel({ st, view, graph, run }: { st: EditorState; view: Edi
           <div className="space-y-2">
             <Button variant="outline" size="sm" className="w-full" asChild>
               <Link to={`/runs/${lastRun.run.id}`}>
-                <ExternalLink /> Risultato completo dell'esecuzione #{lastRun.run.id}
+                <ExternalLink /> {t("ed.fullRunResult", { id: lastRun.run.id })}
               </Link>
             </Button>
             <RunResults run={lastRun.run} nodes={lastRun.wf.nodes} plugins={plugins} onResume={readOnly ? undefined : run.resume} resuming={busy === "run"} />
           </div>
         ) : (
-          <p className="p-1 text-xs text-muted-foreground">Esegui il flow per vedere qui l'esito di ogni nodo, giro per giro.</p>
+          <p className="p-1 text-xs text-muted-foreground">{t("ed.runToSee")}</p>
         )}
       </TabsContent>
     </Tabs>

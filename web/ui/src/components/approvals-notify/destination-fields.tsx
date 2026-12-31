@@ -6,15 +6,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { channelFields } from "@/lib/approvalsNotify";
 import type { FieldProps } from "./types";
+import { useT } from "@/lib/i18n";
 
 export function DestinationFields({ cfg, set, errors, canEdit }: FieldProps) {
+  const t = useT();
   const fields = channelFields(cfg.channel);
   return (
     <>
       {fields.url && (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="an-urlenv">Variabile d'ambiente con la URL</Label>
+            <Label htmlFor="an-urlenv">{t("an.urlEnvLabel")}</Label>
             <Input
               id="an-urlenv"
               value={cfg.url_env ?? ""}
@@ -26,14 +28,14 @@ export function DestinationFields({ cfg, set, errors, canEdit }: FieldProps) {
               aria-invalid={!!errors.url}
             />
             <p className="text-[11px] text-muted-foreground">
-              Il server legge la URL da questa variabile. {cfg.channel !== "webhook" && "Per Slack e Teams la URL è il segreto: va sempre qui."}
+              {t("an.urlEnvHintPre")}{cfg.channel !== "webhook" && t("an.urlEnvHintSecret")}
             </p>
           </div>
           {fields.urlPlain && (
             <div className="space-y-1.5">
-              <Label htmlFor="an-url">oppure URL (solo webhook)</Label>
+              <Label htmlFor="an-url">{t("an.urlLabel")}</Label>
               <Input id="an-url" value={cfg.url ?? ""} onChange={(e) => set("url", e.target.value)} placeholder="https://…" disabled={!canEdit} autoComplete="off" className="font-mono" />
-              <p className="text-[11px] text-muted-foreground">Solo se la URL non è un segreto. https (http ammesso verso host interni).</p>
+              <p className="text-[11px] text-muted-foreground">{t("an.urlHint")}</p>
             </div>
           )}
           {errors.url && <p className="text-[11px] text-sev-critical md:col-span-2">{errors.url}</p>}
@@ -42,7 +44,7 @@ export function DestinationFields({ cfg, set, errors, canEdit }: FieldProps) {
 
       {fields.routingKey && (
         <div className="space-y-1.5">
-          <Label htmlFor="an-rk">Variabile con la routing key PagerDuty</Label>
+          <Label htmlFor="an-rk">{t("an.rkLabel")}</Label>
           <Input
             id="an-rk"
             value={cfg.routing_key_env ?? ""}
@@ -53,7 +55,7 @@ export function DestinationFields({ cfg, set, errors, canEdit }: FieldProps) {
             className="font-mono"
             aria-invalid={!!errors.routing_key_env}
           />
-          <p className="text-[11px] text-muted-foreground">Events API v2. La integration key si legge da questa variabile; dedup_key stabile per richiesta.</p>
+          <p className="text-[11px] text-muted-foreground">{t("an.rkHint")}</p>
           {errors.routing_key_env && <p className="text-[11px] text-sev-critical">{errors.routing_key_env}</p>}
         </div>
       )}

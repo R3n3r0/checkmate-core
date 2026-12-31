@@ -4,6 +4,7 @@
 import { useId } from "react";
 import type { JSONSchema } from "@/api/types";
 import { SchemaField } from "@/components/schema-form/schema-field";
+import { useT } from "@/lib/i18n";
 
 export function SchemaForm({
   schema,
@@ -14,12 +15,13 @@ export function SchemaForm({
   value: Record<string, unknown>;
   onChange: (v: Record<string, unknown>) => void;
 }) {
+  const t = useT();
   const base = useId();
   const props = schema?.properties ?? {};
   const required = schema?.required ?? [];
   const keys = Object.keys(props);
   if (!keys.length) {
-    return <p className="text-xs text-muted-foreground">Nessun parametro: questo nodo consuma solo dati in ingresso.</p>;
+    return <p className="text-xs text-muted-foreground">{t("form.noParams")}</p>;
   }
   const set = (k: string, v: unknown) => {
     const next = { ...value };

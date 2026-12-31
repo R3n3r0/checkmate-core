@@ -18,8 +18,10 @@ import { PolicyDecisionLine } from "./PolicyDecisionLine";
 import { AgentTrace } from "./AgentTrace";
 import { JsonViewer } from "./JsonViewer";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 function TaskRow({ task }: { task: PlanTask }) {
+  const t = useT();
   const offensivo = task.da_gated || task.tipo === "offensivo";
   const [open, setOpen] = useState(offensivo);
   return (
@@ -34,7 +36,7 @@ function TaskRow({ task }: { task: PlanTask }) {
           )}
         >
           {offensivo ? <ShieldAlert className="size-3" /> : <Bot className="size-3" />}
-          {offensivo ? "offensivo" : "recon"}
+          {offensivo ? t("pv.offensive") : t("pv.recon")}
         </span>
         <span className="truncate font-mono text-xs">{task.strumento}</span>
         {task.bersaglio && (
@@ -42,23 +44,23 @@ function TaskRow({ task }: { task: PlanTask }) {
             <Target className="size-3" /> {task.bersaglio}
           </span>
         )}
-        {offensivo && <span className="ml-auto shrink-0 text-[11px] font-medium text-sev-high">da approvare</span>}
+        {offensivo && <span className="ml-auto shrink-0 text-[11px] font-medium text-sev-high">{t("pv.toApprove")}</span>}
       </button>
       {open && (
         <div className="space-y-2 border-t p-2.5">
           <div className="text-[11px] text-muted-foreground">
-            Nodo del flow: <span className="font-mono text-foreground">{task.nodo}</span>
-            {offensivo && " — eseguito come nodo gated da approvazione, mai come chiamata dell'agente."}
+            {t("pv.flowNode")}<span className="font-mono text-foreground">{task.nodo}</span>
+            {offensivo && t("pv.flowNodeGated")}
           </div>
           {task.obiettivo && (
             <div>
-              <div className="mb-1 text-[11px] font-medium text-muted-foreground">Obiettivo del task (scritto dal modello, dato non fidato)</div>
+              <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("pv.taskObjective")}</div>
               <pre className="max-h-40 overflow-auto rounded bg-muted/40 p-2 font-mono text-[11px] whitespace-pre-wrap break-words">{task.obiettivo}</pre>
             </div>
           )}
           {task.policy ? (
             <div>
-              <div className="mb-1 text-[11px] font-medium text-muted-foreground">Anteprima della policy (non la decisione al lancio)</div>
+              <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("pv.policyPreview")}</div>
               <PolicyDecisionLine d={task.policy} />
             </div>
           ) : null}
@@ -69,6 +71,7 @@ function TaskRow({ task }: { task: PlanTask }) {
 }
 
 export function PlanView({ output }: { output: PluginOutput | null }) {
+  const t = useT();
   const data = output?.data ?? {};
   const plan = asPlan(data.plan);
   if (!plan) {
@@ -86,13 +89,13 @@ export function PlanView({ output }: { output: PluginOutput | null }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1 font-medium text-foreground">
-          <ListChecks className="size-3.5" /> Piano ReWOO · ingaggio {plan.ingaggio_id} (rev. {plan.ingaggio_versione})
+          <ListChecks className="size-3.5" /> {t("pv.planHeader", { id: plan.ingaggio_id, rev: plan.ingaggio_versione })}
         </span>
         <span>
-          {plan.compiti.length} task · {plan.recon} recon · {plan.offensivi} offensivi da approvare
+          {t("pv.counts", { n: plan.compiti.length, recon: plan.recon, off: plan.offensivi })}
         </span>
         <span>
-          {plan.generate_calls} chiamata{plan.generate_calls === 1 ? "" : "e"} al modello
+          {plan.generate_calls === 1 ? t("pv.modelCallsOne", { n: plan.generate_calls }) : t("pv.modelCallsMany", { n: plan.generate_calls })}
         </span>
         {plan.model && (
           <span className="font-mono" title={plan.endpoint}>
@@ -103,14 +106,14 @@ export function PlanView({ output }: { output: PluginOutput | null }) {
 
       {plan.objective && (
         <div>
-          <div className="mb-1 text-[11px] font-medium text-muted-foreground">Obiettivo</div>
+          <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("pv.objective")}</div>
           <p className="text-xs whitespace-pre-wrap">{plan.objective}</p>
         </div>
       )}
 
       {plan.perimetro.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span className="font-medium text-muted-foreground">Perimetro:</span>
+          <span className="font-medium text-muted-foreground">{t("pv.perimeter")}</span>
           {plan.perimetro.map((p) => (
             <code key={p} className="rounded bg-muted px-1.5 py-0.5 font-mono">
               {p}
@@ -121,7 +124,7 @@ export function PlanView({ output }: { output: PluginOutput | null }) {
 
       {plan.troncato && (
         <p className="rounded-md border border-sev-medium/40 bg-sev-medium/10 p-2 text-xs text-sev-medium">
-          Piano troncato al tetto di task (budget): alcuni task proposti dal modello non sono stati inclusi.
+          {t("pv.truncated")}
         </p>
       )}
 
@@ -134,21 +137,21 @@ export function PlanView({ output }: { output: PluginOutput | null }) {
       )}
 
       <div>
-        <div className="mb-1 text-[11px] font-medium text-muted-foreground">Task</div>
+        <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("pv.tasks")}</div>
         {plan.compiti.length ? (
           <ol className="space-y-1">
-            {plan.compiti.map((t) => (
-              <TaskRow key={t.n} task={t} />
+            {plan.compiti.map((task) => (
+              <TaskRow key={task.n} task={task} />
             ))}
           </ol>
         ) : (
-          <p className="text-xs text-muted-foreground">Nessun task: il modello non ha proposto azioni ammesse dentro il perimetro.</p>
+          <p className="text-xs text-muted-foreground">{t("pv.noTasks")}</p>
         )}
       </div>
 
       {plan.memoria.length > 0 && (
         <div>
-          <div className="mb-1 text-[11px] font-medium text-muted-foreground">Memoria dalla conoscenza (partizionata per team e ingaggio)</div>
+          <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("pv.memory")}</div>
           <ul className="space-y-0.5 text-[11px] text-muted-foreground">
             {plan.memoria.map((m) => (
               <li key={m.id} className="font-mono">
@@ -161,7 +164,7 @@ export function PlanView({ output }: { output: PluginOutput | null }) {
 
       {trace && (
         <div>
-          <div className="mb-1 text-[11px] font-medium text-muted-foreground">Traccia del worker</div>
+          <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("pv.workerTrace")}</div>
           <AgentTrace output={output} />
         </div>
       )}

@@ -9,6 +9,7 @@ import { ErrorState, RowsSkeleton } from "@/components/states";
 import { RunResults } from "@/components/RunResults";
 import { RunDigestView } from "@/components/RunDigestView";
 import { useApiQuery, useEngagements, usePermissions, usePlugins, useRuns, useWorkflow } from "@/hooks/api";
+import { tr, useT } from "@/lib/i18n";
 import * as ep from "@/api/endpoints";
 import type { Severity } from "@/api/types";
 import { filterFindings, isConcluded, previousRun } from "@/lib/runs";
@@ -17,6 +18,7 @@ import { RunMeta } from "./run-page/meta";
 import { RunFindings } from "./run-page/findings";
 
 export default function RunPage() {
+  const t = useT();
   const runId = Number(useParams().runId);
   const run = useApiQuery(["run", runId], () => ep.getRun(runId), {
     enabled: runId > 0,
@@ -33,7 +35,7 @@ export default function RunPage() {
   const [sev, setSev] = useState<Severity | "">("");
   const [text, setText] = useState("");
 
-  if (!(runId > 0)) return <ErrorState error={new Error("ID dell'esecuzione non valido")} />;
+  if (!(runId > 0)) return <ErrorState error={new Error(tr("run.invalidId"))} />;
   if (run.error) return <ErrorState error={run.error} onRetry={() => run.refetch()} />;
   if (!r) return <RowsSkeleton rows={8} />;
 
@@ -49,8 +51,8 @@ export default function RunPage() {
   return (
     <>
       <PageHeader
-        title={`Esecuzione #${r.id}`}
-        description={wf.data ? `Workflow «${wf.data.name}»` : `Workflow #${r.workflow_id}`}
+        title={t("run.title", { id: r.id })}
+        description={wf.data ? t("run.wfName", { name: wf.data.name }) : t("run.wfNum", { id: r.workflow_id })}
         actions={<RunActions run={r} prev={prev} write={write} pruned={pruned} />}
       />
 
@@ -60,23 +62,23 @@ export default function RunPage() {
         <div className="mb-4 flex items-start gap-2 rounded-md border bg-muted/40 p-3 text-sm">
           <Archive className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <p>
-            Questa esecuzione è vecchia: l'output dettagliato dei nodi è stato tolto dalla pulizia dei run vecchi. Restano il riepilogo qui sotto, gli esiti, le durate e gli errori dei nodi. I finding sono ancora tutti nella pagina{" "}
+            {t("run.prunedPre")}
             <Link to={`/findings?workflow_id=${r.workflow_id}`} className="text-primary hover:underline">
-              Finding
+              {t("run.prunedLink")}
             </Link>
-            .
+            {t("run.prunedPost")}
           </p>
         </div>
       )}
 
       <section className="mb-6">
-        <h3 className="mb-2 text-sm font-semibold">Riepilogo</h3>
+        <h3 className="mb-2 text-sm font-semibold">{t("run.summary")}</h3>
         {digest ? (
           <RunDigestView d={digest} workflowId={r.workflow_id} runId={r.id} pruned={pruned} onSeverity={(s) => setSev((x) => (x === s ? "" : s))} />
         ) : concluded ? (
           summary.error ? <ErrorState error={summary.error} /> : <RowsSkeleton rows={3} />
         ) : (
-          <p className="text-sm text-muted-foreground">Il riepilogo compare quando l'esecuzione è conclusa.</p>
+          <p className="text-sm text-muted-foreground">{t("run.summaryWhen")}</p>
         )}
       </section>
 
@@ -94,7 +96,7 @@ export default function RunPage() {
       )}
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Nodi</h3>
+        <h3 className="mb-2 text-sm font-semibold">{t("run.nodes")}</h3>
         <RunResults run={r} nodes={wf.data?.nodes ?? []} plugins={plugins.data ?? []} />
       </section>
     </>

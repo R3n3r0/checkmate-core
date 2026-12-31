@@ -14,17 +14,19 @@ import { PolicyCard } from "@/components/PolicyCard";
 import { getToken, setToken } from "@/api/client";
 import { probe, useMode } from "@/api/mode";
 import { useTheme } from "@/lib/theme";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const ABOUT = [
-  ["Contratto plugin", "Interfaccia transport-agnostic: lo stesso plugin gira come .so in-process (fidato) o come subprocess isolato."],
-  ["GUI dichiarativa", "Form e risultati sono generati dal manifest del plugin (JSON Schema + ui), non da codice di terze parti nel browser."],
-  ["Flow engine", "Grafo diretto di nodi-plugin (DAG): gli output attraversano gli edge fino ai nodi a valle. Un nodo può iterare, uno che raccoglie chiude il ciclo. Trigger cron per l'esecuzione continua."],
-  ["Finding", "I plugin emettono finding nel formato comune; l'host li confronta run dopo run e registra cosa compare, cambia o si risolve."],
-  ["Fiducia e firma", "Plugin installabili con firma ed25519 e checksum; i non fidati girano sandboxati (namespace, seccomp, cgroup, rlimit, timeout)."],
+  ["set.about.contract.t", "set.about.contract.d"],
+  ["set.about.gui.t", "set.about.gui.d"],
+  ["set.about.engine.t", "set.about.engine.d"],
+  ["set.about.finding.t", "set.about.finding.d"],
+  ["set.about.trust.t", "set.about.trust.d"],
 ];
 
 export default function Settings() {
+  const t = useT();
   const [token, setTok] = useState(getToken());
   const [show, setShow] = useState(false);
   const { theme, setTheme } = useTheme();
@@ -33,14 +35,12 @@ export default function Settings() {
 
   return (
     <>
-      <PageHeader title="Impostazioni" />
+      <PageHeader title={t("nav.settings")} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Token API</CardTitle>
-            <CardDescription>
-              Inviato come <code>Authorization: Bearer</code> e salvato solo in questo browser. Il token di amministrazione (ADMIN_TOKEN) vale anche per le operazioni ordinarie.
-            </CardDescription>
+            <CardTitle className="text-sm">{t("set.tokenTitle")}</CardTitle>
+            <CardDescription>{t("set.tokenDesc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form
@@ -49,40 +49,40 @@ export default function Settings() {
                 e.preventDefault();
                 setToken(token);
                 void qc.invalidateQueries();
-                toast.success(token.trim() ? "Token salvato" : "Token rimosso");
+                toast.success(token.trim() ? t("set.tokenSaved") : t("set.tokenRemoved"));
               }}
             >
               <div className="relative flex-1">
-                <Input type={show ? "text" : "password"} autoComplete="off" value={token} onChange={(e) => setTok(e.target.value)} placeholder="nessun token" className="pr-9 font-mono" />
-                <button type="button" className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground" onClick={() => setShow(!show)} aria-label={show ? "Nascondi" : "Mostra"}>
+                <Input type={show ? "text" : "password"} autoComplete="off" value={token} onChange={(e) => setTok(e.target.value)} placeholder={t("set.tokenPh")} className="pr-9 font-mono" />
+                <button type="button" className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground" onClick={() => setShow(!show)} aria-label={show ? t("set.hide") : t("set.show")}>
                   {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
-              <Button type="submit">Salva</Button>
+              <Button type="submit">{t("set.save")}</Button>
             </form>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Aspetto e connessione</CardTitle>
+            <CardTitle className="text-sm">{t("set.appearanceConn")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex gap-2">
-              {(["dark", "light"] as const).map((t) => (
+              {(["dark", "light"] as const).map((th) => (
                 <button
-                  key={t}
+                  key={th}
                   type="button"
-                  onClick={() => setTheme(t)}
-                  className={cn("flex flex-1 items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm", theme === t ? "border-primary bg-primary/10" : "hover:bg-accent")}
+                  onClick={() => setTheme(th)}
+                  className={cn("flex flex-1 items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm", theme === th ? "border-primary bg-primary/10" : "hover:bg-accent")}
                 >
-                  {t === "dark" ? <Moon className="size-4" /> : <Sun className="size-4" />} {t === "dark" ? "Scuro" : "Chiaro"}
+                  {th === "dark" ? <Moon className="size-4" /> : <Sun className="size-4" />} {th === "dark" ? t("set.dark") : t("set.light")}
                 </button>
               ))}
             </div>
             <div className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
               <span>
-                Modalità: <b>{mode === "live" ? "API live" : mode === "demo" ? "demo (dati di esempio)" : "connessione…"}</b>
+                {t("set.mode")} <b>{mode === "live" ? t("set.modeLive") : mode === "demo" ? t("set.modeDemo") : t("set.modeConnecting")}</b>
               </span>
               <Button
                 variant="outline"
@@ -92,7 +92,7 @@ export default function Settings() {
                   void qc.invalidateQueries();
                 }}
               >
-                <RefreshCw /> Riprova
+                <RefreshCw /> {t("set.retry")}
               </Button>
             </div>
           </CardContent>
@@ -105,19 +105,19 @@ export default function Settings() {
         <PolicyCard />
       </div>
 
-      <h3 className="mt-8 mb-3 text-sm font-semibold">Informazioni</h3>
+      <h3 className="mt-8 mb-3 text-sm font-semibold">{t("set.about")}</h3>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {ABOUT.map(([t, d]) => (
-          <Card key={t} className="gap-1 py-4">
+        {ABOUT.map(([tk, dk]) => (
+          <Card key={tk} className="gap-1 py-4">
             <CardHeader className="px-4">
-              <CardTitle className="text-sm">{t}</CardTitle>
+              <CardTitle className="text-sm">{t(tk)}</CardTitle>
             </CardHeader>
-            <CardContent className="px-4 text-xs text-muted-foreground">{d}</CardContent>
+            <CardContent className="px-4 text-xs text-muted-foreground">{t(dk)}</CardContent>
           </Card>
         ))}
       </div>
       <p className="mt-6 text-xs text-muted-foreground">
-        checkmate console v0.2 · API documentata su <a className="text-primary hover:underline" href="/docs/index.html">/docs</a>
+        {t("set.footerPre")}<a className="text-primary hover:underline" href="/docs/index.html">/docs</a>
       </p>
     </>
   );

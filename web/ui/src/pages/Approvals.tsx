@@ -13,12 +13,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useApprovals } from "@/hooks/api";
+import { useT } from "@/lib/i18n";
 import { ApprovalsList } from "./approvals/approvals-list";
 import { ApprovalSheet } from "./approvals/approval-sheet";
 
 export { ApprovalBadge } from "./approvals/approval-badge";
 
 export default function Approvals() {
+  const t = useT();
   const [sp, setSp] = useSearchParams();
   const [tab, setTab] = useState<"pending" | "">(sp.get("run_id") ? "" : "pending");
   const runId = Number(sp.get("run_id")) || undefined;
@@ -33,12 +35,12 @@ export default function Approvals() {
   return (
     <>
       <PageHeader
-        title="Approvazioni"
-        description="I run fermi su un nodo approval-gate aspettano qui una decisione: approvata o rifiutata, il run prosegue da dove si era fermato."
+        title={t("nav.approvals")}
+        description={t("apr.subtitle")}
         actions={
           q.data ? (
             <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Hourglass className="size-4" /> {q.data.pending} {q.data.pending === 1 ? "aperta" : "aperte"}
+              <Hourglass className="size-4" /> {q.data.pending === 1 ? t("apr.pending1", { n: q.data.pending }) : t("apr.pendingN", { n: q.data.pending })}
             </span>
           ) : null
         }
@@ -46,8 +48,8 @@ export default function Approvals() {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Tabs value={tab || "all"} onValueChange={(v) => setTab(v === "pending" ? "pending" : "")}>
           <TabsList>
-            <TabsTrigger value="pending">Aperte</TabsTrigger>
-            <TabsTrigger value="all">Tutte</TabsTrigger>
+            <TabsTrigger value="pending">{t("apr.tabPending")}</TabsTrigger>
+            <TabsTrigger value="all">{t("apr.tabAll")}</TabsTrigger>
           </TabsList>
         </Tabs>
         {runId && (
@@ -60,7 +62,7 @@ export default function Approvals() {
               setSp(next);
             }}
           >
-            Run #{runId} <X />
+            {t("apr.runN", { id: runId })} <X />
           </Button>
         )}
       </div>

@@ -5,11 +5,12 @@ import type { Criticality } from "@/api/types";
 /** Criticità in ordine decrescente, come si mostrano. */
 export const CRITICALITIES: Criticality[] = ["critical", "high", "medium", "low"];
 
-export const CRITICALITY_LABEL: Record<Criticality, string> = {
-  critical: "Critica",
-  high: "Alta",
-  medium: "Media",
-  low: "Bassa",
+/** Chiavi i18n della criticità: usa t(CRITICALITY_KEY[c]). */
+export const CRITICALITY_KEY: Record<Criticality, string> = {
+  critical: "criticality.critical",
+  high: "criticality.high",
+  medium: "criticality.medium",
+  low: "criticality.low",
 };
 
 /** Rango come model.CriticalityRankOf: 1 (low) … 4 (critical), 0 se non assegnata o sconosciuta. */

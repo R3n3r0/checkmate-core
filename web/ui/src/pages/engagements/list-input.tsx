@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useT } from "@/lib/i18n";
 
 export interface RigaErrore {
   line: number;
@@ -32,6 +33,7 @@ export function ElencoInput({
   errors: RigaErrore[];
   minClass?: string;
 }) {
+  const t = useT();
   return (
     <div className="space-y-1">
       <Label htmlFor={id}>{label}</Label>
@@ -56,9 +58,9 @@ export function ElencoInput({
       {errors.length > 0 && (
         <ul className="space-y-0.5 text-[11px] text-sev-critical">
           {errors.slice(0, 5).map((e) => (
-            <li key={e.line}>riga {e.line}: {e.error}</li>
+            <li key={e.line}>{t("eng.lineN", { line: e.line, error: e.error })}</li>
           ))}
-          {errors.length > 5 && <li>…e altri {errors.length - 5} errori</li>}
+          {errors.length > 5 && <li>{t("eng.moreErrors", { n: errors.length - 5 })}</li>}
         </ul>
       )}
       <p className="text-[11px] text-muted-foreground">{help}</p>

@@ -11,18 +11,20 @@ import { asAgentTrace, shortDuration, stepDeniedByPolicy, stoppedLabel, type Age
 import { JsonViewer } from "./JsonViewer";
 import { PolicyDecisionLine } from "./PolicyDecisionLine";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
-const STEP_STYLE: Record<string, { cls: string; label: string; Icon: typeof CheckCircle2 }> = {
-  ok: { cls: "text-emerald-500 border-emerald-500/30 bg-emerald-500/10", label: "ok", Icon: CheckCircle2 },
-  errore: { cls: "text-sev-critical border-sev-critical/30 bg-sev-critical/10", label: "errore", Icon: XCircle },
-  rifiutato: { cls: "text-sev-high border-sev-high/30 bg-sev-high/10", label: "rifiutato", Icon: Ban },
-  limite: { cls: "text-muted-foreground border-border bg-muted", label: "oltre il limite", Icon: CircleSlash },
+const STEP_STYLE: Record<string, { cls: string; labelKey: string; Icon: typeof CheckCircle2 }> = {
+  ok: { cls: "text-emerald-500 border-emerald-500/30 bg-emerald-500/10", labelKey: "rv.step.ok", Icon: CheckCircle2 },
+  errore: { cls: "text-sev-critical border-sev-critical/30 bg-sev-critical/10", labelKey: "rv.step.error", Icon: XCircle },
+  rifiutato: { cls: "text-sev-high border-sev-high/30 bg-sev-high/10", labelKey: "rv.step.rejected", Icon: Ban },
+  limite: { cls: "text-muted-foreground border-border bg-muted", labelKey: "rv.step.limit", Icon: CircleSlash },
 };
 
 function StepRow({ step }: { step: AgentStep }) {
+  const t = useT();
   const [open, setOpen] = useState(step.status !== "ok");
   const s = STEP_STYLE[step.status] ?? STEP_STYLE.limite;
-  const label = stepDeniedByPolicy(step) ? "rifiutato dalla policy" : s.label;
+  const label = stepDeniedByPolicy(step) ? t("rv.step.deniedPolicy") : t(s.labelKey);
   return (
     <li className="rounded-md border">
       <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left">
@@ -31,10 +33,10 @@ function StepRow({ step }: { step: AgentStep }) {
         <span className="truncate font-mono text-xs">{step.tool}</span>
         {!!step.targets?.length && <span className="hidden truncate text-[11px] text-muted-foreground sm:inline">→ {step.targets.join(", ")}</span>}
         <span className="ml-auto flex shrink-0 items-center gap-2">
-          {!!step.findings && <span className="text-[11px] text-muted-foreground">{step.findings} finding</span>}
+          {!!step.findings && <span className="text-[11px] text-muted-foreground">{t("rv.findingsN", { n: step.findings })}</span>}
           {step.policy?.solo_registra && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-sev-medium" title="In «solo registra»: la chiamata è partita, ma in «applica» la policy l'avrebbe negata">
-              <ShieldAlert className="size-3" /> avrebbe negato
+            <span className="inline-flex items-center gap-1 text-[11px] text-sev-medium" title={t("rv.wouldDenyTip")}>
+              <ShieldAlert className="size-3" /> {t("rv.wouldDeny")}
             </span>
           )}
           {step.status === "ok" && <span className="font-mono text-[11px] text-muted-foreground">{shortDuration(step.duration_ms)}</span>}
@@ -50,17 +52,17 @@ function StepRow({ step }: { step: AgentStep }) {
           {step.error && <pre className="rounded border border-sev-critical/30 bg-sev-critical/5 p-2 text-xs whitespace-pre-wrap text-sev-critical">{step.error}</pre>}
           {step.args && (
             <div>
-              <div className="mb-1 text-[11px] font-medium text-muted-foreground">Argomenti (segreti redatti)</div>
+              <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("rv.args")}</div>
               <JsonViewer value={step.args} className="max-h-40" />
             </div>
           )}
           {step.output && (
             <div>
-              <div className="mb-1 text-[11px] font-medium text-muted-foreground">Uscita (troncata, dato non fidato)</div>
+              <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("rv.output")}</div>
               <pre className="max-h-48 overflow-auto rounded bg-muted/40 p-2 font-mono text-[11px] break-all whitespace-pre-wrap">{step.output}</pre>
             </div>
           )}
-          {step.status === "ok" && !step.looked && <p className="text-[11px] text-muted-foreground">Lo strumento non ha emesso finding: non conta per la copertura.</p>}
+          {step.status === "ok" && !step.looked && <p className="text-[11px] text-muted-foreground">{t("rv.noFinding")}</p>}
         </div>
       )}
     </li>
@@ -68,6 +70,7 @@ function StepRow({ step }: { step: AgentStep }) {
 }
 
 export function AgentTrace({ output }: { output: PluginOutput | null }) {
+  const t = useT();
   const data = output?.data ?? {};
   const report = typeof data.report === "string" ? data.report : "";
   const tr = asAgentTrace(data.result);
@@ -81,8 +84,8 @@ export function AgentTrace({ output }: { output: PluginOutput | null }) {
           <Bot className="size-3.5" /> {stoppedLabel(tr.stopped)}
         </span>
         <span>
-          {tr.model_calls} turni · {tr.tool_calls} chiamate{tr.rejected ? ` (${tr.rejected} rifiutate)` : ""}
-          {tr.errors ? ` · ${tr.errors} errori` : ""}
+          {t("rv.turnsBase", { calls: tr.model_calls, tools: tr.tool_calls })}{tr.rejected ? t("rv.rejectedSuffix", { n: tr.rejected }) : ""}
+          {tr.errors ? t("rv.errorsSuffix", { n: tr.errors }) : ""}
         </span>
         <span>{shortDuration(tr.duration_ms)}</span>
         {tr.model && (
@@ -91,7 +94,7 @@ export function AgentTrace({ output }: { output: PluginOutput | null }) {
           </span>
         )}
         <span>
-          {tr.findings} finding su <span className="font-mono">{tr.findings_port || "—"}</span>
+          {t("rv.findingsOn", { n: tr.findings })} <span className="font-mono">{tr.findings_port || "—"}</span>
         </span>
       </div>
 
@@ -108,21 +111,21 @@ export function AgentTrace({ output }: { output: PluginOutput | null }) {
 
       {report && (
         <div>
-          <div className="mb-1 text-[11px] font-medium text-muted-foreground">Report (generato dal modello, da verificare)</div>
+          <div className="mb-1 text-[11px] font-medium text-muted-foreground">{t("rv.report")}</div>
           <pre className="max-h-80 overflow-auto rounded-md border bg-muted/40 p-3 text-xs whitespace-pre-wrap">{report}</pre>
         </div>
       )}
 
       <div>
         <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-          <span>Passi</span>
+          <span>{t("rv.steps")}</span>
           <span>
-            copertura{" "}
+            {t("rv.coverage")}{" "}
             {tr.coverage.complete ? (
-              <span className="text-emerald-500">completa</span>
+              <span className="text-emerald-500">{t("rv.complete")}</span>
             ) : (
               <span className="text-sev-medium" title={tr.coverage.missing?.join("\n")}>
-                incompleta ({tr.coverage.missing?.length ?? 0} mancanti)
+                {t("rv.incomplete", { n: tr.coverage.missing?.length ?? 0 })}
               </span>
             )}
           </span>
@@ -134,7 +137,7 @@ export function AgentTrace({ output }: { output: PluginOutput | null }) {
             ))}
           </ol>
         ) : (
-          <p className="text-xs text-muted-foreground">Nessuno strumento chiamato.</p>
+          <p className="text-xs text-muted-foreground">{t("rv.noTool")}</p>
         )}
       </div>
     </div>

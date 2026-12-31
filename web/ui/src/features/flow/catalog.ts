@@ -5,12 +5,14 @@
 import type { Plugin, Port } from "@/api/types";
 import { compatibleInputs } from "./ports";
 import { readStore, writeStore } from "@/lib/storage";
+import { localeTag, tr } from "@/lib/i18n";
 
 export const OTHER = "altro";
 
 export interface CategoryInfo {
-  label: string;
-  blurb: string;
+  /** Chiavi i18n di etichetta e descrizione: usa t(info.labelKey). */
+  labelKey: string;
+  blurbKey: string;
   /** Classe Tailwind del colore, la stessa usata sui nodi del canvas. */
   color: string;
   /** Lo stesso colore come valore CSS, per l'SVG della minimappa. */
@@ -19,16 +21,16 @@ export interface CategoryInfo {
 
 /** Tipologie note, nell'ordine in cui si mostrano: dalla raccolta all'uscita. */
 export const CATEGORIES: Record<string, CategoryInfo> = {
-  scan: { label: "Scansione", blurb: "Controlli attivi su host, servizi e web", color: "text-sev-low", fill: "var(--sev-low)" },
-  webappscan: { label: "Applicazioni web", blurb: "Analisi mirate di siti e applicazioni web", color: "text-sev-low", fill: "var(--sev-low)" },
-  healthcheck: { label: "Verifiche di raggiungibilità", blurb: "Controllano che host e servizi rispondano", color: "text-emerald-500", fill: "oklch(0.696 0.17 162.48)" },
-  inventory: { label: "Inventario", blurb: "Importano asset e baseline da cui partire", color: "text-violet-400", fill: "oklch(0.702 0.183 293.541)" },
-  diff: { label: "Confronto", blurb: "Confrontano i risultati con un baseline per trovare le novità", color: "text-sev-medium", fill: "var(--sev-medium)" },
-  exploit: { label: "Exploit", blurb: "Verificano attivamente se una vulnerabilità è sfruttabile", color: "text-sev-critical", fill: "var(--sev-critical)" },
-  transform: { label: "Trasformazioni e analisi", blurb: "Elaborano i dati dei nodi a monte", color: "text-muted-foreground", fill: "var(--muted-foreground)" },
-  llm: { label: "Intelligenza artificiale", blurb: "Un modello linguistico analizza i dati e decide cosa fare", color: "text-fuchsia-400", fill: "oklch(0.74 0.238 322.16)" },
-  alert: { label: "Notifiche e integrazioni", blurb: "Inviano risultati verso l'esterno", color: "text-sev-high", fill: "var(--sev-high)" },
-  [OTHER]: { label: "Altro", blurb: "Plugin di tipologia non riconosciuta", color: "text-muted-foreground", fill: "var(--muted-foreground)" },
+  scan: { labelKey: "cat.scan.label", blurbKey: "cat.scan.blurb", color: "text-sev-low", fill: "var(--sev-low)" },
+  webappscan: { labelKey: "cat.webappscan.label", blurbKey: "cat.webappscan.blurb", color: "text-sev-low", fill: "var(--sev-low)" },
+  healthcheck: { labelKey: "cat.healthcheck.label", blurbKey: "cat.healthcheck.blurb", color: "text-emerald-500", fill: "oklch(0.696 0.17 162.48)" },
+  inventory: { labelKey: "cat.inventory.label", blurbKey: "cat.inventory.blurb", color: "text-violet-400", fill: "oklch(0.702 0.183 293.541)" },
+  diff: { labelKey: "cat.diff.label", blurbKey: "cat.diff.blurb", color: "text-sev-medium", fill: "var(--sev-medium)" },
+  exploit: { labelKey: "cat.exploit.label", blurbKey: "cat.exploit.blurb", color: "text-sev-critical", fill: "var(--sev-critical)" },
+  transform: { labelKey: "cat.transform.label", blurbKey: "cat.transform.blurb", color: "text-muted-foreground", fill: "var(--muted-foreground)" },
+  llm: { labelKey: "cat.llm.label", blurbKey: "cat.llm.blurb", color: "text-fuchsia-400", fill: "oklch(0.74 0.238 322.16)" },
+  alert: { labelKey: "cat.alert.label", blurbKey: "cat.alert.blurb", color: "text-sev-high", fill: "var(--sev-high)" },
+  [OTHER]: { labelKey: "cat.altro.label", blurbKey: "cat.altro.blurb", color: "text-muted-foreground", fill: "var(--muted-foreground)" },
 };
 
 const ORDER = Object.keys(CATEGORIES);
@@ -45,7 +47,7 @@ export function categoryInfo(key: string): CategoryInfo {
 
 export const pluginName = (p: Plugin) => p.manifest?.name || p.name || p.id;
 
-const byName = (a: Plugin, b: Plugin) => pluginName(a).localeCompare(pluginName(b), "it");
+const byName = (a: Plugin, b: Plugin) => pluginName(a).localeCompare(pluginName(b), localeTag());
 const catRank = (p: Plugin) => ORDER.indexOf(categoryOf(p));
 
 export interface CategoryGroup {
@@ -74,7 +76,7 @@ export function searchScore(p: Plugin, query: string): number {
   if (!words.length) return 1;
   const name = pluginName(p).toLowerCase();
   const id = p.id.toLowerCase();
-  const cat = `${p.manifest?.category ?? ""} ${categoryInfo(categoryOf(p)).label}`.toLowerCase();
+  const cat = `${p.manifest?.category ?? ""} ${tr(categoryInfo(categoryOf(p)).labelKey)}`.toLowerCase();
   const desc = (p.manifest?.description ?? "").toLowerCase();
   let total = 0;
   for (const w of words) {

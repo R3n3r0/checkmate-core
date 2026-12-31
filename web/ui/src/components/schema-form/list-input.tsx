@@ -4,8 +4,10 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { formatList, parseList } from "@/features/schema/schema";
+import { useT } from "@/lib/i18n";
 
 export function ListInput({ id, value, numeric, onChange }: { id: string; value: unknown; numeric: boolean; onChange: (v: (string | number)[]) => void }) {
+  const t = useT();
   const [text, setText] = useState(formatList(value));
   useEffect(() => {
     const ext = formatList(value);
@@ -16,7 +18,7 @@ export function ListInput({ id, value, numeric, onChange }: { id: string; value:
     <Input
       id={id}
       value={text}
-      placeholder={numeric ? "es. 22, 80, 443" : "es. ops@esempio.it, soc@esempio.it"}
+      placeholder={numeric ? t("form.listNumericPh") : t("form.listTextPh")}
       onChange={(e) => {
         setText(e.target.value);
         onChange(parseList(e.target.value, numeric));

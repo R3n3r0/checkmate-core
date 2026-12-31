@@ -15,9 +15,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useApiQuery } from "@/hooks/api";
 import * as ep from "@/api/endpoints";
 import type { ApprovalLink } from "@/api/types";
-import { APPROVAL_LABEL, expiresIn, prettySummary, tokenFromHash } from "@/lib/approvals";
+import { APPROVAL_STATUS_KEY, expiresIn, prettySummary, tokenFromHash } from "@/lib/approvals";
 import { errorText, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 // Il token si legge una volta, prima del primo render, e si toglie
 // dall'indirizzo.
@@ -28,21 +29,25 @@ function leggiToken(): string {
 }
 
 function Esito({ link }: { link: ApprovalLink }) {
+  const t = useT();
   const ok = link.status === "approved";
   const Icon = ok ? CheckCircle2 : link.status === "pending" ? Hourglass : XCircle;
+  const stato = APPROVAL_STATUS_KEY[link.status] ? t(APPROVAL_STATUS_KEY[link.status]).toLowerCase() : link.status;
   return (
     <div className={cn("flex items-center gap-2 rounded-md border p-3 text-sm", ok ? "border-emerald-500/40 text-emerald-600" : "border-border text-muted-foreground")}>
       <Icon className="size-4 shrink-0" />
       <span>
-        Richiesta {APPROVAL_LABEL[link.status]?.toLowerCase() ?? link.status}
-        {link.decided_by ? ` da ${link.decided_by}` : ""}
-        {link.decided_at ? `, il ${formatDate(link.decided_at)}` : ""}. Il workflow prosegue da solo: puoi chiudere questa pagina.
+        {t("auth.al.requestStatus", { status: stato })}
+        {link.decided_by ? t("auth.al.by", { who: link.decided_by }) : ""}
+        {link.decided_at ? t("auth.al.at", { date: formatDate(link.decided_at) }) : ""}
+        {t("auth.al.outcomeTail")}
       </span>
     </div>
   );
 }
 
 export default function ApproveLink() {
+  const t = useT();
   const [token] = useState(leggiToken);
   const [commento, setCommento] = useState("");
   const q = useApiQuery(["approval-link", token], () => ep.inspectApprovalLink(token), { enabled: !!token, retry: false, staleTime: Infinity });
@@ -54,17 +59,17 @@ export default function ApproveLink() {
     <div className="flex min-h-dvh items-start justify-center bg-background p-4 sm:items-center">
       <Card className="w-full max-w-lg">
         <CardHeader>
-          <CardDescription>checkmate · richiesta di approvazione</CardDescription>
-          <CardTitle className="text-lg">{link?.title ?? "Link di approvazione"}</CardTitle>
+          <CardDescription>{t("auth.al.header")}</CardDescription>
+          <CardTitle className="text-lg">{link?.title ?? t("auth.al.fallbackTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           {!token ? (
-            <p className="text-muted-foreground">Il link è incompleto: aprilo di nuovo dal messaggio, per intero.</p>
+            <p className="text-muted-foreground">{t("auth.al.incomplete")}</p>
           ) : q.error ? (
-            <p className="text-sev-critical">{errorText(q.error)}. Se la richiesta è ancora aperta, decidi dalla pagina Approvazioni della console.</p>
+            <p className="text-sev-critical">{errorText(q.error)}{t("auth.al.errTail")}</p>
           ) : !link ? (
             <p className="flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Verifica del link…
+              <Loader2 className="size-4 animate-spin" /> {t("auth.al.verifying")}
             </p>
           ) : (
             <>
@@ -75,11 +80,11 @@ export default function ApproveLink() {
               {link.status === "pending" && !decide.data ? (
                 <>
                   <p className={cn("font-medium", approva ? "text-emerald-600" : "text-sev-critical")}>
-                    Questo link {approva ? "APPROVA" : "RIFIUTA"} la richiesta. Scade {expiresIn(link.expires_at)} ({formatDate(link.expires_at)}) e vale una volta sola.
+                    {t("auth.al.linkDecides", { verb: approva ? t("auth.al.approveWord") : t("auth.al.rejectWord"), rel: expiresIn(link.expires_at), date: formatDate(link.expires_at) })}
                   </p>
                   <div className="space-y-1.5">
                     <Label htmlFor="commento" className="text-xs">
-                      Commento (facoltativo)
+                      {t("auth.al.commentOptional")}
                     </Label>
                     <Textarea id="commento" rows={3} maxLength={1000} value={commento} onChange={(e) => setCommento(e.target.value)} />
                   </div>
@@ -95,7 +100,7 @@ export default function ApproveLink() {
           <CardFooter>
             <Button variant={approva ? "default" : "destructive"} disabled={decide.isPending} onClick={() => decide.mutate()}>
               {decide.isPending ? <Loader2 className="animate-spin" /> : approva ? <CheckCircle2 /> : <XCircle />}
-              Conferma: {approva ? "approva" : "rifiuta"}
+              {t("auth.al.confirm", { verb: approva ? t("auth.al.approveLc") : t("auth.al.rejectLc") })}
             </Button>
           </CardFooter>
         )}
