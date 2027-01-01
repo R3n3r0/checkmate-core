@@ -82,7 +82,7 @@ and run it. On loopback no auth token is required; for anything exposed, set
 `API_TOKEN` or configure SSO (see [the overview](https://r3n3r0.github.io/checkmate-core/OVERVIEW.it/)).
 
 > **Prefer Docker?** A prebuilt image is published to GHCR on every release:
-> `ghcr.io/r3n3r0/checkmate`. See [Install with Docker](https://r3n3r0.github.io/checkmate-core/DOCKER/)
+> `ghcr.io/r3n3r0/checkmate-core`. See [Install with Docker](https://r3n3r0.github.io/checkmate-core/DOCKER/)
 > for the full run command — the plugin sandbox needs a couple of Linux capabilities.
 
 ## Write a plugin
