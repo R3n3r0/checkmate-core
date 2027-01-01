@@ -1,0 +1,70 @@
+name: Release
+
+# Su un tag v* costruisce l'immagine e la pubblica su GHCR, poi crea la release
+# di GitHub. Solo linux/amd64: la build multi-arch via emulazione QEMU (con ZAP,
+# trivy e i template di nuclei da scaricare) non sta nei tempi di un runner
+# pubblico; l'arm64 nativo si aggiunge quando serve. Il Dockerfile è lo stesso
+# che la CI builda a ogni push, quindi qui ci si fida che compili.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # creare la release
+  packages: write # push su GHCR
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: login su GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Nome immagine minuscolo (GHCR lo richiede). latest segue ogni release,
+      # anche le beta: finché il progetto è in beta è il tag atteso da chi prova.
+      - name: metadati dell'immagine
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/r3n3r0/checkmate
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+
+      - name: build e push (amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # prerelease automatica se il tag ha un suffisso (es. v0.1.0-beta).
+      - name: release di GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body: |
+            ## checkmate ${{ github.ref_name }}
+
+            Immagine (linux/amd64) su GHCR:
+
+            ```sh
+            docker pull ghcr.io/r3n3r0/checkmate:${{ github.ref_name }}
+            ```
+
+            Il comando di avvio completo (volume e capability del sandbox) è in
+            [Install with Docker](https://r3n3r0.github.io/checkmate-core/DOCKER/).

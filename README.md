@@ -68,10 +68,10 @@ catalog and compose them into workflows:
 
 ## Quick start
 
-Requires Go (1.22+) and `make`.
+Requires Go (1.26+) and `make`.
 
 ```sh
-git clone <this-repo-url> checkmate && cd checkmate
+git clone https://github.com/R3n3r0/checkmate-core.git checkmate && cd checkmate
 make plugins                 # build the plugin binaries into plugins/bin
 go build -o bin/scanner .    # build the server (UI is embedded)
 ./bin/scanner                # http://127.0.0.1:8080  (SQLite by default, loopback-only)
@@ -80,6 +80,10 @@ go build -o bin/scanner .    # build the server (UI is embedded)
 Open `http://127.0.0.1:8080`, create a workflow in the console (or via the API),
 and run it. On loopback no auth token is required; for anything exposed, set
 `API_TOKEN` or configure SSO (see [the overview](https://r3n3r0.github.io/checkmate-core/OVERVIEW.it/)).
+
+> **Prefer Docker?** A prebuilt image is published to GHCR on every release:
+> `ghcr.io/r3n3r0/checkmate`. See [Install with Docker](https://r3n3r0.github.io/checkmate-core/DOCKER/)
+> for the full run command — the plugin sandbox needs a couple of Linux capabilities.
 
 ## Write a plugin
 
