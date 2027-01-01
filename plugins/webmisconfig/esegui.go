@@ -64,6 +64,9 @@ func (s *scanner) Esegui(ctx context.Context, scelti map[string]bool) (map[strin
 	if scelti[gruppoErrori] {
 		esiti = append(esiti, ValutaPaginaErrore(asset, b))
 	}
+	if scelti[gruppoHostHeader] {
+		esiti = append(esiti, s.hostHeader(ctx, asset)...)
+	}
 
 	completo := true
 	var errori []string

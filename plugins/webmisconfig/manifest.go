@@ -56,12 +56,13 @@ const (
 	gruppoCORS     = "cors"
 	gruppoMetodi   = "methods"
 	gruppoTrace    = "trace"
-	gruppoListing  = "directory-listing"
-	gruppoSecurity = "security-txt"
-	gruppoErrori   = "error-page"
+	gruppoListing    = "directory-listing"
+	gruppoSecurity   = "security-txt"
+	gruppoErrori     = "error-page"
+	gruppoHostHeader = "host-header"
 )
 
-var gruppi = []string{gruppoCORS, gruppoMetodi, gruppoTrace, gruppoListing, gruppoSecurity, gruppoErrori}
+var gruppi = []string{gruppoCORS, gruppoMetodi, gruppoTrace, gruppoListing, gruppoSecurity, gruppoErrori, gruppoHostHeader}
 
 // radiciTLS sono le radici per la verifica dei certificati: nil = quelle di
 // sistema. I test vi mettono il certificato di httptest.
@@ -75,13 +76,13 @@ func (webmisconfig) Manifest() plugincontract.Manifest {
 		Version:     "0.1.0",
 		APIVersion:  plugincontract.APIVersion,
 		Category:    plugincontract.CategoryWebAppScan,
-		Description: "Errori di configurazione di un sito: CORS che accetta qualunque Origin o null, metodi pericolosi dichiarati e TRACE attivo, directory listing, security.txt assente o scaduto, pagine di errore con stack trace o versioni. Mai PUT o DELETE; emette finding web-misconfig.",
+		Description: "Errori di configurazione di un sito: CORS permissivo, metodi pericolosi e TRACE, directory listing, security.txt assente o scaduto, pagine d'errore con stack trace, host header injection (host riflesso in una URL, radice del reset poisoning). Mai PUT o DELETE; emette finding web-misconfig.",
 		ConfigSchema: json.RawMessage(`{
   "type":"object",
   "properties":{
     "url":{"type":"string","title":"URL","description":"Senza schema si assume https. Le directory comuni si cercano sotto il suo path. Vuoto = presa dal nodo a monte"},
     "url_path":{"type":"string","title":"URL dal dato","description":"Campo da cui leggerla se in ingresso arriva un oggetto, es. url"},
-    "checks":{"type":"array","title":"Controlli","items":{"type":"string","enum":["cors","methods","trace","directory-listing","security-txt","error-page"]},"description":"Sottoinsieme dei gruppi di controlli. Vuoto = tutti"},
+    "checks":{"type":"array","title":"Controlli","items":{"type":"string","enum":["cors","methods","trace","directory-listing","security-txt","error-page","host-header"]},"description":"Sottoinsieme dei gruppi di controlli. Vuoto = tutti"},
     "follow_redirects":{"type":"boolean","title":"Segui i redirect","default":false,"description":"Al massimo 3, solo sulla stessa origine"},
     "timeout_ms":{"type":"integer","title":"Timeout (ms)","default":60000,"minimum":1,"maximum":120000,"description":"Dell'intera esecuzione; ogni richiesta ha comunque al massimo 15 secondi"},
     "delay_ms":{"type":"integer","title":"Pausa fra richieste (ms)","default":0,"minimum":0,"maximum":10000},

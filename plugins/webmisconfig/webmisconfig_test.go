@@ -32,6 +32,9 @@ type sito struct {
 	securityTxt string
 	// rifiuta risponde con questo status al percorso indicato.
 	rifiuta map[string]int
+	// riflettiHost, se una GET alla home porta un host inoltrato, costruisce
+	// un link assoluto con quell'host: simula il link di recupero password.
+	riflettiHost bool
 
 	mu     sync.Mutex
 	metodi []string
@@ -95,6 +98,12 @@ func (s *sito) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 <a href="foto.jpg">foto.jpg</a></pre><hr>nginx/1.18.0</body></html>`, r.URL.Path, r.URL.Path)
 	case r.URL.Path == "/" || r.URL.Path == "/app" || r.URL.Path == "/app/":
 		w.Header().Set("Content-Type", "text/html")
+		if s.riflettiHost {
+			if h := hostInoltrato(r); h != "" {
+				fmt.Fprintf(w, `<html><body><a href="https://%s/reset?token=abc">reset</a></body></html>`, h)
+				return
+			}
+		}
 		_, _ = w.Write([]byte("<html><body>home</body></html>"))
 	default:
 		w.Header().Set("Content-Type", "text/html")

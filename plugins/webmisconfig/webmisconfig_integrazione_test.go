@@ -89,8 +89,8 @@ func TestSitoPulito(t *testing.T) {
 		t.Fatalf("finding inattesi: %v", chiavi(fs))
 	}
 	res := out.Data["result"].(map[string]any)
-	// baseline, 2 CORS, OPTIONS, TRACE, 9 directory, security.txt.
-	if res["requests"] != float64(15) {
+	// baseline, 2 CORS, OPTIONS, TRACE, 9 directory, security.txt, 4 host-header.
+	if res["requests"] != float64(19) {
 		t.Errorf("richieste = %v", res["requests"])
 	}
 }

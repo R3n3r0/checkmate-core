@@ -3,7 +3,10 @@
 // permissivo (Origin arbitraria riflessa, Origin "null" accettata, wildcard
 // con credenziali), metodi pericolosi dichiarati da OPTIONS e TRACE attivo,
 // directory listing sulla URL e su poche directory comuni, security.txt
-// assente o scaduto, pagine di errore che mostrano stack trace o versioni.
+// assente o scaduto, pagine di errore che mostrano stack trace o versioni,
+// host header injection (un host forgiato in X-Forwarded-Host & co. che il
+// server riflette dentro una URL assoluta: la radice del password-reset
+// poisoning).
 //
 // Solo richieste che non modificano nulla: GET, OPTIONS e un TRACE, che per
 // definizione rispedisce la richiesta e basta. PUT, DELETE e gli altri metodi
