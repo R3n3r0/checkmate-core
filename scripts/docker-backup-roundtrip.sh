@@ -96,10 +96,13 @@ wf=$(jq -n --arg v "$grande" '{
   ],
   edges: []}' | api "$API_TOKEN" POST /api/workflows -d @-)
 wf_id=$(printf '%s\n' "$wf" | jq -r .id)
-stato=$(api "$API_TOKEN" POST "/api/workflows/$wf_id/run" | jq -r .status)
-[ "$stato" = "SUCCESS" ] || fallisci "run del workflow: $stato"
+# Host e asset PRIMA del run: il workflow ha per bersaglio "web" e il run crea da
+# sé l'asset "web". Crearlo dopo darebbe 409; creandolo prima, il run lo trova
+# già presente (0 asset nuovi) e conserva owner/tag/criticità.
 api "$API_TOKEN" POST /api/hosts/ -d '{"ip":"192.0.2.10","alias":"gateway"}' >/dev/null
 api "$API_TOKEN" POST /api/assets -d '{"host":"web","owner":"ops","tags":["prod"],"criticality":"high","notes":"bersaglio di prova"}' >/dev/null
+stato=$(api "$API_TOKEN" POST "/api/workflows/$wf_id/run" | jq -r .status)
+[ "$stato" = "SUCCESS" ] || fallisci "run del workflow: $stato"
 api "$ADMIN_TOKEN" PUT /api/settings/sla -d '{"critical":5,"high":20,"medium":60,"low":0,"info":0}' >/dev/null
 
 # conti <file>: la riga di chiusura del backup, con le righe per tabella.
