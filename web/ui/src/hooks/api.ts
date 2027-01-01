@@ -27,6 +27,7 @@ export const usePlugins = () => useApiQuery(["plugins"], ep.listPlugins, { stale
 export const usePluginDocs = (id: string | null) =>
   useApiQuery(["plugin-docs", id], () => ep.getPluginDocs(id!), { enabled: id != null, staleTime: 5 * 60_000 });
 export const useWorkflows = () => useApiQuery(["workflows"], ep.listWorkflows);
+export const useCatalog = () => useApiQuery(["catalog"], ep.listCatalog, { staleTime: 60_000 });
 export const useWorkflow = (id: number | null) => useApiQuery(["workflow", id], () => ep.getWorkflow(id!), { enabled: id != null });
 // Lo storico si aggiorna da solo finché c'è un run in corso.
 export const useRuns = (wfId: number | null) =>

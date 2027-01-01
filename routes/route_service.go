@@ -14,6 +14,7 @@ type RouteService interface {
 	WorkflowRoute(controller *controller.WorkflowController)
 	TriggerRoute(controller *controller.TriggerController)
 	PlaybookRoute(controller *controller.PlaybookController)
+	CatalogRoute(controller *controller.CatalogController)
 	FindingRoute(controller *controller.FindingController)
 	ReportRoute(controller *controller.ReportController)
 	SystemRoute(controller *controller.SystemController, guard middleware.Config)

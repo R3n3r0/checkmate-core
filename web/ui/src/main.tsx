@@ -16,6 +16,7 @@ import Findings from "@/pages/Findings";
 import Assets from "@/pages/Assets";
 import HostAssets from "@/pages/HostAssets";
 import Workflows from "@/pages/Workflows";
+import Hub from "@/pages/Hub";
 import Plugins from "@/pages/Plugins";
 import Engagements from "@/pages/Engagements";
 import Audit from "@/pages/Audit";
@@ -61,6 +62,7 @@ const router = createBrowserRouter(
         <Route path="hosts" element={<HostAssets />} />
         <Route path="inventory" element={<Assets />} />
         <Route path="workflows" element={<Workflows />} />
+        <Route path="hub" element={<Hub />} />
         <Route
           path="workflows/:id"
           element={

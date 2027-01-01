@@ -1,0 +1,66 @@
+{
+  "format": "checkmate.workflow/v1",
+  "name": "Subdomain takeover hunt",
+  "nodes": [
+    {
+      "key": "n1",
+      "name": "Subdomain enum",
+      "plugin_id": "subdomain-enum@subprocess",
+      "pos_x": 0,
+      "pos_y": 0
+    },
+    {
+      "key": "n2",
+      "name": "Takeover check",
+      "plugin_id": "subdomain-takeover@subprocess",
+      "pos_x": 260,
+      "pos_y": 0
+    },
+    {
+      "key": "n3",
+      "name": "Dangling DNS",
+      "plugin_id": "dangling-dns@subprocess",
+      "pos_x": 260,
+      "pos_y": 180
+    },
+    {
+      "key": "n4",
+      "name": "Collect findings",
+      "plugin_id": "collect@subprocess",
+      "pos_x": 520,
+      "pos_y": 80
+    }
+  ],
+  "edges": [
+    {
+      "from_key": "n1",
+      "from_port": "subdomains",
+      "to_key": "n2",
+      "to_port": "hosts"
+    },
+    {
+      "from_key": "n1",
+      "from_port": "subdomains",
+      "to_key": "n3",
+      "to_port": "hosts"
+    },
+    {
+      "from_key": "n1",
+      "from_port": "findings",
+      "to_key": "n4",
+      "to_port": "in"
+    },
+    {
+      "from_key": "n2",
+      "from_port": "findings",
+      "to_key": "n4",
+      "to_port": "in"
+    },
+    {
+      "from_key": "n3",
+      "from_port": "findings",
+      "to_key": "n4",
+      "to_port": "in"
+    }
+  ]
+}

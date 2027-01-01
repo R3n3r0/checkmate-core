@@ -18,3 +18,4 @@ export * from "./types/audit";
 export * from "./types/settings";
 export * from "./types/approvals";
 export * from "./types/engagement";
+export * from "./types/catalog";

@@ -1,0 +1,60 @@
+{
+  "format": "checkmate.workflow/v1",
+  "name": "Host & port recon",
+  "nodes": [
+    {
+      "key": "n1",
+      "name": "Port scan",
+      "plugin_id": "port-scan@subprocess",
+      "pos_x": 0,
+      "pos_y": 0
+    },
+    {
+      "key": "n2",
+      "name": "Banner grab",
+      "plugin_id": "banner-grab@subprocess",
+      "pos_x": 260,
+      "pos_y": 0
+    },
+    {
+      "key": "n3",
+      "name": "TLS check",
+      "plugin_id": "tls-check@subprocess",
+      "pos_x": 0,
+      "pos_y": 180
+    },
+    {
+      "key": "n4",
+      "name": "Collect findings",
+      "plugin_id": "collect@subprocess",
+      "pos_x": 520,
+      "pos_y": 80
+    }
+  ],
+  "edges": [
+    {
+      "from_key": "n1",
+      "from_port": "open_ports",
+      "to_key": "n2",
+      "to_port": "target"
+    },
+    {
+      "from_key": "n1",
+      "from_port": "findings",
+      "to_key": "n4",
+      "to_port": "in"
+    },
+    {
+      "from_key": "n2",
+      "from_port": "findings",
+      "to_key": "n4",
+      "to_port": "in"
+    },
+    {
+      "from_key": "n3",
+      "from_port": "findings",
+      "to_key": "n4",
+      "to_port": "in"
+    }
+  ]
+}

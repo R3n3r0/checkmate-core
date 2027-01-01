@@ -11,6 +11,7 @@
 export * from "./endpoints/plugins";
 export * from "./endpoints/workflow";
 export * from "./endpoints/playbook";
+export * from "./endpoints/catalog";
 export * from "./endpoints/runs";
 export * from "./endpoints/triggers";
 export * from "./endpoints/inventory";

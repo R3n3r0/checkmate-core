@@ -14,6 +14,7 @@ import (
 	"go-va-continous-scanner/services/approvals"
 	"go-va-continous-scanner/services/assets"
 	"go-va-continous-scanner/services/audit"
+	"go-va-continous-scanner/services/catalog"
 	"go-va-continous-scanner/services/engagementstore"
 	"go-va-continous-scanner/services/flow"
 	"go-va-continous-scanner/services/nlbuilder"
@@ -105,6 +106,15 @@ func (m *InitServiceImpl) configuraScheduler(flowService *flow.Service, routerSe
 	TriggerController := controller.NewTriggerController(m.scheduler)
 	routerService.TriggerRoute(TriggerController)
 	routerService.PlaybookRoute(controller.NewPlaybookController(flowService, m.scheduler, guard))
+
+	// Workflow Hub: i playbook gratuiti incorporati nel binario. Un manifest
+	// malformato è un errore di build, non di runtime: blocca l'avvio. Il feed
+	// commerciale aggiunge qui una Source remota nell'edizione a pagamento.
+	if bundled, err := catalog.Bundled(); err != nil {
+		logger.LogErrorAndBlock(err, "catalogo dei playbook non valido")
+	} else {
+		routerService.CatalogRoute(controller.NewCatalogController(catalog.NewService(bundled), flowService, guard))
+	}
 
 	// nl-workflow-builder: bozza di workflow da una descrizione, con il
 	// modello delle impostazioni e il catalogo dei plugin installati (nodi
