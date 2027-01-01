@@ -110,6 +110,13 @@ if printf "%s\n" "$attesi" | grep -qx 'zap-baseline'; then
         || fallisci "rootfs di zap-baseline senza java o zap.jar"
 fi
 for id in $attesi_id; do
+    # Un plugin subprocess si pretende caricato solo se il suo binario è in
+    # questa immagine: i plugin dell'edizione commerciale (assenti nell'open-core)
+    # si saltano. I builtin non hanno binario e si controllano sempre.
+    case "$id" in
+    *@builtin) : ;;
+    *) printf "%s\n" "$attesi" | grep -qx "${id%@*}" || continue ;;
+    esac
     printf "%s\n" "$plugins" | jq -e --arg id "$id" 'any(.[]; .id == $id)' >/dev/null || mancanti="$mancanti $id"
 done
 # web-screenshot c'e' solo con WEB_SCREENSHOT=1: se il binario e'
