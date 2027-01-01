@@ -27,21 +27,38 @@ func Lookup(manifestName string) (string, bool) {
 	if name == "" || strings.ContainsAny(name, `/\`) || strings.HasPrefix(name, ".") {
 		return "", false
 	}
-	b, err := cards.ReadFile(name + ".md")
-	if err != nil {
-		return "", false
+	// Scheda monolingua <nome>.md (repo privato) o varianti localizzate
+	// <nome>.en.md/.it.md (sito docs bilingue open-core): si preferisce la .md,
+	// poi l'inglese come lingua di default della console.
+	for _, suf := range []string{".md", ".en.md", ".it.md"} {
+		if b, err := cards.ReadFile(name + suf); err == nil {
+			return string(b), true
+		}
 	}
-	return string(b), true
+	return "", false
 }
 
-// Names elenca le schede incorporate, senza estensione e in ordine.
+// Names elenca le schede incorporate, senza estensione e in ordine. Le varianti
+// localizzate <nome>.en.md/.it.md (open-core) collassano sullo stesso <nome>.
 func Names() []string {
 	ents, _ := fs.ReadDir(cards, ".")
-	out := make([]string, 0, len(ents))
+	visti := make(map[string]bool, len(ents))
 	for _, e := range ents {
-		if n, ok := strings.CutSuffix(e.Name(), ".md"); ok && !e.IsDir() {
-			out = append(out, n)
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") {
+			continue
 		}
+		n := e.Name()
+		for _, suf := range []string{".en.md", ".it.md", ".md"} {
+			if base, ok := strings.CutSuffix(n, suf); ok {
+				n = base
+				break
+			}
+		}
+		visti[n] = true
+	}
+	out := make([]string, 0, len(visti))
+	for n := range visti {
+		out = append(out, n)
 	}
 	sort.Strings(out)
 	return out

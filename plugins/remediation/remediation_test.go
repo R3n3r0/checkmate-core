@@ -100,9 +100,18 @@ func TestCoperturaKB(t *testing.T) {
 			generica[v.Kind] = true
 		}
 	}
-	fh, err := os.Open("../../docs/plugin-dev/03-findings.md")
-	if err != nil {
-		t.Fatal(err)
+	// Scheda monolingua (repo privato) o varianti localizzate del sito docs
+	// bilingue (open-core). Si preferisce l'italiano perché i marcatori di
+	// sezione qui sotto ("## Catalogo dei kind") sono nella lingua d'origine.
+	var fh *os.File
+	for _, suf := range []string{".md", ".it.md", ".en.md"} {
+		if f, err := os.Open("../../docs/plugin-dev/03-findings" + suf); err == nil {
+			fh = f
+			break
+		}
+	}
+	if fh == nil {
+		t.Fatal("docs/plugin-dev/03-findings.md non trovato")
 	}
 	defer fh.Close()
 	riga := regexp.MustCompile("^\\| `([a-z0-9-]+)` \\|")

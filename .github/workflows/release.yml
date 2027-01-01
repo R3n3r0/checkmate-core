@@ -60,10 +60,11 @@ jobs:
           body: |
             ## checkmate ${{ github.ref_name }}
 
-            Immagine (linux/amd64) su GHCR:
+            Immagine (linux/amd64) su GHCR. Il tag non ha la "v" iniziale
+            (docker/metadata-action usa il semver):
 
             ```sh
-            docker pull ghcr.io/r3n3r0/checkmate:${{ github.ref_name }}
+            docker pull ghcr.io/r3n3r0/checkmate:${{ steps.meta.outputs.version }}
             ```
 
             Il comando di avvio completo (volume e capability del sandbox) è in

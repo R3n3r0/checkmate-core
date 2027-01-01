@@ -88,8 +88,15 @@ func registroRicette(t *testing.T) *pluginhost.Registry {
 	_, file, _, _ := runtime.Caller(0)
 	radice := filepath.Dir(filepath.Dir(file))
 	dir := t.TempDir()
+	// Solo i plugin presenti nel repo: quelli dell'edizione commerciale
+	// (assenti nell'open-core) si saltano, e con loro le ricette che li usano.
+	presenti := make(map[string]string, len(pacchettoDi))
 	pacchetti := make([]string, 0, len(pacchettoDi))
-	for _, p := range pacchettoDi {
+	for nome, p := range pacchettoDi {
+		if _, err := os.Stat(filepath.Join(radice, "plugins", p)); err != nil {
+			continue
+		}
+		presenti[nome] = p
 		pacchetti = append(pacchetti, "./plugins/"+p)
 	}
 	sort.Strings(pacchetti)
@@ -100,7 +107,7 @@ func registroRicette(t *testing.T) *pluginhost.Registry {
 		t.Fatalf("compilazione dei plugin: %v\n%s", err, out)
 	}
 	reg := pluginhost.NewRegistry()
-	for nome, p := range pacchettoDi {
+	for nome, p := range presenti {
 		m, err := leggiManifest(filepath.Join(dir, p))
 		require.NoError(t, err)
 		require.Equal(t, nome, m.Name, "il plugin di plugins/%s", p)
@@ -128,6 +135,11 @@ func TestRicetteRoadmap(t *testing.T) {
 	router := routerRicette(t, reg)
 	for _, r := range ricetteRoadmap() {
 		t.Run(r.nome, func(t *testing.T) {
+			for _, n := range r.nodi {
+				if !reg.Has(n.plugin) {
+					t.Skipf("ricetta con un plugin non incluso in questa edizione: %s", n.plugin)
+				}
+			}
 			require.Empty(t, controllaCicli(r, reg), "cicli")
 			w := call(router, http.MethodPost, "/api/workflows", r.richiesta(), nil)
 			require.Equal(t, http.StatusCreated, w.Code, w.Body.String())
@@ -141,7 +153,11 @@ func TestRicetteRoadmap(t *testing.T) {
 	}
 
 	// La prima forma di R10 (cron con compliance-map → evidence-pack) non
-	// si crea: compliance-map ha bisogno dei finding a monte.
+	// si crea: compliance-map ha bisogno dei finding a monte. Solo dove
+	// compliance-map è incluso (edizione commerciale).
+	if !reg.Has("compliance-map@subprocess") {
+		return
+	}
 	vecchia := nuova("R10 come nella prima roadmap").
 		n("compliance", "compliance-map", "").
 		n("pack", "evidence-pack@builtin", `{"framework":"nis2"}`).

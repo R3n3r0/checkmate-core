@@ -28,6 +28,31 @@ var (
 	nomeRe     = regexp.MustCompile(`(?m)^\s*Name:\s*"([a-z0-9][a-z0-9-]*)"`)
 )
 
+// fileCommerciali elenca i nomi dei plugin dell'edizione commerciale, citati
+// dalle catene degli esempi ma non inclusi nell'open-core. Lo genera
+// scripts/sync-open-core.sh (diff privato−open dei nomi di manifest): così la
+// verifica delle chain accetta quei nomi anche dove i plugin non sono presenti.
+// Nel repo privato il file non esiste, e va bene: lì i plugin ci sono tutti.
+const fileCommerciali = "plugins/manifestcheck/plugin-commerciali.txt"
+
+// NomiCommerciali legge i nomi dei plugin commerciali dal file generato dal sync
+// (vuoto se il file non c'è, come nel repo privato).
+func NomiCommerciali(radice string) []string {
+	b, err := os.ReadFile(filepath.Join(radice, fileCommerciali))
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, riga := range strings.Split(string(b), "\n") {
+		riga = strings.TrimSpace(riga)
+		if riga == "" || strings.HasPrefix(riga, "#") {
+			continue
+		}
+		out = append(out, riga)
+	}
+	return out
+}
+
 // NodiIntegrati sono i nodi che girano nell'host (services/agent,
 // services/slabreach, services/findingevents, services/findingsreport,
 // services/assetmetasync, services/evidencepack, services/exposuregraph): non stanno in plugins/, ma le catene degli esempi
@@ -83,6 +108,9 @@ func scansiona() (map[string]bool, error) {
 		return nil, errors.New("trovati solo " + strings.Join(trovati, ", "))
 	}
 	for _, n := range NodiIntegrati {
+		out[n] = true
+	}
+	for _, n := range NomiCommerciali(radice) {
 		out[n] = true
 	}
 	return out, nil

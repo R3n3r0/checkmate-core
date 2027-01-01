@@ -19,6 +19,7 @@ import (
 	"unicode/utf8"
 
 	"go-va-continous-scanner/plugincontract"
+	"go-va-continous-scanner/plugins/manifestcheck"
 )
 
 // MaxDescrizione è la lunghezza massima, in caratteri, della Description del
@@ -105,6 +106,10 @@ func NomiPlugin(t testing.TB) map[string]bool {
 	if len(nomi) < 20 {
 		t.Fatalf("trovati solo %d nomi di plugin: la ricerca non funziona", len(nomi))
 	}
+	// Plugin dell'edizione commerciale citati dalle catene ma assenti qui.
+	for _, n := range manifestcheck.NomiCommerciali(radice(t)) {
+		nomi[n] = true
+	}
 	return nomi
 }
 
@@ -139,9 +144,17 @@ func Verifica(t *testing.T, m plugincontract.Manifest, valida func(raw json.RawM
 	if n := utf8.RuneCountInString(m.Description); n == 0 || n > MaxDescrizione {
 		t.Errorf("%s: description di %d caratteri (1-%d)", m.Name, n, MaxDescrizione)
 	}
-	// La console mostra la scheda docs/plugins/<nome>.md: deve esistere.
-	if _, err := os.Stat(filepath.Join(radice(t), "docs", "plugins", m.Name+".md")); err != nil {
-		t.Errorf("%s: scheda mancante: %v", m.Name, err)
+	// La console mostra la scheda del plugin: <nome>.md (repo privato) oppure le
+	// varianti localizzate <nome>.en.md/.it.md del sito docs bilingue open-core.
+	schedaOk := false
+	for _, suf := range []string{".md", ".en.md", ".it.md"} {
+		if _, err := os.Stat(filepath.Join(radice(t), "docs", "plugins", m.Name+suf)); err == nil {
+			schedaOk = true
+			break
+		}
+	}
+	if !schedaOk {
+		t.Errorf("%s: scheda mancante: docs/plugins/%s.md", m.Name, m.Name)
 	}
 	if n := len(m.Examples); n < MinEsempi || n > plugincontract.MaxExamples {
 		t.Fatalf("%s: %d esempi (%d-%d)", m.Name, n, MinEsempi, plugincontract.MaxExamples)

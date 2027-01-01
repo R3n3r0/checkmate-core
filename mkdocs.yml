@@ -59,6 +59,7 @@ nav:
       - Install from source: install-manual.md
       - Install with Docker: DOCKER.md
       - Usage examples: examples.md
+      - Workflow Hub: workflow-hub.md
       - Use cases & coverage: CASI-D-USO.md
   - Developer guide:
       - Overview: plugin-dev/README.md

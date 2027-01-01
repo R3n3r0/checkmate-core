@@ -816,6 +816,59 @@ paths:
             application/json:
               schema: {type: array, items: {$ref: '#/components/schemas/RunSummary'}}
         '400': {$ref: '#/components/responses/BadRequest'}
+  /api/catalog:
+    get:
+      tags: [workflows]
+      summary: Elenca i playbook del Workflow Hub
+      description: >-
+        I playbook disponibili da installare come workflow: quelli gratuiti
+        inclusi nel binario e, nell'edizione commerciale, quelli di un feed.
+      operationId: listCatalog
+      responses:
+        '200':
+          description: L'elenco dei playbook
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: string}
+                        title: {type: string}
+                        description: {type: string}
+                        category: {type: string}
+                        tags: {type: array, items: {type: string}}
+                        node_count: {type: integer}
+                        price: {type: string}
+                        source: {type: string}
+  /api/catalog/{id}/install:
+    post:
+      tags: [workflows]
+      summary: Installa un playbook del catalogo
+      description: Crea un workflow nuovo dal playbook indicato e lo restituisce.
+      operationId: installFromCatalog
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+          description: ID del playbook (es. web-quick-check)
+        - name: team
+          in: query
+          required: false
+          schema: {type: string}
+          description: Team del workflow creato (vuoto = comune)
+      responses:
+        '201':
+          description: Il workflow creato
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowResponse'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /api/workflows/import:
     post:
       tags: [workflows]
