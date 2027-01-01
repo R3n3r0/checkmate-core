@@ -60,12 +60,12 @@ jobs:
           body: |
             ## checkmate ${{ github.ref_name }}
 
-            Immagine (linux/amd64) su GHCR. Il tag non ha la "v" iniziale
-            (docker/metadata-action usa il semver):
+            Prebuilt image (linux/amd64) on GHCR. The tag has no leading "v"
+            (docker/metadata-action uses the semver):
 
             ```sh
             docker pull ghcr.io/r3n3r0/checkmate-core:${{ steps.meta.outputs.version }}
             ```
 
-            Il comando di avvio completo (volume e capability del sandbox) è in
+            Full run command (data volume and sandbox capabilities) in
             [Install with Docker](https://r3n3r0.github.io/checkmate-core/DOCKER/).

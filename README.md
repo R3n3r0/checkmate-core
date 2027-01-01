@@ -81,9 +81,23 @@ Open `http://127.0.0.1:8080`, create a workflow in the console (or via the API),
 and run it. On loopback no auth token is required; for anything exposed, set
 `API_TOKEN` or configure SSO (see [the overview](https://r3n3r0.github.io/checkmate-core/OVERVIEW.it/)).
 
-> **Prefer Docker?** A prebuilt image is published to GHCR on every release:
-> `ghcr.io/r3n3r0/checkmate-core`. See [Install with Docker](https://r3n3r0.github.io/checkmate-core/DOCKER/)
-> for the full run command — the plugin sandbox needs a couple of Linux capabilities.
+### Or run with Docker
+
+A prebuilt image is published to GHCR on every release — no build step:
+
+```sh
+docker run -d --name checkmate -p 127.0.0.1:8080:8080 \
+  -v checkmate-data:/data \
+  --cap-drop ALL --cap-add SYS_ADMIN --cap-add SYS_CHROOT \
+  --cap-add SETUID --cap-add SETGID --cap-add KILL \
+  --security-opt no-new-privileges --security-opt apparmor=unconfined \
+  --cgroupns=private \
+  ghcr.io/r3n3r0/checkmate-core:latest
+# http://127.0.0.1:8080  (SQLite, loopback-only, no token)
+```
+
+The plugin sandbox needs those few Linux capabilities. For Compose, databases and
+production settings, see [Install with Docker](https://r3n3r0.github.io/checkmate-core/DOCKER/).
 
 ## Write a plugin
 
