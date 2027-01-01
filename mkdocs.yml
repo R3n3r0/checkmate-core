@@ -167,3 +167,15 @@ nav:
       - web-misconfig: plugins/web-misconfig.md
       - web-screenshot: plugins/web-screenshot.md
       - zap-baseline: plugins/zap-baseline.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/discord
+      link: https://discord.gg/zRRWkYaQx
+      name: Community on Discord
+    - icon: fontawesome/brands/telegram
+      link: https://t.me/+e_T7joVfWFkwZDU0
+      name: Announcements on Telegram
+    - icon: fontawesome/brands/github
+      link: https://github.com/R3n3r0/checkmate-core
+      name: checkmate-core on GitHub

@@ -6,3 +6,9 @@ contact_links:
   - name: Plugin development guide
     url: https://github.com/R3n3r0/checkmate/blob/main/docs/plugin-dev/README.md
     about: Learn how to build a plugin before proposing one.
+  - name: Community chat (Discord)
+    url: https://discord.gg/zRRWkYaQx
+    about: Questions, help, and plugin-building discussion with maintainers and users.
+  - name: Announcements (Telegram)
+    url: https://t.me/+e_T7joVfWFkwZDU0
+    about: Release announcements and project news.

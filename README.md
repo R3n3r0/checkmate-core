@@ -11,6 +11,8 @@ plugins you can write in any language, and a governance layer — built in Go.
 ![Go](https://img.shields.io/badge/Go-backend-00ADD8)
 ![Status](https://img.shields.io/badge/status-beta-orange)
 [![Docs](https://img.shields.io/badge/docs-r3n3r0.github.io-teal)](https://r3n3r0.github.io/checkmate-core/)
+[![Discord](https://img.shields.io/badge/Discord-join%20chat-5865F2?logo=discord&logoColor=white)](https://discord.gg/zRRWkYaQx)
+[![Telegram](https://img.shields.io/badge/Telegram-announcements-26A5E4?logo=telegram&logoColor=white)](https://t.me/+e_T7joVfWFkwZDU0)
 
 ### 📖 [Read the documentation →](https://r3n3r0.github.io/checkmate-core/)
 
@@ -117,6 +119,14 @@ governance/policy layer, workflow orchestration, the web console, and the native
 plugins. Some enterprise capabilities (connectors to enterprise systems,
 commercial threat-intel feeds, cloud/Kubernetes/identity audits) and the hosted
 cloud service are part of a separate commercial edition. See [NOTICE](NOTICE).
+
+## Community
+
+- 💬 **[Discord](https://discord.gg/zRRWkYaQx)** — questions, help building plugins, and showing what you've built; the fastest way to reach the maintainers and other users.
+- 📣 **[Telegram](https://t.me/+e_T7joVfWFkwZDU0)** — release announcements and project news.
+- 🗂️ **[GitHub issues](https://github.com/R3n3r0/checkmate-core/issues)** — bugs and feature requests (use the templates).
+
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Contributing
 

@@ -33,6 +33,8 @@ This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). By taking
 part you agree to uphold it. Report unacceptable behaviour to the address in
 that document.
 
+> 💬 **Questions or stuck?** Ask in the community **[Discord](https://discord.gg/zRRWkYaQx)** — it's the fastest way to reach the maintainers. Release news goes out on **[Telegram](https://t.me/+e_T7joVfWFkwZDU0)**.
+
 ## Ways to contribute
 
 - **A new plugin** — a check, a fetcher, an enricher, a reporter, a connector.
