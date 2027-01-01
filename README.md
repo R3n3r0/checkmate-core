@@ -16,7 +16,9 @@ plugins you can write in any language, and a governance layer — built in Go.
 
 ### 📖 [Read the documentation →](https://r3n3r0.github.io/checkmate-core/)
 
-<img src="docs/images/run-demo.gif" alt="A workflow running in checkmate: fetch, detect, collect" width="100%">
+<img src="docs/images/hub-demo.gif" alt="Workflow Hub: pick a ready-made playbook and it becomes a runnable workflow" width="100%">
+
+<sub>Pick a ready-made playbook from the Workflow Hub — it becomes a workflow you can run, schedule and edit.</sub>
 
 </div>
 
@@ -51,6 +53,8 @@ a team configures once and reuses.
 
 A single run of `http-headers → detect → collect` against a deliberately
 vulnerable local target, end to end:
+
+![A workflow running in checkmate: fetch, detect, collect](docs/images/run-demo.gif)
 
 | Dashboard | Findings |
 |---|---|
