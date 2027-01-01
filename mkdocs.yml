@@ -6,6 +6,8 @@ repo_name: R3n3r0/checkmate-core
 docs_dir: docs
 theme:
   name: material
+  logo: images/logo.png
+  favicon: images/favicon.png
   palette:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
