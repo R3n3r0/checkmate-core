@@ -1,14 +1,14 @@
-// FIXTURE generata: catalogo del Workflow Hub in modalità demo (console senza
-// API, es. anteprima nei docs). Stessi playbook incorporati nel binario
-// (services/catalog/playbooks): se cambiano lì, rigenerare. NON modificare a mano.
+// GENERATED FIXTURE: the Workflow Hub catalog in demo mode (console without an
+// API, e.g. the docs preview). Same playbooks embedded in the binary
+// (services/catalog/playbooks): if they change there, regenerate. DO NOT edit by hand.
 
 import type { CatalogEntry, WorkflowExport } from "../types";
 
 export const CATALOG_DEMO: CatalogEntry[] = [
-  {"id":"dependency-cve-sweep","title":"Dependency & CVE sweep","description":"Inventario dei pacchetti, incrocio con OSV e punteggio di rischio delle dipendenze vulnerabili. Per AppSec e DevSecOps.","category":"appsec","tags":["appsec","dependencies","cve","osv","devsecops"],"node_count":4,"price":"free","source":"bundled"},
-  {"id":"host-port-recon","title":"Host & port recon","description":"Scansione delle porte, banner dei servizi e verifica TLS di un host. La superficie di rete a colpo d'occhio.","category":"network","tags":["network","ports","tls","recon"],"node_count":4,"price":"free","source":"bundled"},
-  {"id":"subdomain-takeover","title":"Subdomain takeover hunt","description":"Enumerazione dei sottodomini, DNS penzolanti e controllo di takeover. Caccia all'attack surface dimenticata.","category":"attack-surface","tags":["recon","dns","subdomain","takeover"],"node_count":4,"price":"free","source":"bundled"},
-  {"id":"web-quick-check","title":"Web quick check","description":"Intestazioni HTTP, misconfigurazioni comuni e motore di detection dichiarativo su un bersaglio web. Primo assaggio su un sito.","category":"web","tags":["web","http","misconfig","getting-started"],"node_count":4,"price":"free","source":"bundled"}
+  {"id":"dependency-cve-sweep","title":"Dependency & CVE sweep","description":"Package inventory, OSV cross-reference and risk scoring of the vulnerable dependencies. For AppSec and DevSecOps.","category":"appsec","tags":["appsec","dependencies","cve","osv","devsecops"],"node_count":4,"price":"free","source":"bundled"},
+  {"id":"host-port-recon","title":"Host & port recon","description":"Port scan, service banners and a TLS check of a host. Your network surface at a glance.","category":"network","tags":["network","ports","tls","recon"],"node_count":4,"price":"free","source":"bundled"},
+  {"id":"subdomain-takeover","title":"Subdomain takeover hunt","description":"Subdomain enumeration, dangling DNS and takeover checks. Hunt the forgotten attack surface.","category":"attack-surface","tags":["recon","dns","subdomain","takeover"],"node_count":4,"price":"free","source":"bundled"},
+  {"id":"web-quick-check","title":"Web quick check","description":"HTTP headers, common misconfigurations and the declarative detection engine against a web target. A first look at a site.","category":"web","tags":["web","http","misconfig","getting-started"],"node_count":4,"price":"free","source":"bundled"}
 ];
 
 export const CATALOG_DEMO_EXPORTS: Record<string, WorkflowExport> = {
